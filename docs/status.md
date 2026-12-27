@@ -17,7 +17,9 @@
 - [x] Admin login with password + TOTP, HttpOnly admin session, CSRF and RBAC guards.
 - [x] Admin dashboard, leads list/detail, lead status update and audit log API.
 - [x] Admin UI connected to login, dashboard, leads, lead detail and audit endpoints.
-- [ ] Admin settings and feature-flag management UI.
+- [x] Manual quote offers from the admin lead detail.
+- [x] Feature-flag list/update API and admin settings page.
+- [ ] Automated quote-provider adapters and customer offer comparison.
 - [ ] Admin password/TOTP reset and 4-eyes approval flow.
 - [ ] PSP, Nafath, SMS and insurer adapters (P4–P6).
 - [ ] Realtime Socket.IO chat (P7).

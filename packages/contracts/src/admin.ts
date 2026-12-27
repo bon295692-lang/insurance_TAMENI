@@ -34,3 +34,36 @@ export type AdminLoginInput = z.infer<typeof AdminLoginSchema>;
 export type AdminProfile = z.infer<typeof AdminProfileSchema>;
 export type AdminLoginResponse = z.infer<typeof AdminLoginResponseSchema>;
 export type AdminLeadUpdateInput = z.infer<typeof AdminLeadUpdateSchema>;
+
+export const AdminOfferCreateSchema = z.object({
+  provider: z.string().trim().min(2).max(120),
+  premium: z.coerce.number().positive().max(10_000_000),
+  currency: z.literal("SAR").default("SAR"),
+  expiresAt: z.string().datetime({ offset: true }).optional(),
+  notes: z.string().trim().max(500).optional()
+});
+
+export const AdminOfferSchema = z.object({
+  id: UuidSchema,
+  quoteRequestId: UuidSchema,
+  provider: z.string(),
+  premium: z.number(),
+  currency: z.string(),
+  expiresAt: IsoDateTimeSchema.nullable(),
+  createdAt: IsoDateTimeSchema
+});
+
+export const FeatureFlagUpdateSchema = z.object({
+  enabled: z.boolean(),
+  reason: z.string().trim().min(3).max(300)
+});
+
+export const FeatureFlagSchema = z.object({
+  key: z.string(),
+  enabled: z.boolean(),
+  rulesJson: z.unknown().nullable(),
+  updatedAt: IsoDateTimeSchema
+});
+
+export type AdminOfferCreateInput = z.infer<typeof AdminOfferCreateSchema>;
+export type FeatureFlagUpdateInput = z.infer<typeof FeatureFlagUpdateSchema>;

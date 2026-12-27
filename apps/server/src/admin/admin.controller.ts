@@ -3,9 +3,13 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   AdminLeadUpdateSchema,
   AdminLoginSchema,
+  AdminOfferCreateSchema,
+  FeatureFlagUpdateSchema,
   PaginationQuerySchema,
   type AdminLeadUpdateInput,
-  type AdminLoginInput
+  type AdminLoginInput,
+  type AdminOfferCreateInput,
+  type FeatureFlagUpdateInput
 } from "@insurance/contracts";
 import { BadRequestException } from "@nestjs/common";
 import { env } from "../config/env";
@@ -94,6 +98,35 @@ export class AdminController {
     @Req() request: AdminCookieRequest
   ) {
     return this.admins.updateLead(id, input, request.adminUser!.id);
+  }
+
+  @Post("leads/:id/offers")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("leads:write")
+  addOffer(
+    @Param("id") id: string,
+    @Body(new ZodValidationPipe(AdminOfferCreateSchema)) input: AdminOfferCreateInput,
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.addOffer(id, input, request.adminUser!.id);
+  }
+
+  @Get("feature-flags")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("settings:read")
+  featureFlags() {
+    return this.admins.listFeatureFlags();
+  }
+
+  @Patch("feature-flags/:key")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("settings:write")
+  setFeatureFlag(
+    @Param("key") key: string,
+    @Body(new ZodValidationPipe(FeatureFlagUpdateSchema)) input: FeatureFlagUpdateInput,
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.setFeatureFlag(key, input, request.adminUser!.id);
   }
 
   @Get("audit")

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
-import type { AdminLeadUpdateInput, AdminLoginInput } from "@insurance/contracts";
+import type { AdminLeadUpdateInput, AdminLoginInput, AdminOfferCreateInput, FeatureFlagUpdateInput } from "@insurance/contracts";
 import { Prisma, QuoteRequestStatus } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import { env } from "../config/env";
@@ -184,6 +184,96 @@ export class AdminService {
     });
 
     return updated;
+  }
+
+  async addOffer(leadId: string, input: AdminOfferCreateInput, adminId: string) {
+    const lead = await this.prisma.quoteRequest.findUnique({ where: { id: leadId } });
+    if (!lead) throw new NotFoundException({ code: "LEAD_NOT_FOUND", message: "الطلب غير موجود" });
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const offer = await tx.quoteOffer.create({
+        data: {
+          quoteRequestId: leadId,
+          provider: input.provider,
+          premium: new Prisma.Decimal(input.premium),
+          currency: input.currency,
+          expiresAt: input.expiresAt ? new Date(input.expiresAt) : null,
+          metadataJson: input.notes ? { notes: input.notes } : undefined
+        }
+      });
+
+      const nextStatus = lead.status === QuoteRequestStatus.NEW || lead.status === QuoteRequestStatus.REVIEWING
+        ? QuoteRequestStatus.QUOTED
+        : lead.status;
+
+      if (nextStatus !== lead.status) {
+        await tx.quoteRequest.update({ where: { id: leadId }, data: { status: nextStatus } });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          actorAdminId: adminId,
+          action: "lead.offer_created",
+          targetType: "quote_request",
+          targetId: leadId,
+          afterJson: {
+            offerId: offer.id,
+            provider: offer.provider,
+            premium: offer.premium.toString(),
+            currency: offer.currency
+          },
+          reason: input.notes ?? `Manual offer from ${input.provider}`
+        }
+      });
+
+      return { offer, nextStatus };
+    });
+
+    return {
+      offer: {
+        id: result.offer.id,
+        quoteRequestId: result.offer.quoteRequestId,
+        provider: result.offer.provider,
+        premium: Number(result.offer.premium),
+        currency: result.offer.currency,
+        expiresAt: result.offer.expiresAt?.toISOString() ?? null,
+        createdAt: result.offer.createdAt.toISOString()
+      },
+      status: result.nextStatus
+    };
+  }
+
+  async listFeatureFlags() {
+    const rows = await this.prisma.featureFlag.findMany({ orderBy: { key: "asc" } });
+    return {
+      items: rows.map((row) => ({
+        key: row.key,
+        enabled: row.enabled,
+        rulesJson: row.rulesJson,
+        updatedAt: row.updatedAt.toISOString()
+      }))
+    };
+  }
+
+  async setFeatureFlag(key: string, input: FeatureFlagUpdateInput, adminId: string) {
+    const current = await this.prisma.featureFlag.findUnique({ where: { key } });
+    const flag = await this.prisma.featureFlag.upsert({
+      where: { key },
+      create: { key, enabled: input.enabled },
+      update: { enabled: input.enabled }
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "feature_flag.updated",
+        targetType: "feature_flag",
+        targetId: key,
+        beforeJson: current ? { enabled: current.enabled } : undefined,
+        afterJson: { enabled: flag.enabled },
+        reason: input.reason
+      }
+    });
+    return { key: flag.key, enabled: flag.enabled, updatedAt: flag.updatedAt.toISOString() };
   }
 
   async listAudit(input: { cursor?: string; limit: number }) {

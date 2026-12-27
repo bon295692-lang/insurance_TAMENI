@@ -9,6 +9,7 @@ import { LeadsPage } from "./pages/LeadsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { SettingsPage } from "./pages/SettingsPage";
 
 export function App() {
   return (
@@ -26,7 +27,7 @@ export function App() {
             <Route path="/verifications" element={<PlaceholderPage title="التحقق" />} />
             <Route path="/chat" element={<PlaceholderPage title="الدردشة" />} />
             <Route path="/audit" element={<AuditPage />} />
-            <Route path="/settings" element={<PlaceholderPage title="الإعدادات" />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="/admins" element={<PlaceholderPage title="المشرفون" />} />
             <Route path="/ops" element={<PlaceholderPage title="العمليات" />} />
           </Route>
