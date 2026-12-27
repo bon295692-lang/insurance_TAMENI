@@ -1,0 +1,32 @@
+import { config } from "dotenv";
+import { resolve } from "node:path";
+import { z } from "zod";
+
+config({ path: resolve(process.cwd(), ".env") });
+config({ path: resolve(process.cwd(), "../../.env") });
+
+const EnvSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  API_PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  ADMIN_URL: z.string().url().default("http://localhost:5173"),
+  DATABASE_URL: z.string().min(1).default("postgresql://postgres:postgres@localhost:5432/insurance"),
+  REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
+  SESSION_STORE: z.enum(["memory", "redis"]).default("memory"),
+  SESSION_TTL_SECONDS: z.coerce.number().int().min(300).max(60 * 60 * 24 * 30).default(60 * 60 * 24 * 7),
+  SESSION_COOKIE_NAME: z.string().min(1).default("client_session"),
+  ADMIN_SESSION_COOKIE_NAME: z.string().min(1).default("admin_session"),
+  COOKIE_SECRET: z.string().min(32).default("dev-only-cookie-secret-change-me-32-bytes"),
+  CSRF_SECRET: z.string().min(32).default("dev-only-csrf-secret-change-me-32-bytes"),
+  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info")
+}).superRefine((value, context) => {
+  if (value.NODE_ENV === "production" && value.SESSION_STORE === "memory") {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["SESSION_STORE"],
+      message: "SESSION_STORE must be redis in production"
+    });
+  }
+});
+
+export const env = EnvSchema.parse(process.env);

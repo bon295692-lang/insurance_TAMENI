@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QuoteRequestStatus {
+  NEW
+  REVIEWING
+  QUOTED
+  CONVERTED
+  LOST
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  QUOTED
+  ACCEPTED
+  POLICY_ISSUED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  CREATED
+  PENDING
+  AUTHORIZED
+  CAPTURED
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum VerificationStatus {
+  REQUESTED
+  PENDING
+  VERIFIED
+  FAILED
+  EXPIRED
+}
+
+enum AdminRole {
+  SUPERADMIN
+  OPS_MANAGER
+  SUPPORT
+  AUDITOR
+  VIEWER
+}
+
+model Visitor {
+  id            String         @id @default(uuid())
+  createdAt     DateTime       @default(now())
+  lastSeenAt    DateTime       @default(now())
+  ipHash        String?
+  country       String?
+  city          String?
+  device        String?
+  status        String         @default("active")
+  sessions      VisitorSession[]
+  quoteRequests QuoteRequest[]
+  chatThreads   ChatThread[]
+}
+
+model VisitorSession {
+  id         String    @id @default(uuid())
+  visitorId  String
+  tokenHash  String    @unique
+  csrfHash   String
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  visitor    Visitor   @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+
+  @@index([visitorId])
+}
+
+model QuoteRequest {
+  id          String             @id @default(uuid())
+  visitorId   String
+  productType String
+  inputJson   Json
+  status      QuoteRequestStatus @default(NEW)
+  riskScore   Int?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  visitor     Visitor            @relation(fields: [visitorId], references: [id], onDelete: Restrict)
+  offers      QuoteOffer[]
+  applications Application[]
+
+  @@index([visitorId])
+  @@index([status])
+}
+
+model QuoteOffer {
+  id             String       @id @default(uuid())
+  quoteRequestId String
+  provider       String
+  premium        Decimal      @db.Decimal(12, 2)
+  currency       String       @default("SAR")
+  metadataJson   Json?
+  expiresAt      DateTime?
+  createdAt      DateTime     @default(now())
+  quoteRequest   QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+  applications   Application[]
+
+  @@index([quoteRequestId])
+}
+
+model Application {
+  id              String          @id @default(uuid())
+  quoteRequestId  String
+  selectedOfferId String?
+  status          ApplicationStatus @default(DRAFT)
+  submittedAt     DateTime?
+  policyNumber    String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  quoteRequest    QuoteRequest    @relation(fields: [quoteRequestId], references: [id], onDelete: Restrict)
+  selectedOffer   QuoteOffer?     @relation(fields: [selectedOfferId], references: [id], onDelete: SetNull)
+  policies        Policy[]
+  payments        PaymentAttempt[]
+
+  @@index([quoteRequestId])
+  @@index([status])
+}
+
+model Policy {
+  id            String      @id @default(uuid())
+  applicationId String
+  insurer       String
+  policyNumber  String
+  startDate     DateTime
+  endDate       DateTime
+  documentId    String?
+  createdAt     DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+
+  @@index([applicationId])
+}
+
+model PaymentAttempt {
+  id            String         @id @default(uuid())
+  applicationId String
+  pspRef        String         @unique
+  amount        Decimal        @db.Decimal(12, 2)
+  currency      String         @default("SAR")
+  status        PaymentStatus  @default(CREATED)
+  last4         String?
+  brand         String?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  application   Application    @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  events        PaymentEvent[]
+
+  @@index([applicationId])
+  @@index([status])
+}
+
+model PaymentEvent {
+  id              String         @id @default(uuid())
+  paymentAttemptId String
+  providerEventId String         @unique
+  type            String
+  payloadJson     Json
+  processedAt     DateTime?
+  createdAt       DateTime       @default(now())
+  paymentAttempt  PaymentAttempt @relation(fields: [paymentAttemptId], references: [id], onDelete: Cascade)
+
+  @@index([paymentAttemptId])
+}
+
+model VerificationRequest {
+  id           String             @id @default(uuid())
+  subjectType  String
+  subjectId    String
+  provider     String
+  providerRef  String?
+  status       VerificationStatus @default(REQUESTED)
+  verifiedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([subjectType, subjectId])
+  @@index([status])
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  ownerType String
+  ownerId   String
+  s3Key     String
+  mime      String
+  size      Int
+  sha256    String
+  createdAt DateTime @default(now())
+
+  @@index([ownerType, ownerId])
+}
+
+model ChatThread {
+  id              String      @id @default(uuid())
+  visitorId       String
+  status          String      @default("open")
+  assignedAdminId String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  visitor         Visitor     @relation(fields: [visitorId], references: [id], onDelete: Restrict)
+  assignedAdmin   AdminUser?  @relation(fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  messages        Message[]
+
+  @@index([visitorId])
+  @@index([status])
+}
+
+model Message {
+  id         String     @id @default(uuid())
+  threadId   String
+  senderType String
+  senderId   String?
+  body       String
+  redacted   Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+  thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId])
+}
+
+model AdminUser {
+  id           String         @id @default(uuid())
+  username     String         @unique
+  passwordHash String
+  role         AdminRole      @default(VIEWER)
+  totpSecret   String?
+  disabledAt   DateTime?
+  createdAt    DateTime       @default(now())
+  sessions     AdminSession[]
+  chatThreads  ChatThread[]
+  auditLogs    AuditLog[]
+}
+
+model AdminSession {
+  id        String    @id @default(uuid())
+  adminId   String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+model AuditLog {
+  id           String     @id @default(uuid())
+  actorAdminId String?
+  action       String
+  targetType   String
+  targetId     String
+  beforeJson   Json?
+  afterJson    Json?
+  reason       String?
+  ipHash       String?
+  createdAt    DateTime   @default(now())
+  actor        AdminUser? @relation(fields: [actorAdminId], references: [id], onDelete: SetNull)
+
+  @@index([actorAdminId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?
+  updatedAt DateTime @updatedAt
+}
+
+model FeatureFlag {
+  key       String   @id
+  enabled   Boolean  @default(false)
+  rulesJson Json?
+  updatedAt DateTime @updatedAt
+}
+
+model Outbox {
+  id          String    @id @default(uuid())
+  type        String
+  payloadJson Json
+  status      String    @default("pending")
+  attempts    Int       @default(0)
+  availableAt DateTime  @default(now())
+  createdAt   DateTime  @default(now())
+  processedAt DateTime?
+
+  @@index([status, availableAt])
+}

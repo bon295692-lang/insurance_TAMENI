@@ -1,0 +1,32 @@
+# Current implementation status
+
+## P1 foundation — in progress
+
+- [x] pnpm monorepo with `apps/client`, `apps/admin`, `apps/server`, `packages/contracts`.
+- [x] Shared Zod contracts with dual ESM/CJS build.
+- [x] NestJS + Fastify server skeleton.
+- [x] `GET /api/v1/health`.
+- [x] Visitor session endpoint with HttpOnly cookie, CSRF token and Redis/memory store.
+- [x] `POST /api/v1/quote-requests` with CSRF guard, Zod validation and Prisma persistence.
+- [x] Prisma schema and initial SQL migration.
+- [x] Next.js customer surface with RTL Arabic pages, motor quote form and core routes.
+- [x] Vite admin surface with Taameeni-style header/tabs shell and core placeholder routes.
+- [x] Docker Compose for PostgreSQL, Redis and MinIO.
+- [x] GitHub Actions CI workflow.
+- [x] Contract tests (4 passing).
+- [ ] Admin authentication (P3).
+- [ ] PSP, Nafath, SMS and insurer adapters (P4–P6).
+- [ ] Realtime Socket.IO chat (P7).
+- [ ] Hardening and launch gates (P8).
+
+## Local verification
+
+```bash
+pnpm install
+pnpm --filter @insurance/server prisma:generate
+pnpm build
+pnpm typecheck
+pnpm test
+```
+
+The API requires PostgreSQL for quote creation. Session endpoints work with the in-memory store when `SESSION_STORE=memory`.

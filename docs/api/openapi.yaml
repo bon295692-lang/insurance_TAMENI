@@ -1,0 +1,125 @@
+openapi: 3.1.0
+info:
+  title: Insurance Platform API
+  version: 0.1.0
+  description: Initial contract for the three-deployable insurance platform.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses:
+        "200":
+          description: Service is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string }
+                  version: { type: string }
+                  timestamp: { type: string, format: date-time }
+  /session:
+    get:
+      summary: Resolve or create a visitor session
+      responses:
+        "200":
+          description: Visitor session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+    post:
+      summary: Create a visitor session when absent
+      responses:
+        "200":
+          description: Visitor session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionResponse"
+  /quote-requests:
+    post:
+      summary: Create a quote request
+      security:
+        - visitorSession: []
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequestInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  quoteRequest:
+                    type: object
+                    properties:
+                      id: { type: string, format: uuid }
+                      productType: { type: string, enum: [motor, health] }
+                      status: { type: string }
+                      createdAt: { type: string, format: date-time }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+components:
+  securitySchemes:
+    visitorSession:
+      type: apiKey
+      in: cookie
+      name: client_session
+    csrfToken:
+      type: apiKey
+      in: header
+      name: x-csrf-token
+  schemas:
+    Session:
+      type: object
+      required: [visitorId, csrfToken, expiresAt]
+      properties:
+        visitorId: { type: string, format: uuid }
+        csrfToken: { type: string }
+        expiresAt: { type: string, format: date-time }
+    SessionResponse:
+      type: object
+      required: [session]
+      properties:
+        session:
+          $ref: "#/components/schemas/Session"
+    QuoteRequestInput:
+      type: object
+      required: [productType, consent, fullName, phone, city, vehicle]
+      properties:
+        productType: { type: string, enum: [motor] }
+        consent: { type: boolean }
+        fullName: { type: string }
+        phone: { type: string }
+        city: { type: string }
+        vehicle:
+          type: object
+          required: [make, model, year]
+          properties:
+            make: { type: string }
+            model: { type: string }
+            year: { type: integer }
+            usage: { type: string, enum: [private, commercial] }
+    ProblemDetails:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }
