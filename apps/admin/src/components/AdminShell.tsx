@@ -1,16 +1,26 @@
-import { Bell, CircleHelp, Search, Settings2, Wifi } from "lucide-react";
-import { NavLink, Outlet } from "react-router-dom";
+import { Bell, CircleHelp, LogOut, Search, Settings2, Wifi } from "lucide-react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const tabs = [
   { to: "/dashboard", label: "نظرة عامة" },
-  { to: "/visitors", label: "الزوار" },
+  { to: "/leads", label: "الطلبات" },
   { to: "/payments", label: "المدفوعات" },
   { to: "/verifications", label: "التحقق" },
   { to: "/chat", label: "الدردشة" },
+  { to: "/audit", label: "سجل التدقيق" },
   { to: "/settings", label: "الإعدادات" }
 ];
 
 export function AdminShell() {
+  const { admin, logout } = useAuth();
+  const navigate = useNavigate();
+
+  async function onLogout() {
+    await logout();
+    navigate("/login", { replace: true });
+  }
+
   return (
     <div className="min-h-screen bg-slate-50" dir="rtl">
       <header className="sticky top-0 z-40 h-12 border-b border-slate-200 bg-white px-4 shadow-[0_1px_5px_rgba(41,85,115,0.18)]">
@@ -44,6 +54,15 @@ export function AdminShell() {
             </button>
             <button className="hidden h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-brand-50 hover:text-brand-600 sm:grid" aria-label="الإعدادات">
               <Settings2 className="h-4 w-4" />
+            </button>
+            <div className="mx-1 hidden h-6 w-px bg-slate-200 sm:block" />
+            <span className="hidden max-w-28 truncate text-xs text-slate-500 md:block">{admin?.username}</span>
+            <button
+              className="grid h-9 w-9 place-items-center rounded-lg text-slate-600 hover:bg-red-50 hover:text-red-600"
+              aria-label="تسجيل الخروج"
+              onClick={onLogout}
+            >
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>

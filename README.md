@@ -28,9 +28,15 @@ pnpm --filter @insurance/admin dev
 
 ## Current status
 
-P1 foundation is implemented: three app shells, shared contracts, Fastify/NestJS API, health, visitor sessions, CSRF validation, quote request persistence, Prisma schema/migration, Docker Compose and CI.
+P1 foundation plus the first P3 admin slice are implemented: three app shells, shared contracts, Fastify/NestJS API, health, visitor sessions, CSRF validation, quote request persistence, admin login with TOTP, RBAC guards, audit logging, lead list/detail/update, Prisma schema/migration, Docker Compose and CI.
 
-Admin authentication is intentionally deferred to P3. The admin shell currently documents the target navigation; do not deploy it as an authenticated production surface yet.
+Bootstrap an admin after the database is running:
+
+```bash
+pnpm --filter @insurance/server create-admin -- admin "a-strong-password"
+```
+
+The command prints a TOTP secret/URI once. Store it securely.
 
 See `docs/status.md` for the checklist.
 

@@ -1,12 +1,32 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 export function LoginPage() {
+  const { admin, login } = useAuth();
+  const navigate = useNavigate();
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  if (admin) return <Navigate to="/dashboard" replace />;
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setMessage("تسجيل دخول المشرفين سيُفعّل في مرحلة P3 مع TOTP وجلسات آمنة.");
+    const form = new FormData(event.currentTarget);
+    setBusy(true);
+    setMessage("");
+    try {
+      await login({
+        username: String(form.get("username") ?? ""),
+        password: String(form.get("password") ?? ""),
+        totpCode: String(form.get("totpCode") ?? "")
+      });
+      navigate("/dashboard", { replace: true });
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "تعذر تسجيل الدخول");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -26,10 +46,16 @@ export function LoginPage() {
           </label>
           <label className="block">
             <span className="mb-1.5 block text-sm font-medium text-slate-700">كلمة المرور</span>
-            <input className="field" name="password" type="password" autoComplete="current-password" required />
+            <input className="field" name="password" type="password" autoComplete="current-password" required minLength={8} />
           </label>
-          <button className="btn-primary w-full" type="submit">دخول</button>
-          {message ? <p className="text-sm text-amber-700">{message}</p> : null}
+          <label className="block">
+            <span className="mb-1.5 block text-sm font-medium text-slate-700">رمز التحقق (TOTP)</span>
+            <input className="field text-center font-mono tracking-[0.35em]" name="totpCode" inputMode="numeric" pattern="\d{6}" maxLength={6} required dir="ltr" />
+          </label>
+          <button className="btn-primary w-full" type="submit" disabled={busy}>
+            {busy ? "جارٍ الدخول..." : "دخول"}
+          </button>
+          {message ? <p className="text-sm text-red-600">{message}</p> : null}
         </form>
 
         <div className="mt-5 text-center text-xs text-slate-500">

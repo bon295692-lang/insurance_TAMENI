@@ -16,6 +16,7 @@ const EnvSchema = z.object({
   SESSION_TTL_SECONDS: z.coerce.number().int().min(300).max(60 * 60 * 24 * 30).default(60 * 60 * 24 * 7),
   SESSION_COOKIE_NAME: z.string().min(1).default("client_session"),
   ADMIN_SESSION_COOKIE_NAME: z.string().min(1).default("admin_session"),
+  ADMIN_SESSION_TTL_SECONDS: z.coerce.number().int().min(300).max(60 * 60 * 24).default(60 * 60 * 8),
   COOKIE_SECRET: z.string().min(32).default("dev-only-cookie-secret-change-me-32-bytes"),
   CSRF_SECRET: z.string().min(32).default("dev-only-csrf-secret-change-me-32-bytes"),
   LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace", "silent"]).default("info")

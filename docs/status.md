@@ -1,6 +1,6 @@
 # Current implementation status
 
-## P1 foundation — in progress
+## P1 foundation + P3 admin slice
 
 - [x] pnpm monorepo with `apps/client`, `apps/admin`, `apps/server`, `packages/contracts`.
 - [x] Shared Zod contracts with dual ESM/CJS build.
@@ -14,7 +14,11 @@
 - [x] Docker Compose for PostgreSQL, Redis and MinIO.
 - [x] GitHub Actions CI workflow.
 - [x] Contract tests (4 passing).
-- [ ] Admin authentication (P3).
+- [x] Admin login with password + TOTP, HttpOnly admin session, CSRF and RBAC guards.
+- [x] Admin dashboard, leads list/detail, lead status update and audit log API.
+- [x] Admin UI connected to login, dashboard, leads, lead detail and audit endpoints.
+- [ ] Admin settings and feature-flag management UI.
+- [ ] Admin password/TOTP reset and 4-eyes approval flow.
 - [ ] PSP, Nafath, SMS and insurer adapters (P4–P6).
 - [ ] Realtime Socket.IO chat (P7).
 - [ ] Hardening and launch gates (P8).

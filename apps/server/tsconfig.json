@@ -10,7 +10,6 @@
     "emitDecoratorMetadata": true,
     "allowSyntheticDefaultImports": true,
     "sourceMap": true,
-    "incremental": true,
     "lib": ["ES2022"],
     "types": ["node"]
   },

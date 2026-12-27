@@ -246,6 +246,7 @@ model AdminSession {
   id        String    @id @default(uuid())
   adminId   String
   tokenHash String    @unique
+  csrfHash  String
   expiresAt DateTime
   revokedAt DateTime?
   createdAt DateTime  @default(now())
