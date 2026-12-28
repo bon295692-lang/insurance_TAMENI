@@ -38,7 +38,7 @@ pnpm --filter @insurance/server create-admin -- admin "a-strong-password"
 
 The command prints a TOTP secret/URI once. Store it securely.
 
-See `docs/status.md` for the checklist.
+See `docs/status.md` for the checklist and `docs/audit/taameeni-1to1-parity-audit.md` for the current parity audit against the Taameeni reference.
 
 ## Architecture
 

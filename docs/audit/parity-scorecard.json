@@ -1,0 +1,41 @@
+{
+  "audit": "taameeni-1to1-parity",
+  "auditedCommit": "6a1c45d179d66afb7e10bc68aa47f2f84aa281fb",
+  "date": "2026-12-28",
+  "source": {
+    "clientRoutes": 35,
+    "adminModules": 17,
+    "restClient": 7,
+    "restAdmin": 13,
+    "socketEventTables": 4,
+    "socketImplemented": 0,
+    "targetEntities": 12
+  },
+  "current": {
+    "clientRoutes": 35,
+    "exact": 1,
+    "partial": 5,
+    "missing": 10,
+    "outOfScope": 2,
+    "forbidden": 17,
+    "adminModules": {
+      "partial": 3,
+      "missing": 7,
+      "forbidden": 5,
+      "extra": 2
+    },
+    "rest": {
+      "partial": 5,
+      "missing": 10,
+      "forbidden": 5
+    },
+    "socketImplemented": 0,
+    "dataEntitiesCovered": 10,
+    "tests": {
+      "unit": 7,
+      "integration": 0,
+      "e2e": 0
+    }
+  },
+  "verdict": "literal_1to1_not_achieved; safe_parity_requires_provider_adapters_and_security_hardening"
+}

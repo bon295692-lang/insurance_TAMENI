@@ -25,6 +25,16 @@
 - [ ] Realtime Socket.IO chat (P7).
 - [ ] Hardening and launch gates (P8).
 
+## 1:1 parity audit
+
+A full parity audit against the Taameeni reference dossier is recorded in:
+
+- `docs/audit/taameeni-1to1-parity-audit.md`
+- `docs/audit/taameeni-1to1-matrix.csv`
+- `docs/audit/parity-scorecard.json`
+
+Verdict: literal 1:1 is **not achieved** and unsafe flows must not be copied. The current repo is a safe P1 + partial P3/P4 foundation. The audit defines the "safe parity 1:1" target and the P0–P4 closure backlog.
+
 ## Local verification
 
 ```bash
