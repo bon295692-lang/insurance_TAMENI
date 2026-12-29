@@ -7,7 +7,7 @@
     "asset_inventory": "reference/tamencar-vipsa2/audit/asset_inventory.json",
     "evidence_index_documented_path": "reference/tamencar-vipsa2/audit/evidence_index.json",
     "evidence_index_actual_archive_path": "reference/tamencar-vipsa2/audit/backend/evidence_index.json",
-    "evidence_index_note": "No top-level audit/evidence_index.json exists in the archive; the only evidence_index.json found is under audit/backend/. Baseline files were left untouched.",
+    "evidence_index_note": "No top-level audit/evidence_index.json exists in the archive; the only evidence_index.json found is under audit/backend/. Baseline evidence was not hand-edited; the archive verifier deterministically regenerates its own completeness_audit.json/.md outputs with unchanged documented status/counts.",
     "completeness_audit": "reference/tamencar-vipsa2/audit/completeness_audit.json (+ .md)",
     "client_closure_doc": "docs/audit/client-1to1-parity-closure.md",
     "parity_scorecard": "docs/audit/parity-scorecard.json (updated additively)",
@@ -884,5 +884,54 @@
         "status": 400
       }
     }
+  },
+  "githubCheckpoint": {
+    "repository": "https://github.com/bon295692-lang/insurance_TAMENI.git",
+    "branch": "main",
+    "localCommit": "47e321521aedba23977bb2d32d9ebfcf4bc0e760",
+    "localCommitMessage": "feat: close reference extraction, parity verification, and API contracts",
+    "commitStats": {
+      "filesChanged": 793,
+      "insertions": 430306,
+      "deletions": 565
+    },
+    "pushAttempt": {
+      "command": "GIT_TERMINAL_PROMPT=0 git push origin main",
+      "exitCode": 128,
+      "error": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+      "published": false
+    },
+    "remoteVerified": {
+      "method": "git ls-remote origin refs/heads/main HEAD",
+      "head": "efa613e4cc82893ed7018deb3868d06a9b412ff6",
+      "unchanged": true
+    },
+    "workflowFile": ".github/workflows/ci.yml",
+    "publicGithubApi": {
+      "remoteHeadCommitStatus": {
+        "state": "pending",
+        "total_count": 0,
+        "sha": "efa613e4cc82893ed7018deb3868d06a9b412ff6"
+      },
+      "workflowRunsTotal": 2,
+      "existingRuns": [
+        {
+          "id": 52209246293,
+          "name": "ci",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "efa613e4cc82893ed7018deb3868d06a9b412ff6"
+        },
+        {
+          "id": 52208499011,
+          "name": "ci",
+          "status": "completed",
+          "conclusion": "success",
+          "head_sha": "6a1c45d179d66afb7e10bc68aa47f2f84aa281fb"
+        }
+      ],
+      "newCommitCiStatus": "not_triggered_not_verified_commit_not_pushed"
+    },
+    "conclusion": "GitHub synchronization blocked on remote write authentication; local commit ready; no push or new CI success claimed."
   }
 }

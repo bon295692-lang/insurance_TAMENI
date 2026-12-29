@@ -17,7 +17,7 @@ Authoritative baseline artifacts were read and used without rewriting raw archiv
 - `docs/audit/parity-scorecard.json` (updated additively with measured final results)
 - `docs/status.md` (updated additively with final results)
 
-Note: the brief listed `reference/tamencar-vipsa2/audit/evidence_index.json`; no file exists at that exact top-level path in the archive. The only `evidence_index.json` present is `reference/tamencar-vipsa2/audit/backend/evidence_index.json`. No baseline extraction/evidence file was modified or deleted.
+Note: the brief listed `reference/tamencar-vipsa2/audit/evidence_index.json`; no file exists at that exact top-level path in the archive. The only `evidence_index.json` present is `reference/tamencar-vipsa2/audit/backend/evidence_index.json`. No baseline extraction/evidence file was hand-edited or deleted. Running `tools/audit/verify_reference_archive.py` deterministically regenerates its own `completeness_audit.json` / `.md` outputs (mtime updated; documented status/counts unchanged: `pass_with_documented_unavailable_legacy_path`, 110 originals / 12 fallbacks, only expected `used_reference_assets_original_completion` failure). All other raw reference/backend evidence files were left untouched.
 
 ## A. Preserved extraction results and provenance classes
 
@@ -145,7 +145,16 @@ Raw logs are retained in `/tmp/final_closure_*.log`, `/tmp/final_api_http_check.
 
 ## G. GitHub release checkpoint
 
-See `docs/status.md` and `docs/audit/final-closure-evidence.json` for final repository/push/CI status recorded after verification.
+Local commit created: `47e321521aedba23977bb2d32d9ebfcf4bc0e760` — `feat: close reference extraction, parity verification, and API contracts` (793 changed files, 430,306 insertions; includes reference archive, app parity work, API contract layer, tests, and closure documentation).
+
+Push attempt: `GIT_TERMINAL_PROMPT=0 git push origin main` exited 128 with `fatal: could not read Username for 'https://github.com': terminal prompts disabled`. Remote write authentication is unavailable in this environment; no credentials were inspected. Verification after the failed push:
+
+- `git ls-remote origin refs/heads/main` / `HEAD` = `efa613e4cc82893ed7018deb3868d06a9b412ff6` (remote unchanged; new local commit not published).
+- Public GitHub API commit status for remote head: `state=pending`, `total_count=0`.
+- Public GitHub API workflow runs: total 2; existing run `52209246293` (`ci`) completed `success` for old remote head `efa613e`; no workflow run exists for local commit `47e3215` because it was not pushed.
+- Local workflow file `.github/workflows/ci.yml` is present; CI for the new commit remains **not triggered / not verified**.
+
+Git synchronization status: **blocked (remote write auth)** — local commit is ready, remote remains at prior commit, CI for new commit unverified. See `docs/status.md` and `docs/audit/final-closure-evidence.json`.
 
 ## H. Final release classification
 
@@ -162,7 +171,7 @@ See `docs/status.md` and `docs/audit/final-closure-evidence.json` for final repo
 | Backend contract reconstruction | **Completed local contract layer; direct vs inferred separated** | 7 local REST endpoints + client layer + 23 API contract/client tests; 8 inventory endpoints documented with confidence levels; actual HTTP checks pass. |
 | Live backend integration | **Not verified / not achieved** | Live backend returns 403 `geo_not_allowed` (SG) before routing; no authorized success response observed; no live writes or bypass. |
 | Automated regression | **Pass** | typecheck/lint/test/build, 38 client tests, release check, 36-route smoke, asset/API/archive checks pass with generated checks documented. |
-| GitHub synchronization | **Pending verification at report creation** | See `docs/status.md` for actual commit/push/CI observation. |
+| GitHub synchronization | **Blocked on remote write auth; new commit not published** | Local commit `47e3215` created; push failed exit 128 (no GitHub username/credentials available); remote `main` verified still `efa613e`; existing CI success on old remote head; CI for new commit unverified/not triggered. |
 | Production readiness | **Not production-ready** | Requires real provider adapters, authorized staging/live backend integration, security/ops sign-off; local parity/regression does not establish production readiness. |
 
 **100% reference-equivalent is NOT declared**: required/accessible states were verified to the measured extent above, while inaccessible reference states, 1 unavailable original asset, partial DOM/screenshot differences, unverified live backend, and production integrations remain explicitly excluded.
