@@ -1,0 +1,28 @@
+{
+ "label": "breinit_options_no_origin",
+ "method": "OPTIONS",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+  "Accept": "*/*"
+ },
+ "status": 403,
+ "elapsed_ms": 44.2,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:49 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "75",
+  "Connection": "close",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Gk9IUhqBp5qPxgjAKj%2FKTgTfFpyHQJrhPNZHYqlfLgv%2FspXjrtZcdr%2BB9xz4hRlaaZbRFASdaX9SjMcZUWU67ytY1bVE5Yu8fnEBfMqrIOomCZ%2B3X3htTwZe8kqf%2BpT7cIWdiJvGobHL3SUGC8m3zDpgKCld8q8%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8c344ca5fdce-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 75,
+ "sha256": "d62b2d04b2686078ae3191d1bb84529d034da2aa509a3142b384694f054b7c28",
+ "body_text": "{\"error\":\"cors_not_allowed\",\"message\":\"Origin not in CORS_ALLOWED_ORIGINS\"}",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:49.834528+00:00"
+}

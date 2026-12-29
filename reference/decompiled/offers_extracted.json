@@ -1,0 +1,976 @@
+[
+  {
+    "line": 55354,
+    "len": 19,
+    "data": [
+      {
+        "compname": "شركة ولاء للتأمين التعاوني",
+        "logo": "/assets/photos/walaa.jpg",
+        "basePrice": 499,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "التعاونية",
+        "logo": "/assets/photos/altawneih.jpg",
+        "basePrice": 734,
+        "price": 0,
+        "options": [
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "بروج للتأمين التعاوني",
+        "logo": "/assets/photos/buruj.png",
+        "basePrice": 679,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق فقط",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب فقط",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "سلامة للتأمين",
+        "logo": "/assets/photos/salamih.webp",
+        "basePrice": 838,
+        "price": 0,
+        "options": []
+      },
+      {
+        "compname": "ميدغلف السعودية",
+        "logo": "/assets/photos/medgulf.png",
+        "basePrice": 838,
+        "price": 0,
+        "options": [
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "متكاملة للتأمين",
+        "logo": "/assets/photos/motakamlh.jpg",
+        "basePrice": 900,
+        "price": 0,
+        "options": [
+          {
+            "label": "الوفاة والإصابة الجسدية والمصاريف الطبية للسائق",
+            "price": 30,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "المجموعة المتحدة للتأمين التعاوني",
+        "logo": "/assets/photos/acig.png",
+        "basePrice": 977,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "ليڤا للتأمين",
+        "logo": "/assets/photos/liva.jpg",
+        "basePrice": 800,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "الجزيره التكافل التعاوني",
+        "logo": "/assets/photos/aljazira.webp",
+        "basePrice": 520,
+        "price": 0,
+        "options": []
+      },
+      {
+        "compname": "التأمين العربي التعاوني",
+        "logo": "/assets/photos/alarabia.webp",
+        "basePrice": 1020,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "شركة الوطنية للتأمين",
+        "logo": "/assets/photos/alwataneh.png",
+        "basePrice": 800,
+        "price": 0,
+        "options": []
+      },
+      {
+        "compname": "تكافل الراجحي",
+        "logo": "/assets/photos/takafl rajhi.jpg",
+        "basePrice": 1300,
+        "price": 0,
+        "options": [
+          {
+            "label": "الاخطار الطبيعية",
+            "price": 100,
+            "checked": false
+          },
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية دول مجلس التعاون الخليجي",
+            "price": 150,
+            "checked": false
+          },
+          {
+            "label": "تغطية حوادث للسائق والركاب",
+            "price": 70,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "المتحدة للتامين التعاوني",
+        "logo": "/assets/photos/almutahida.webp",
+        "basePrice": 650,
+        "price": 0,
+        "options": [
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "مساعدة على الطريق البلاتيني",
+            "price": 150,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة أمانة للتأمين التعاوني",
+        "logo": "/assets/photos/amana.jpg",
+        "basePrice": 705,
+        "price": 0,
+        "options": [
+          {
+            "label": "الوفاة والإصابة الجسدية والمصاريف الطبية للمؤمن له أو السائق المسمى",
+            "price": 50,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة اليانز للتأمين",
+        "logo": "/assets/photos/Allianz.png",
+        "basePrice": 1400,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق فقط",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "جي.آي.جي",
+        "logo": "/assets/photos/gig.png",
+        "basePrice": 2000,
+        "price": 0,
+        "options": [
+          {
+            "label": "الاصابة الجسدية للغير",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تلف ممتلكات الغير",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "شركة الدرع العربي",
+        "logo": "/assets/photos/aldera alarabi.webp",
+        "basePrice": 800,
+        "price": 0,
+        "options": [
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "شركة التحاد للتأمين",
+        "logo": "/assets/photos/aletihad.png",
+        "basePrice": 902,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "الخليجية العامة للتأمين",
+        "logo": "/assets/photos/gulf.webp",
+        "basePrice": 630,
+        "price": 0,
+        "options": [
+          {
+            "label": "مساعدة على الطريق",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للسائق ",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية للركاب ",
+            "price": 0,
+            "checked": true
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "line": 55945,
+    "len": 19,
+    "data": [
+      {
+        "compname": "بروج للتأمين التعاوني",
+        "logo": "/assets/photos/buruj.png",
+        "basePrice": 0.025,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية الحوادث الشخصية للسائق والركاب",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية للمركبة",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "تغطية السرقة والحريق",
+            "price": 180,
+            "checked": false
+          },
+          {
+            "label": "تغطية الزجاج الأمامي والخلفي",
+            "price": 100,
+            "checked": false
+          },
+          {
+            "label": "خدمة السحب والإصلاح",
+            "price": 80,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "سلامة للتأمين",
+        "logo": "/assets/photos/salamih.webp",
+        "basePrice": 0.028,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة للحوادث",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "تغطية الأضرار الطبيعية",
+            "price": 150,
+            "checked": false
+          },
+          {
+            "label": "تغطية الإصلاح في الوكالة",
+            "price": 250,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "التعاونية",
+        "logo": "/assets/photos/altawneih.jpg",
+        "basePrice": 0.032,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح في الوكالة",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 220,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ على مدار الساعة",
+            "price": 120,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "ميدغلف السعودية",
+        "logo": "/assets/photos/medgulf.png",
+        "basePrice": 0.03,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح المميز",
+            "price": 280,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث والسرقة",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "تغطية الأضرار الطبيعية",
+            "price": 160,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "متكاملة للتأمين",
+        "logo": "/assets/photos/motakamlh.jpg",
+        "basePrice": 0.035,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح في الوكالة",
+            "price": 350,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 250,
+            "checked": false
+          },
+          {
+            "label": "تغطية السرقة والحريق الشاملة",
+            "price": 200,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "المجموعة المتحدة للتأمين التعاوني",
+        "logo": "/assets/photos/acig.png",
+        "basePrice": 0.033,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح المميز",
+            "price": 320,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 240,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ والمساعدة",
+            "price": 150,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "ليڤا للتأمين",
+        "logo": "/assets/photos/liva.jpg",
+        "basePrice": 0.029,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 280,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "خدمة السحب والإصلاح",
+            "price": 100,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "الجزيره التكافل التعاوني",
+        "logo": "/assets/photos/aljazira.webp",
+        "basePrice": 0.045,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح في الوكالة",
+            "price": 400,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "تغطية السرقة والحريق الشاملة",
+            "price": 250,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ المميزة",
+            "price": 200,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "التأمين العربي التعاوني",
+        "logo": "/assets/photos/alarabia.webp",
+        "basePrice": 0.038,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح المميز",
+            "price": 350,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 280,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة الوطنية للتأمين",
+        "logo": "/assets/photos/alwataneh.png",
+        "basePrice": 0.031,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 220,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة ولاء للتأمين التعاوني",
+        "logo": "/assets/photos/walaa.jpg",
+        "basePrice": 0.027,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 280,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ",
+            "price": 120,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "تكافل الراجحي",
+        "logo": "/assets/photos/takafl rajhi.jpg",
+        "basePrice": 0.04,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح في الوكالة",
+            "price": 380,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "تغطية السرقة والحريق الشاملة",
+            "price": 250,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ المميزة",
+            "price": 180,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "المتحدة للتامين التعاوني",
+        "logo": "/assets/photos/almutahida.webp",
+        "basePrice": 0.026,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 260,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 190,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ والمساعدة",
+            "price": 110,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة أمانة للتأمين التعاوني",
+        "logo": "/assets/photos/amana.jpg",
+        "basePrice": 0.028,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 290,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 210,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة اليانز للتأمين",
+        "logo": "/assets/photos/Allianz.png",
+        "basePrice": 0.034,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح المميز",
+            "price": 330,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 260,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "جي.آي.جي",
+        "logo": "/assets/photos/gig.png",
+        "basePrice": 0.029,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 280,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 220,
+            "checked": true
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية السرقة والحريق",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ",
+            "price": 130,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة الدرع العربي",
+        "logo": "/assets/photos/aldera alarabi.webp",
+        "basePrice": 0.03,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 230,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ والمساعدة",
+            "price": 140,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "شركة التحاد للتأمين",
+        "logo": "/assets/photos/aletihad.png",
+        "basePrice": 0.025,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 250,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية",
+            "price": 190,
+            "checked": false
+          }
+        ]
+      },
+      {
+        "compname": "الخليجية العامة للتأمين",
+        "logo": "/assets/photos/gulf.webp",
+        "basePrice": 0.026,
+        "price": 0,
+        "options": [
+          {
+            "label": "تغطية شاملة مع الإصلاح",
+            "price": 260,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 0,
+            "checked": true
+          },
+          {
+            "label": "تغطية الأضرار المادية والطبيعية",
+            "price": 210,
+            "checked": false
+          },
+          {
+            "label": "خدمة الطوارئ",
+            "price": 120,
+            "checked": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "line": 56661,
+    "len": 5,
+    "data": [
+      {
+        "compname": "بروج للتأمين التعاوني",
+        "logo": "/assets/photos/buruj.png",
+        "basePrice": 0.033,
+        "price": 0,
+        "options": [
+          {
+            "label": "إصلاح في الوكالة",
+            "price": 260,
+            "checked": false
+          },
+          {
+            "label": "سيارة بديلة لمدة 7 أيام",
+            "price": 160,
+            "checked": false
+          },
+          {
+            "label": "تغطية الزجاج الأمامي والخلفي",
+            "price": 90,
+            "checked": false
+          },
+          {
+            "label": "مساعدة على الطريق",
+            "price": 70,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "سلامة للتأمين",
+        "logo": "/assets/photos/salamih.webp",
+        "basePrice": 0.034,
+        "price": 0,
+        "options": [
+          {
+            "label": "إصلاح في الوكالة",
+            "price": 280,
+            "checked": false
+          },
+          {
+            "label": "سيارة بديلة لمدة 10 أيام",
+            "price": 190,
+            "checked": false
+          },
+          {
+            "label": "تغطية السرقة والحريق الشاملة",
+            "price": 160,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "التعاونية",
+        "logo": "/assets/photos/altawneih.jpg",
+        "basePrice": 0.035,
+        "price": 0,
+        "options": [
+          {
+            "label": "إصلاح في الوكالة",
+            "price": 300,
+            "checked": false
+          },
+          {
+            "label": "سيارة بديلة لمدة 10 أيام",
+            "price": 200,
+            "checked": false
+          },
+          {
+            "label": "تغطية الأضرار الطبيعية",
+            "price": 140,
+            "checked": true
+          },
+          {
+            "label": "خدمة الطوارئ على مدار الساعة",
+            "price": 110,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "ميدغلف السعودية",
+        "logo": "/assets/photos/medgulf.png",
+        "basePrice": 0.032,
+        "price": 0,
+        "options": [
+          {
+            "label": "إصلاح في الوكالة",
+            "price": 260,
+            "checked": false
+          },
+          {
+            "label": "سيارة بديلة لمدة 7 أيام",
+            "price": 150,
+            "checked": false
+          },
+          {
+            "label": "تغطية الحوادث الشخصية الشاملة",
+            "price": 140,
+            "checked": true
+          }
+        ]
+      },
+      {
+        "compname": "ليڤا للتأمين",
+        "logo": "/assets/photos/liva.jpg",
+        "basePrice": 0.033,
+        "price": 0,
+        "options": [
+          {
+            "label": "إصلاح مميز",
+            "price": 220,
+            "checked": false
+          },
+          {
+            "label": "مساعدة على الطريق البلاتيني",
+            "price": 120,
+            "checked": true
+          },
+          {
+            "label": "تغطية الزجاج",
+            "price": 90,
+            "checked": false
+          }
+        ]
+      }
+    ]
+  }
+]

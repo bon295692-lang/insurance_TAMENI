@@ -8,7 +8,7 @@
     "preview": "vite preview --port 5173",
     "typecheck": "tsc -b --pretty false",
     "lint": "tsc -b --pretty false",
-    "test": "echo 'admin tests: pending'"
+    "test": "node --experimental-strip-types --test tests/format.test.mjs"
   },
   "dependencies": {
     "@insurance/contracts": "workspace:*",

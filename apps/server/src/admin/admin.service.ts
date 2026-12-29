@@ -1,12 +1,40 @@
-import { Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
 import type { AdminLeadUpdateInput, AdminLoginInput, AdminOfferCreateInput, FeatureFlagUpdateInput } from "@insurance/contracts";
+import { toCsv, type CsvColumn } from "./admin-csv";
 import { Prisma, QuoteRequestStatus } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
 import { sha256 } from "./admin.auth.guard";
-import { verifyPassword } from "./password";
+import { hashPassword, verifyPassword } from "./password";
 import { verifyTotp } from "./totp";
+
+export const DEFAULT_SITE_SETTINGS: Record<string, unknown> = {
+  bankTransferDetails: {
+    bankName: "اسم البنك",
+    accountName: "",
+    iban: "SA00 0000 0000 0000 0000 0000",
+    accountNumber: "0000000000",
+    swiftCode: ""
+  },
+  blockedCards: [] as string[],
+  blockedIps: [] as string[],
+  allowedCountries: [] as string[],
+  quickReplies: [
+    "مرحباً بك، كيف يمكنني مساعدتك اليوم؟",
+    "يرجى تزويدنا برمز التحقق (OTP) المرسل إلى جوالك لإتمام العملية.",
+    "يرجى تأكيد طلب نفاذ واختيار الرقم الظاهر أمامك على الشاشة.",
+    "يرجى التأكد من إدخال رمز نفاذ الشخصي (PIN) بشكل صحيح.",
+    "يرجى التقاط صورة واضحة للوجه داخل الإطار المحدد.",
+    "تم استلام بياناتك بنجاح، جاري معالجة طلبك...",
+    "نعتذر، الرمز المدخل غير صحيح. يرجى إعادة المحاولة.",
+    "شكراً لصبرك، تم تأكيد طلبك بنجاح.",
+    "الرجاء البقاء في الصفحة وعدم إغلاقها.",
+    "يرجى التحقق من صحة بيانات البطاقة البنكية."
+  ],
+  siteUrl: "",
+  lastCsvImport: null as unknown
+};
 
 type AdminLoginResult = {
   token: string;
@@ -274,6 +302,483 @@ export class AdminService {
       }
     });
     return { key: flag.key, enabled: flag.enabled, updatedAt: flag.updatedAt.toISOString() };
+  }
+
+  async listVisitors(input: { limit?: string; archived?: boolean; query?: string }) {
+    const limitRaw = Number.parseInt(input.limit ?? "100", 10);
+    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
+    const query = (input.query ?? "").trim();
+    const rows = await this.prisma.visitor.findMany({
+      where: {
+        status: input.archived ? "archived" : { not: "archived" },
+        ...(query
+          ? {
+              OR: [
+                { id: { contains: query, mode: "insensitive" as const } },
+                { city: { contains: query, mode: "insensitive" as const } },
+                { country: { contains: query, mode: "insensitive" as const } }
+              ]
+            }
+          : {})
+      },
+      take,
+      orderBy: { lastSeenAt: "desc" },
+      include: {
+        sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, expiresAt: true, revokedAt: true } },
+        quoteRequests: {
+          orderBy: { createdAt: "desc" },
+          take: 5,
+          select: {
+            id: true,
+            productType: true,
+            status: true,
+            inputJson: true,
+            createdAt: true,
+            applications: {
+              orderBy: { createdAt: "desc" },
+              take: 3,
+              select: {
+                payments: {
+                  orderBy: { createdAt: "desc" },
+                  take: 1,
+                  select: { last4: true, brand: true, status: true, amount: true, createdAt: true }
+                }
+              }
+            }
+          }
+        },
+        _count: { select: { quoteRequests: true, chatThreads: true } }
+      }
+    });
+    const items = rows.map((visitor) => {
+      const payments = visitor.quoteRequests.flatMap((request) => request.applications.flatMap((application) => application.payments));
+      const latestPayment = payments[0] ?? null;
+      const latestRequest = visitor.quoteRequests[0] ?? null;
+      const input = (latestRequest?.inputJson ?? {}) as Record<string, unknown>;
+      const profile = (input.vicinfomainCarInfo ?? input) as Record<string, unknown>;
+      return {
+        id: visitor.id,
+        createdAt: visitor.createdAt.toISOString(),
+        lastSeenAt: visitor.lastSeenAt.toISOString(),
+        ipHash: visitor.ipHash,
+        country: visitor.country,
+        city: visitor.city,
+        device: visitor.device,
+        status: visitor.status,
+        hasSession: visitor.sessions.length > 0 && !visitor.sessions[0]?.revokedAt,
+        formsCount: visitor._count.quoteRequests,
+        chatsCount: visitor._count.chatThreads,
+        hasPaymentCard: Boolean(latestPayment?.last4),
+        card: latestPayment
+          ? {
+              last4: latestPayment.last4,
+              brand: latestPayment.brand,
+              status: latestPayment.status,
+              amount: Number(latestPayment.amount),
+              createdAt: latestPayment.createdAt.toISOString()
+            }
+          : null,
+        name: String(profile.documentOwnerName ?? input.name ?? ""),
+        phone: String(profile.phoneNumber ?? input.phoneNumber ?? ""),
+        nationalId: String(profile.nationalIdIqama ?? input.nationalIdIqama ?? ""),
+        productType: latestRequest?.productType ?? null,
+        currentPage: String(input.page ?? input.currentPage ?? ""),
+        statusNote: String(input.statusNote ?? "")
+      };
+    });
+    return { items };
+  }
+
+  async updateVisitor(id: string, action: string, adminId: string) {
+    const visitor = await this.prisma.visitor.findUnique({ where: { id } });
+    if (!visitor) throw new NotFoundException({ code: "VISITOR_NOT_FOUND", message: "المستخدم غير موجود" });
+    let nextStatus = visitor.status;
+    if (action === "block") nextStatus = "blocked";
+    else if (action === "unblock") nextStatus = "active";
+    else if (action === "archive") nextStatus = "archived";
+    else if (action === "unarchive") nextStatus = "active";
+    else if (action === "delete") {
+      await this.prisma.visitor.delete({ where: { id } });
+      await this.prisma.auditLog.create({
+        data: { actorAdminId: adminId, action: "visitor.deleted", targetType: "visitor", targetId: id }
+      });
+      return { ok: true, deleted: true };
+    } else if (action !== "activate") {
+      throw new BadRequestException({ code: "VISITOR_ACTION_INVALID", message: "إجراء غير صالح" });
+    }
+    const updated = await this.prisma.visitor.update({ where: { id }, data: { status: nextStatus } });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: `visitor.${action}`,
+        targetType: "visitor",
+        targetId: id,
+        beforeJson: { status: visitor.status },
+        afterJson: { status: updated.status }
+      }
+    });
+    return { ok: true, status: updated.status };
+  }
+
+  async listForms(input: { limit?: string; visitorId?: string }) {
+    const limitRaw = Number.parseInt(input.limit ?? "100", 10);
+    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
+    const query = String((input as { query?: string }).query ?? "").trim();
+    const rows = await this.prisma.quoteRequest.findMany({
+      where: {
+        ...(input.visitorId ? { visitorId: input.visitorId } : {}),
+        ...(query
+          ? {
+              OR: [
+                { id: { contains: query, mode: "insensitive" as const } },
+                { productType: { contains: query, mode: "insensitive" as const } },
+                { visitorId: { contains: query, mode: "insensitive" as const } }
+              ]
+            }
+          : {})
+      },
+      take,
+      orderBy: { createdAt: "desc" },
+      include: {
+        visitor: { select: { id: true, city: true, country: true, device: true, status: true } },
+        applications: { select: { id: true, status: true, policyNumber: true } },
+        _count: { select: { offers: true } }
+      }
+    });
+    return rows.map((row) => ({
+      id: row.id,
+      visitorId: row.visitorId,
+      formType: row.productType === "health" ? "health_care" : "motor",
+      title: row.productType === "health" ? "التأمين الصحي" : "بيانات التأمين",
+      step: String((row.inputJson as Record<string, unknown> | null)?.step ?? row.productType),
+      productType: row.productType,
+      status: row.status,
+      createdAt: row.createdAt.toISOString(),
+      formData: row.inputJson,
+      visitor: row.visitor,
+      applications: row.applications,
+      offersCount: row._count.offers
+    }));
+  }
+
+  async listArchivedVisitors(query?: string) {
+    return this.listVisitors({ archived: true, query });
+  }
+
+  async listChatThreads() {
+    const rows = await this.prisma.chatThread.findMany({
+      orderBy: { updatedAt: "desc" },
+      take: 100,
+      include: {
+        visitor: { select: { id: true, city: true, country: true, status: true, device: true } },
+        assignedAdmin: { select: { id: true, username: true } },
+        messages: { orderBy: { createdAt: "asc" }, take: 200 }
+      }
+    });
+    return {
+      items: rows.map((thread) => ({
+        id: thread.id,
+        visitorId: thread.visitorId,
+        status: thread.status,
+        createdAt: thread.createdAt.toISOString(),
+        updatedAt: thread.updatedAt.toISOString(),
+        visitor: thread.visitor,
+        assignedAdmin: thread.assignedAdmin,
+        messages: thread.messages.map((message) => ({
+          id: message.id,
+          senderType: message.senderType,
+          senderId: message.senderId,
+          body: message.body,
+          createdAt: message.createdAt.toISOString()
+        }))
+      }))
+    };
+  }
+
+  async sendChatMessage(threadId: string, body: string, adminId: string) {
+    const text = body.trim();
+    if (!text) throw new BadRequestException({ code: "CHAT_MESSAGE_EMPTY", message: "نص الرسالة مطلوب" });
+    const thread = await this.prisma.chatThread.findUnique({ where: { id: threadId } });
+    if (!thread) throw new NotFoundException({ code: "CHAT_THREAD_NOT_FOUND", message: "المحادثة غير موجودة" });
+    const message = await this.prisma.message.create({
+      data: { threadId, senderType: "admin", senderId: adminId, body: text }
+    });
+    await this.prisma.chatThread.update({ where: { id: threadId }, data: { updatedAt: new Date() } });
+    return {
+      message: {
+        id: message.id,
+        senderType: message.senderType,
+        senderId: message.senderId,
+        body: message.body,
+        createdAt: message.createdAt.toISOString()
+      }
+    };
+  }
+
+  async updateChatThread(threadId: string, action: string) {
+    const thread = await this.prisma.chatThread.findUnique({ where: { id: threadId } });
+    if (!thread) throw new NotFoundException({ code: "CHAT_THREAD_NOT_FOUND", message: "المحادثة غير موجودة" });
+    if (action === "delete") {
+      await this.prisma.chatThread.delete({ where: { id: threadId } });
+      return { ok: true, deleted: true };
+    }
+    const statusMap: Record<string, string> = { close: "closed", reopen: "open", archive: "archived" };
+    const next = statusMap[action];
+    if (!next) throw new BadRequestException({ code: "CHAT_ACTION_INVALID", message: "إجراء غير صالح" });
+    const updated = await this.prisma.chatThread.update({ where: { id: threadId }, data: { status: next } });
+    return { ok: true, status: updated.status };
+  }
+
+  async listCards() {
+    const rows = await this.prisma.paymentAttempt.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 300,
+      include: {
+        application: {
+          select: {
+            id: true,
+            status: true,
+            quoteRequest: {
+              select: {
+                id: true,
+                productType: true,
+                visitor: { select: { id: true, city: true, country: true, status: true, device: true } }
+              }
+            }
+          }
+        }
+      }
+    });
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        pspRef: row.pspRef,
+        amount: Number(row.amount),
+        currency: row.currency,
+        status: row.status,
+        last4: row.last4,
+        brand: row.brand,
+        createdAt: row.createdAt.toISOString(),
+        applicationId: row.application.id,
+        orderRef: row.application.quoteRequest.id,
+        productType: row.application.quoteRequest.productType,
+        visitor: row.application.quoteRequest.visitor
+      }))
+    };
+  }
+
+  async getSiteSetting(key: string) {
+    if (!(key in DEFAULT_SITE_SETTINGS)) {
+      throw new BadRequestException({ code: "SETTING_UNKNOWN", message: "إعداد غير معروف" });
+    }
+    const row = await this.prisma.siteSetting.findUnique({ where: { key } });
+    return {
+      key,
+      value: row?.value ?? DEFAULT_SITE_SETTINGS[key],
+      updatedAt: row?.updatedAt.toISOString() ?? null
+    };
+  }
+
+  async setSiteSetting(key: string, value: unknown, adminId: string) {
+    if (!(key in DEFAULT_SITE_SETTINGS)) {
+      throw new BadRequestException({ code: "SETTING_UNKNOWN", message: "إعداد غير معروف" });
+    }
+    const current = await this.prisma.siteSetting.findUnique({ where: { key } });
+    const row = await this.prisma.siteSetting.upsert({
+      where: { key },
+      create: { key, value: value as Prisma.InputJsonValue, updatedBy: adminId },
+      update: { value: value as Prisma.InputJsonValue, updatedBy: adminId }
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "site_setting.updated",
+        targetType: "site_setting",
+        targetId: key,
+        beforeJson: current ? ({ value: current.value } as Prisma.InputJsonValue) : undefined,
+        afterJson: { value: value as Prisma.InputJsonValue }
+      }
+    });
+    return { key, value: row.value, updatedAt: row.updatedAt.toISOString() };
+  }
+
+  async listAdminAccounts() {
+    const rows = await this.prisma.adminUser.findMany({
+      orderBy: { createdAt: "asc" },
+      select: {
+        id: true,
+        username: true,
+        role: true,
+        disabledAt: true,
+        createdAt: true,
+        _count: { select: { sessions: true } }
+      }
+    });
+    return {
+      admins: rows.map((row) => ({
+        id: row.id,
+        username: row.username,
+        role: row.role,
+        disabledAt: row.disabledAt?.toISOString() ?? null,
+        createdAt: row.createdAt.toISOString(),
+        sessionsCount: row._count.sessions
+      }))
+    };
+  }
+
+  async createAdminAccount(input: { username: string; password: string; role: string }, adminId: string) {
+    const username = input.username.trim();
+    if (username.length < 3) throw new BadRequestException({ code: "ADMIN_USERNAME_INVALID", message: "اسم المستخدم غير صالح" });
+    if (input.password.length < 12) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 12 حرفاً على الأقل" });
+    const existing = await this.prisma.adminUser.findUnique({ where: { username } });
+    if (existing) throw new BadRequestException({ code: "ADMIN_USERNAME_TAKEN", message: "اسم المستخدم مستخدم مسبقاً" });
+    const allowedRoles = new Set(["SUPERADMIN", "OPS_MANAGER", "SUPPORT", "AUDITOR", "VIEWER"]);
+    const role = allowedRoles.has(input.role) ? input.role : "OPS_MANAGER";
+    const admin = await this.prisma.adminUser.create({
+      data: { username, passwordHash: await hashPassword(input.password), role: role as never }
+    });
+    await this.prisma.auditLog.create({
+      data: { actorAdminId: adminId, action: "admin.created", targetType: "admin", targetId: admin.id, afterJson: { username, role } }
+    });
+    return { admin: { id: admin.id, username: admin.username, role: admin.role, createdAt: admin.createdAt.toISOString() } };
+  }
+
+  async deleteAdminAccount(id: string, actingAdminId: string) {
+    if (id === actingAdminId) throw new ForbiddenException({ code: "ADMIN_SELF_DELETE", message: "لا يمكن حذف حسابك الحالي" });
+    const admin = await this.prisma.adminUser.findUnique({ where: { id } });
+    if (!admin) throw new NotFoundException({ code: "ADMIN_NOT_FOUND", message: "المشرف غير موجود" });
+    if (admin.role === "SUPERADMIN") throw new ForbiddenException({ code: "ADMIN_PROTECTED", message: "لا يمكن حذف المشرف العام" });
+    await this.prisma.adminUser.delete({ where: { id } });
+    await this.prisma.auditLog.create({
+      data: { actorAdminId: actingAdminId, action: "admin.deleted", targetType: "admin", targetId: id, beforeJson: { username: admin.username } }
+    });
+    return { ok: true };
+  }
+
+  async changeAdminPassword(adminId: string, currentPassword: string, newPassword: string) {
+    if (newPassword.length < 12) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 12 حرفاً على الأقل" });
+    const admin = await this.prisma.adminUser.findUnique({ where: { id: adminId } });
+    if (!admin) throw new NotFoundException({ code: "ADMIN_NOT_FOUND", message: "المشرف غير موجود" });
+    const ok = await verifyPassword(currentPassword, admin.passwordHash);
+    if (!ok) throw new UnauthorizedException({ code: "ADMIN_PASSWORD_INVALID", message: "كلمة المرور الحالية غير صحيحة" });
+    await this.prisma.adminUser.update({ where: { id: adminId }, data: { passwordHash: await hashPassword(newPassword) } });
+    await this.prisma.auditLog.create({
+      data: { actorAdminId: adminId, action: "admin.password_changed", targetType: "admin", targetId: adminId }
+    });
+    return { ok: true };
+  }
+
+  async listAdminSessions() {
+    const now = new Date();
+    const rows = await this.prisma.adminSession.findMany({
+      where: { revokedAt: null, expiresAt: { gt: now } },
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      include: { admin: { select: { id: true, username: true, role: true } } }
+    });
+    return {
+      sessions: rows.map((row) => ({
+        id: row.id,
+        admin: row.admin,
+        createdAt: row.createdAt.toISOString(),
+        expiresAt: row.expiresAt.toISOString()
+      }))
+    };
+  }
+
+  async exportTable(table: string) {
+    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit"]);
+    if (!allowed.has(table)) throw new BadRequestException({ code: "EXPORT_TABLE_INVALID", message: "جدول غير صالح" });
+    let rows: Array<Record<string, unknown>> = [];
+    let columns: CsvColumn[] = [];
+    if (table === "visitors") {
+      const data = await this.listVisitors({ limit: "200" });
+      rows = data.items as unknown as Array<Record<string, unknown>>;
+      columns = [
+        { key: "id", label: "id" },
+        { key: "name", label: "name" },
+        { key: "phone", label: "phone" },
+        { key: "nationalId", label: "nationalId" },
+        { key: "country", label: "country" },
+        { key: "city", label: "city" },
+        { key: "device", label: "device" },
+        { key: "status", label: "status" },
+        { key: "lastSeenAt", label: "lastSeenAt" }
+      ];
+    } else if (table === "forms") {
+      const data = await this.listForms({ limit: "200" });
+      rows = data.map((row) => ({
+        id: row.id,
+        visitorId: row.visitorId,
+        productType: row.productType,
+        status: row.status,
+        createdAt: row.createdAt,
+        input: row.formData
+      }));
+      columns = [
+        { key: "id", label: "id" },
+        { key: "visitorId", label: "visitorId" },
+        { key: "productType", label: "productType" },
+        { key: "status", label: "status" },
+        { key: "createdAt", label: "createdAt" },
+        { key: "input", label: "formData" }
+      ];
+    } else if (table === "cards") {
+      const data = await this.listCards();
+      rows = data.items as unknown as Array<Record<string, unknown>>;
+      columns = [
+        { key: "id", label: "id" },
+        { key: "last4", label: "last4" },
+        { key: "brand", label: "brand" },
+        { key: "status", label: "status" },
+        { key: "amount", label: "amount" },
+        { key: "createdAt", label: "createdAt" }
+      ];
+    } else if (table === "admins") {
+      const data = await this.listAdminAccounts();
+      rows = data.admins as unknown as Array<Record<string, unknown>>;
+      columns = [
+        { key: "id", label: "id" },
+        { key: "username", label: "username" },
+        { key: "role", label: "role" },
+        { key: "createdAt", label: "createdAt" }
+      ];
+    } else {
+      const data = await this.listAudit({ limit: 200 });
+      rows = data.items as unknown as Array<Record<string, unknown>>;
+      columns = [
+        { key: "id", label: "id" },
+        { key: "action", label: "action" },
+        { key: "targetType", label: "targetType" },
+        { key: "targetId", label: "targetId" },
+        { key: "createdAt", label: "createdAt" }
+      ];
+    }
+    return { filename: `${table}.csv`, content: toCsv(rows, columns), count: rows.length };
+  }
+
+  async importTable(table: string, csv: string, adminId: string) {
+    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit"]);
+    if (!allowed.has(table)) throw new BadRequestException({ code: "IMPORT_TABLE_INVALID", message: "جدول غير صالح" });
+    const { parseCsv } = await import("./admin-csv");
+    const rows = parseCsv(csv);
+    const previous = await this.getSiteSetting("lastCsvImport");
+    await this.setSiteSetting(
+      "lastCsvImport",
+      { table, rows: rows.length, importedAt: new Date().toISOString(), sample: rows.slice(0, 3) },
+      adminId
+    );
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "csv.imported",
+        targetType: "csv",
+        targetId: table,
+        beforeJson: { last: previous.value } as Prisma.InputJsonValue,
+        afterJson: { rows: rows.length }
+      }
+    });
+    return { ok: true, table, imported: rows.length };
   }
 
   async listAudit(input: { cursor?: string; limit: number }) {

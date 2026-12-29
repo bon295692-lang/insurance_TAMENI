@@ -1,0 +1,1401 @@
+{
+ "generated": "2026-12-29",
+ "route_count": 36,
+ "routes": [
+  {
+   "route_key": "home",
+   "reference_path": "/",
+   "local_route_key": "home",
+   "local_source_files": [
+    "apps/client/src/views/HomePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/home.html",
+    "dom/en/home.html",
+    "dom/home.html",
+    "dom/mobile/home.html",
+    "dom/mobile_en/home.html"
+   ],
+   "reference_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "details",
+   "reference_path": "/1qt1crw1cy",
+   "local_route_key": "details",
+   "local_source_files": [
+    "apps/client/src/views/DetailsPage.tsx",
+    "apps/client/src/views/DetailsStartForm.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/details.html",
+    "dom/details.html",
+    "dom/en/details.html",
+    "dom/mobile/details.html",
+    "dom/mobile_en/details.html"
+   ],
+   "reference_assets": [
+    "motor-english-mobile2.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [
+    "motor-english-mobile2.png"
+   ],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "service_bas",
+   "reference_path": "/7yj7a81ity",
+   "local_route_key": "service_bas",
+   "local_source_files": [
+    "apps/client/src/views/ServicePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/service_bas.html",
+    "dom/en/service_bas.html",
+    "dom/mobile/service_bas.html",
+    "dom/mobile_en/service_bas.html",
+    "dom/service_bas.html"
+   ],
+   "reference_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "service_prem",
+   "reference_path": "/1lrfgn8aj3",
+   "local_route_key": "service_prem",
+   "local_source_files": [
+    "apps/client/src/views/ServicePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/service_prem.html",
+    "dom/en/service_prem.html",
+    "dom/mobile/service_prem.html",
+    "dom/mobile_en/service_prem.html",
+    "dom/service_prem.html"
+   ],
+   "reference_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "service_plus",
+   "reference_path": "/b649mw1i48",
+   "local_route_key": "service_plus",
+   "local_source_files": [
+    "apps/client/src/views/PlusServicePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/service_plus.html",
+    "dom/en/service_plus.html",
+    "dom/mobile/service_plus.html",
+    "dom/mobile_en/service_plus.html",
+    "dom/service_plus.html"
+   ],
+   "reference_assets": [
+    "photos/altawneih.jpg",
+    "photos/buruj.png",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/salamih.webp"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "photos/altawneih.jpg",
+    "photos/buruj.png",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/salamih.webp"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "photos/altawneih.jpg",
+    "photos/buruj.png",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/salamih.webp"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "service_chek",
+   "reference_path": "/60e0j31omw",
+   "local_route_key": "service_chek",
+   "local_source_files": [
+    "apps/client/src/views/CheckoutPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/service_chek.html",
+    "dom/en/service_chek.html",
+    "dom/mobile/service_chek.html",
+    "dom/mobile_en/service_chek.html",
+    "dom/service_chek.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "payment_success",
+   "reference_path": "/2mx6es99nz",
+   "local_route_key": "payment_success",
+   "local_source_files": [
+    "apps/client/src/views/PaymentSuccessPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/payment_success.html",
+    "dom/en/payment_success.html",
+    "dom/mobile/payment_success.html",
+    "dom/mobile_en/payment_success.html",
+    "dom/payment_success.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "success_message",
+   "reference_path": "/cl6ny11q3i",
+   "local_route_key": "success_message",
+   "local_source_files": [
+    "apps/client/src/views/SuccessMessagePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/success_message.html",
+    "dom/en/success_message.html",
+    "dom/mobile/success_message.html",
+    "dom/mobile_en/success_message.html",
+    "dom/success_message.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "birthdate",
+   "reference_path": "/qu7wof4a22",
+   "local_route_key": "birthdate",
+   "local_source_files": [
+    "apps/client/src/views/BirthdatePage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/birthdate.html",
+    "dom/birthdate.html",
+    "dom/en/birthdate.html",
+    "dom/mobile/birthdate.html",
+    "dom/mobile_en/birthdate.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "healthcare_step1",
+   "reference_path": "/ojqh0l1j24",
+   "local_route_key": "healthcare_step1",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep1Page.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/healthcare_step1.html",
+    "dom/en/healthcare_step1.html",
+    "dom/healthcare_step1.html",
+    "dom/mobile/healthcare_step1.html",
+    "dom/mobile_en/healthcare_step1.html"
+   ],
+   "reference_assets": [
+    "smecover-8X3IR4Xr.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [
+    "smecover-8X3IR4Xr.png"
+   ],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "healthcare_step2",
+   "reference_path": "/1ywlxyk2ay",
+   "local_route_key": "healthcare_step2",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep2Page.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/healthcare_step2.html",
+    "dom/en/healthcare_step2.html",
+    "dom/healthcare_step2.html",
+    "dom/mobile/healthcare_step2.html",
+    "dom/mobile_en/healthcare_step2.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "healthcare_step3",
+   "reference_path": "/69uq6b11ti",
+   "local_route_key": "healthcare_step3",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep3Page.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/healthcare_step3.html",
+    "dom/en/healthcare_step3.html",
+    "dom/healthcare_step3.html",
+    "dom/mobile/healthcare_step3.html",
+    "dom/mobile_en/healthcare_step3.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "healthcare_step4",
+   "reference_path": "/1ioz9iq1qc",
+   "local_route_key": "healthcare_step4",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep4Page.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/healthcare_step4.html",
+    "dom/en/healthcare_step4.html",
+    "dom/healthcare_step4.html",
+    "dom/mobile/healthcare_step4.html",
+    "dom/mobile_en/healthcare_step4.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "photos/acig.png",
+    "photos/alsagr.png",
+    "photos/altawneih.jpg",
+    "photos/buruj.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [
+    "photos/acig.png",
+    "photos/alsagr.png",
+    "photos/altawneih.jpg",
+    "photos/buruj.png"
+   ],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "editbooking",
+   "reference_path": "/q0f02tyd29",
+   "local_route_key": "editbooking",
+   "local_source_files": [
+    "apps/client/src/views/EditBookingPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/editbooking.html",
+    "dom/editbooking.html",
+    "dom/en/editbooking.html",
+    "dom/mobile/editbooking.html",
+    "dom/mobile_en/editbooking.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "cancelbooking",
+   "reference_path": "/bucv2bbg95",
+   "local_route_key": "cancelbooking",
+   "local_source_files": [
+    "apps/client/src/views/EditBookingPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/cancelbooking.html",
+    "dom/cancelbooking.html",
+    "dom/en/cancelbooking.html",
+    "dom/mobile/cancelbooking.html",
+    "dom/mobile_en/cancelbooking.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "invoice",
+   "reference_path": "/24c02x1jad",
+   "local_route_key": "invoice",
+   "local_source_files": [
+    "apps/client/src/views/PaymentPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/invoice.html",
+    "dom/en/invoice.html",
+    "dom/invoice.html",
+    "dom/mobile/invoice.html",
+    "dom/mobile_en/invoice.html"
+   ],
+   "reference_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "banktransfer",
+   "reference_path": "/lxprkpyc8h",
+   "local_route_key": "banktransfer",
+   "local_source_files": [
+    "apps/client/src/views/BankTransferPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": false,
+   "reference_dom_files": [
+    "dom/ar/banktransfer.html",
+    "dom/banktransfer.html",
+    "dom/en/banktransfer.html",
+    "dom/mobile/banktransfer.html",
+    "dom/mobile_en/banktransfer.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "shared_assets": [],
+   "notes": "Reference route DOM is an empty 23-byte <div class=\"app\"></div> placeholder in captured unauthenticated/unseeded guard state."
+  },
+  {
+   "route_key": "pay",
+   "reference_path": "/141aos1i9l",
+   "local_route_key": "pay",
+   "local_source_files": [
+    "apps/client/src/views/PaymentPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/pay.html",
+    "dom/en/pay.html",
+    "dom/mobile/pay.html",
+    "dom/mobile_en/pay.html",
+    "dom/pay.html"
+   ],
+   "reference_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "apple2-DCsBAHzw.webp",
+    "arabian_shield-DINa8qH5.png",
+    "cards-DEvwsDKR.webp",
+    "cards-all-BF_GftTO.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "mada-with-border-CettaOB4.png",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "reference_only_assets": [
+    "apple2-DCsBAHzw.webp",
+    "cards-DEvwsDKR.webp",
+    "cards-all-BF_GftTO.png",
+    "mada-with-border-CettaOB4.png"
+   ],
+   "local_only_assets": [],
+   "shared_assets": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "cashback-hero-ar-DaG8FzI2.webp",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "salama-HYy6oou0.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "otp",
+   "reference_path": "/11jan0317c",
+   "local_route_key": "otp",
+   "local_source_files": [
+    "apps/client/src/views/OtpPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/otp.html",
+    "dom/en/otp.html",
+    "dom/mobile/otp.html",
+    "dom/mobile_en/otp.html",
+    "dom/otp.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "ipan",
+   "reference_path": "/poue1m1jb0",
+   "local_route_key": "ipan",
+   "local_source_files": [
+    "apps/client/src/views/IpanPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/ipan.html",
+    "dom/en/ipan.html",
+    "dom/ipan.html",
+    "dom/mobile/ipan.html",
+    "dom/mobile_en/ipan.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "alinma",
+   "reference_path": "/217ujcdmej",
+   "local_route_key": "alinma",
+   "local_source_files": [
+    "apps/client/src/views/AlinmaPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/alinma.html",
+    "dom/ar/alinma.html",
+    "dom/en/alinma.html",
+    "dom/mobile/alinma.html",
+    "dom/mobile_en/alinma.html"
+   ],
+   "reference_assets": [
+    "bks/mada.png"
+   ],
+   "reference_assets_missing_original": [
+    "bks/mada.png"
+   ],
+   "local_dom_assets": [
+    "bks/mada.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "bks/mada.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "pinu",
+   "reference_path": "/pfj4ai4vqq",
+   "local_route_key": "pinu",
+   "local_source_files": [
+    "apps/client/src/views/PinuPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/pinu.html",
+    "dom/en/pinu.html",
+    "dom/mobile/pinu.html",
+    "dom/mobile_en/pinu.html",
+    "dom/pinu.html"
+   ],
+   "reference_assets": [
+    "bks/atm-logo.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "bks/atm-logo.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "bks/atm-logo.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phone",
+   "reference_path": "/z1gzni1ttl",
+   "local_route_key": "phone",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phone.html",
+    "dom/en/phone.html",
+    "dom/mobile/phone.html",
+    "dom/mobile_en/phone.html",
+    "dom/phone.html"
+   ],
+   "reference_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phoneform",
+   "reference_path": "/iqnj4k6hv6",
+   "local_route_key": "phoneform",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phoneform.html",
+    "dom/en/phoneform.html",
+    "dom/mobile/phoneform.html",
+    "dom/mobile_en/phoneform.html",
+    "dom/phoneform.html"
+   ],
+   "reference_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phoneverify1",
+   "reference_path": "/ivyoj81ulq",
+   "local_route_key": "phoneverify1",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phoneverify1.html",
+    "dom/en/phoneverify1.html",
+    "dom/mobile/phoneverify1.html",
+    "dom/mobile_en/phoneverify1.html",
+    "dom/phoneverify1.html"
+   ],
+   "reference_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "cst.png",
+    "mobile.png",
+    "mutasil.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phonestc",
+   "reference_path": "/1cbqxx4u3s",
+   "local_route_key": "phonestc",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phonestc.html",
+    "dom/en/phonestc.html",
+    "dom/mobile/phonestc.html",
+    "dom/mobile_en/phonestc.html",
+    "dom/phonestc.html"
+   ],
+   "reference_assets": [
+    "call.gif",
+    "stc.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "call.gif",
+    "stc.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "call.gif",
+    "stc.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phoneverify2",
+   "reference_path": "/f4xzt9vlrl",
+   "local_route_key": "phoneverify2",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phoneverify2.html",
+    "dom/en/phoneverify2.html",
+    "dom/mobile/phoneverify2.html",
+    "dom/mobile_en/phoneverify2.html",
+    "dom/phoneverify2.html"
+   ],
+   "reference_assets": [
+    "mutasil.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "mutasil.png",
+    "stc.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [
+    "stc.png"
+   ],
+   "shared_assets": [
+    "mutasil.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "phonemobily",
+   "reference_path": "/d3kjowfe33",
+   "local_route_key": "phonemobily",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/phonemobily.html",
+    "dom/en/phonemobily.html",
+    "dom/mobile/phonemobily.html",
+    "dom/mobile_en/phonemobily.html",
+    "dom/phonemobily.html"
+   ],
+   "reference_assets": [
+    "call.gif",
+    "mobilyy.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "call.gif",
+    "mobilyy.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "call.gif",
+    "mobilyy.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "nafse",
+   "reference_path": "/di4zff18lq",
+   "local_route_key": "nafse",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/nafse.html",
+    "dom/en/nafse.html",
+    "dom/mobile/nafse.html",
+    "dom/mobile_en/nafse.html",
+    "dom/nafse.html"
+   ],
+   "reference_assets": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "face.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "reference_only_assets": [
+    "android-ar.png",
+    "ios-ar.png"
+   ],
+   "local_only_assets": [],
+   "shared_assets": [
+    "face.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "nafthpic",
+   "reference_path": "/gwp7ejzd9l",
+   "local_route_key": "nafthpic",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/nafthpic.html",
+    "dom/en/nafthpic.html",
+    "dom/mobile/nafthpic.html",
+    "dom/mobile_en/nafthpic.html",
+    "dom/nafthpic.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "naflogin",
+   "reference_path": "/1sygbny8qt",
+   "local_route_key": "naflogin",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/naflogin.html",
+    "dom/en/naflogin.html",
+    "dom/mobile/naflogin.html",
+    "dom/mobile_en/naflogin.html",
+    "dom/naflogin.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "nafotp",
+   "reference_path": "/11ghlc21ep",
+   "local_route_key": "nafotp",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/nafotp.html",
+    "dom/en/nafotp.html",
+    "dom/mobile/nafotp.html",
+    "dom/mobile_en/nafotp.html",
+    "dom/nafotp.html"
+   ],
+   "reference_assets": [
+    "loader.gif"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "loader.gif"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "loader.gif"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "rajlogin",
+   "reference_path": "/1tvz2na18v",
+   "local_route_key": "rajlogin",
+   "local_source_files": [
+    "apps/client/src/views/RajhiLoginPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/rajlogin.html",
+    "dom/en/rajlogin.html",
+    "dom/mobile/rajlogin.html",
+    "dom/mobile_en/rajlogin.html",
+    "dom/rajlogin.html"
+   ],
+   "reference_assets": [
+    "logoraj.png"
+   ],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [
+    "logoraj.png"
+   ],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [
+    "logoraj.png"
+   ],
+   "notes": ""
+  },
+  {
+   "route_key": "cardblocked",
+   "reference_path": "/1gmmnzg1xg",
+   "local_route_key": "cardblocked",
+   "local_source_files": [
+    "apps/client/src/views/CardBlockedPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/cardblocked.html",
+    "dom/cardblocked.html",
+    "dom/en/cardblocked.html",
+    "dom/mobile/cardblocked.html",
+    "dom/mobile_en/cardblocked.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "otperror",
+   "reference_path": "/u01cdx2g93",
+   "local_route_key": "otperror",
+   "local_source_files": [
+    "apps/client/src/views/OtpErrorPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/otperror.html",
+    "dom/en/otperror.html",
+    "dom/mobile/otperror.html",
+    "dom/mobile_en/otperror.html",
+    "dom/otperror.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  },
+  {
+   "route_key": "loginflow",
+   "reference_path": "/5k3qbv1nn5",
+   "local_route_key": "loginflow",
+   "local_source_files": [
+    "apps/client/src/views/LoginFlowPage.tsx"
+   ],
+   "reference_rendered_in_captured_states": true,
+   "reference_dom_files": [
+    "dom/ar/loginflow.html",
+    "dom/en/loginflow.html",
+    "dom/loginflow.html",
+    "dom/mobile/loginflow.html",
+    "dom/mobile_en/loginflow.html",
+    "dom/states/loginflow_face.html",
+    "dom/states/loginflow_getreadyface.html",
+    "dom/states/loginflow_login.html",
+    "dom/states/loginflow_otp.html",
+    "dom/states/loginflow_pin.html",
+    "dom/states/loginflow_requests.html",
+    "dom/states/mobile__loginflow_face.html",
+    "dom/states/mobile__loginflow_getreadyface.html",
+    "dom/states/mobile__loginflow_login.html",
+    "dom/states/mobile__loginflow_otp.html",
+    "dom/states/mobile__loginflow_pin.html",
+    "dom/states/mobile__loginflow_requests.html",
+    "dom/states/mobile_en__loginflow_face.html",
+    "dom/states/mobile_en__loginflow_getreadyface.html",
+    "dom/states/mobile_en__loginflow_login.html",
+    "dom/states/mobile_en__loginflow_otp.html",
+    "dom/states/mobile_en__loginflow_pin.html",
+    "dom/states/mobile_en__loginflow_requests.html"
+   ],
+   "reference_assets": [],
+   "reference_assets_missing_original": [],
+   "local_dom_assets": [],
+   "reference_only_assets": [],
+   "local_only_assets": [],
+   "shared_assets": [],
+   "notes": ""
+  }
+ ],
+ "notes": "reference_assets come from captured reference DOM states plus CSS class usage; local_dom_assets come from prior local rebuild route DOM capture. Reference bundle is obfuscated, so static literal route mapping is partial by design; dynamic assets observed through capture are included."
+}

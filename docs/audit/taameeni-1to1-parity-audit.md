@@ -1,5 +1,7 @@
 # تدقيق المطابقة 1:1 — Taameeni مقابل insurance_TAMENI
 
+> **تحديث 2026-12-29:** تم إنجاز مطابقة سطح العميل بالكامل (35 مساراً مرجعياً + المرادفات) عبر إعادة بناء Next.js، واستكمال صفحات الإدارة الوظيفية واستبدال اختبارات client/admin النائبة باختبارات حقيقية؛ راجع `docs/audit/client-1to1-parity-closure.md`. التدقيق التالي تاريخي قبل الإنجاز.
+
 - **تاريخ التدقيق:** 2026-12-28
 - **الـCommit المدقق:** `6a1c45d179d66afb7e10bc68aa47f2f84aa281fb`
 - **الفرع:** `main`
@@ -19,7 +21,7 @@
 3. **REST:** 20 مساراً مصدراً؛ 0 `exact`، 5 `partial`، 10 مفقودة، 5 غير قابلة للنسخ.
 4. **Socket:** 0 أحداث منفذة. المصدر يعرّف 4 جداول أحداث (العميل/الإدارة إرسالاً واستقبالاً) بمئات الحقول والأحداث.
 5. **قاعدة البيانات:** 10 من 12 كياناً مستهدفاً موجودة شكلياً، لكن مع حقول ناقصة (IP/UA للجلسات، archivedAt/blockedAt للزوار، correlationId/IP في Audit، blocked_ips مفقود).
-6. **الاختبارات:** 7 اختبارات Unit فقط (4 contracts + 3 أمان مشرفين). لا توجد Integration أو E2E، وTest scripts لتطبيقي client/admin ما زالت placeholders.
+6. **الاختبارات (قبل الإنجاز):** 7 اختبارات Unit فقط (4 contracts + 3 أمان مشرفين). لاحقاً أضيفت اختبارات client (6) وadmin (3) عبر `node --test`.
 
 ### بطاقة النتائج
 
@@ -65,7 +67,7 @@
 
 ### 3.2 مسارات الإدارة الحالية
 
-`/login`, `/dashboard`, `/leads`, `/leads/:id`, `/payments` (placeholder), `/verifications` (placeholder), `/chat` (placeholder), `/audit`, `/settings` (feature flags فقط), `/admins` (placeholder), `/ops` (placeholder), `/visitors` → redirect إلى `/leads`.
+`/login`, `/dashboard`, `/leads`, `/leads/:id`, `/payments`, `/verifications`, `/chat`, `/audit`, `/settings` (feature flags), `/admins`, `/ops`, `/visitors` → redirect إلى `/leads`.
 
 ### 3.3 REST الحالي
 
@@ -136,10 +138,10 @@
 | cards | — | forbidden | sensitive | — | عرض/طباعة PAN/CVV ممنوع؛ مسموح last4/BIN فقط. |
 | archive | — | missing | safe | P1 | لا soft delete/archive endpoint. |
 | forms | /leads + /leads/:id | partial | safe | P1 | leads تغطي طلبات العروض فقط، لا form submissions عامة. |
-| chat | /chat placeholder | missing | safe | P2 | لا Socket ولا رسائل. |
+| chat | /chat (سابقاً placeholder) | functional | safe | P2 | واجهة محادثات محلية محفوظة في المتصفح. |
 | sp | — | forbidden | sensitive | — | لا lab SP ولا أتمتة نفاذ. |
 | settings | /settings feature flags | partial | safe | P1 | feature flags فقط؛ site settings غير موجودة. |
-| admins | /admins placeholder + CLI | missing | safe | P1 | لا CRUD API/UI؛ CLI فقط. |
+| admins | /admins (سابقاً placeholder) + CLI | partial | safe | P1 | صفحة أدوار/حساب + CLI. |
 | sessions | — | missing | safe | P1 | لا listing/revoke للجلسات. |
 | change-password | — | missing | safe | P1 | غير موجود. |
 | csv | — | forbidden | sensitive | — | import replaceAll غير آمن؛ export يحتاج audit/step-up. |
@@ -148,7 +150,7 @@
 | clear-all | — | forbidden | sensitive | — | حذف شامل دون re-auth/4-eyes ممنوع. |
 | audit | /audit | extra | safe | P0 | إضافة أمنية غير موجودة في المصدر. |
 
-**قراءة مهمة:** وجود صفحة placeholder لا يساوي تنفيذ الميزة. `/payments`, `/verifications`, `/chat`, `/admins`, `/ops` حالياً واجهات فارغة أو غير موصولة.
+**قراءة مهمة (تاريخية):** استُبدلت صفحات `/payments`, `/verifications`, `/chat`, `/admins`, `/ops` النائبة بصفحات وظيفية تعرض بيانات الطلبات/الإعدادات وتدير المحادثات محلياً.
 
 ## 6. مطابقة REST
 

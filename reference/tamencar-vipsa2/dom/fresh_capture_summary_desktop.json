@@ -1,0 +1,218 @@
+{
+  "home": {
+    "ar": 31328,
+    "arArabic": true,
+    "en": 31748,
+    "enHasArabicToggle": true
+  },
+  "details": {
+    "ar": 15190,
+    "arArabic": true,
+    "en": 15194,
+    "enHasArabicToggle": true
+  },
+  "service_bas": {
+    "ar": 69874,
+    "arArabic": true,
+    "en": 70333,
+    "enHasArabicToggle": true
+  },
+  "service_prem": {
+    "ar": 100241,
+    "arArabic": true,
+    "en": 101685,
+    "enHasArabicToggle": true
+  },
+  "service_plus": {
+    "ar": 69341,
+    "arArabic": true,
+    "en": 69341,
+    "enHasArabicToggle": false
+  },
+  "service_chek": {
+    "ar": 3803,
+    "arArabic": true,
+    "en": 3831,
+    "enHasArabicToggle": true
+  },
+  "payment_success": {
+    "ar": 0,
+    "arArabic": false,
+    "en": 0,
+    "enHasArabicToggle": false
+  },
+  "success_message": {
+    "ar": 2085,
+    "arArabic": true,
+    "en": 2081,
+    "enHasArabicToggle": true
+  },
+  "birthdate": {
+    "ar": 6630,
+    "arArabic": true,
+    "en": 6633,
+    "enHasArabicToggle": true
+  },
+  "healthcare_step1": {
+    "ar": 14991,
+    "arArabic": true,
+    "en": 14988,
+    "enHasArabicToggle": true
+  },
+  "healthcare_step2": {
+    "ar": 2692,
+    "arArabic": true,
+    "en": 2704,
+    "enHasArabicToggle": true
+  },
+  "healthcare_step3": {
+    "ar": 23,
+    "arArabic": false,
+    "en": 23,
+    "enHasArabicToggle": false
+  },
+  "healthcare_step4": {
+    "ar": 23,
+    "arArabic": false,
+    "en": 23,
+    "enHasArabicToggle": false
+  },
+  "editbooking": {
+    "ar": 23,
+    "arArabic": false,
+    "en": 23,
+    "enHasArabicToggle": false
+  },
+  "cancelbooking": {
+    "ar": 23,
+    "arArabic": false,
+    "en": 23,
+    "enHasArabicToggle": false
+  },
+  "invoice": {
+    "ar": 31328,
+    "arArabic": true,
+    "en": 31748,
+    "enHasArabicToggle": true
+  },
+  "banktransfer": {
+    "ar": 23,
+    "arArabic": false,
+    "en": 23,
+    "enHasArabicToggle": false
+  },
+  "pay": {
+    "ar": 31328,
+    "arArabic": true,
+    "en": 31748,
+    "enHasArabicToggle": true
+  },
+  "otp": {
+    "ar": 3366,
+    "arArabic": true,
+    "en": 3381,
+    "enHasArabicToggle": true
+  },
+  "ipan": {
+    "ar": 3884,
+    "arArabic": true,
+    "en": 3885,
+    "enHasArabicToggle": true
+  },
+  "alinma": {
+    "ar": 5777,
+    "arArabic": true,
+    "en": 5777,
+    "enHasArabicToggle": false
+  },
+  "pinu": {
+    "ar": 3730,
+    "arArabic": true,
+    "en": 3690,
+    "enHasArabicToggle": true
+  },
+  "phone": {
+    "ar": 7846,
+    "arArabic": true,
+    "en": 7884,
+    "enHasArabicToggle": true
+  },
+  "phoneform": {
+    "ar": 7846,
+    "arArabic": true,
+    "en": 7884,
+    "enHasArabicToggle": true
+  },
+  "phoneverify1": {
+    "ar": 4225,
+    "arArabic": true,
+    "en": 4247,
+    "enHasArabicToggle": true
+  },
+  "phonestc": {
+    "ar": 1325,
+    "arArabic": true,
+    "en": 1325,
+    "enHasArabicToggle": false
+  },
+  "phoneverify2": {
+    "ar": 2751,
+    "arArabic": true,
+    "en": 2769,
+    "enHasArabicToggle": true
+  },
+  "phonemobily": {
+    "ar": 1258,
+    "arArabic": true,
+    "en": 1258,
+    "enHasArabicToggle": false
+  },
+  "nafse": {
+    "ar": 7743,
+    "arArabic": true,
+    "en": 7743,
+    "enHasArabicToggle": false
+  },
+  "nafthpic": {
+    "ar": 2956,
+    "arArabic": true,
+    "en": 2956,
+    "enHasArabicToggle": false
+  },
+  "naflogin": {
+    "ar": 8912,
+    "arArabic": true,
+    "en": 8912,
+    "enHasArabicToggle": false
+  },
+  "nafotp": {
+    "ar": 3639,
+    "arArabic": true,
+    "en": 3639,
+    "enHasArabicToggle": false
+  },
+  "rajlogin": {
+    "ar": 4027,
+    "arArabic": true,
+    "en": 4027,
+    "enHasArabicToggle": false
+  },
+  "cardblocked": {
+    "ar": 2514,
+    "arArabic": true,
+    "en": 2520,
+    "enHasArabicToggle": true
+  },
+  "otperror": {
+    "ar": 5507,
+    "arArabic": true,
+    "en": 5523,
+    "enHasArabicToggle": true
+  },
+  "loginflow": {
+    "ar": 9190,
+    "arArabic": true,
+    "en": 9190,
+    "enHasArabicToggle": false
+  }
+}

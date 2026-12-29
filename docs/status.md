@@ -10,19 +10,19 @@
 - [x] `POST /api/v1/quote-requests` with CSRF guard, Zod validation and Prisma persistence.
 - [x] Prisma schema and initial SQL migration.
 - [x] Next.js customer surface with RTL Arabic pages, motor quote form and core routes.
-- [x] Vite admin surface with Taameeni-style header/tabs shell and core placeholder routes.
+- [x] Vite admin surface with Taameeni-style header/tabs shell and functional overview, visitors, forms, leads, chat, payments/cards, verifications, archive, cards-print, SP simulator, admins, ops, audit and settings pages.
 - [x] Docker Compose for PostgreSQL, Redis and MinIO.
 - [x] GitHub Actions CI workflow.
-- [x] Contract tests (4 passing).
+- [x] Contract tests (4 passing), server tests (5 passing), client tests (12 passing: 6 payment + 6 salted-route regression), admin tests (3 passing).
 - [x] Admin login with password + TOTP, HttpOnly admin session, CSRF and RBAC guards.
 - [x] Admin dashboard, leads list/detail, lead status update and audit log API.
-- [x] Admin UI connected to login, dashboard, leads, lead detail and audit endpoints.
+- [x] Admin UI connected to login, dashboard, leads, lead detail, visitors, forms, chat, cards, archive, cards-print, admins, sessions and audit endpoints.
 - [x] Manual quote offers from the admin lead detail.
-- [x] Feature-flag list/update API and admin settings page.
-- [ ] Automated quote-provider adapters and customer offer comparison.
+- [x] Feature-flag list/update API and admin settings page (bank transfer, site URL, allowed countries, blocked IPs, quick replies, blocked cards, CSV export/import).
+- [x] Customer quote/offer comparison, full reference client routes and booking/payment/Nafath sandbox flows.
 - [ ] Admin password/TOTP reset and 4-eyes approval flow.
 - [ ] PSP, Nafath, SMS and insurer adapters (P4–P6).
-- [ ] Realtime Socket.IO chat (P7).
+- [x] Realtime chat and support form parity in client (local sandbox transport).
 - [ ] Hardening and launch gates (P8).
 
 ## 1:1 parity audit
@@ -46,3 +46,77 @@ pnpm test
 ```
 
 The API requires PostgreSQL for quote creation. Session endpoints work with the in-memory store when `SESSION_STORE=memory`.
+
+
+## Client 1:1 parity delivery (2026-12-29)
+
+- [x] Decompiled the remaining reference client JS bundle/string table and ported the reference CSS.
+- [x] Implemented all 35 reference routes + aliases through Next.js App Router (`PageRenderer`), replacing the earlier generic pages.
+- [x] Rebuilt motor, health, booking, payment/OTP, bank/phone/Nafath verification flows as a safe local sandbox (no PAN/CVV/OTP/PIN/identity data leaves the browser).
+- [x] Verified `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test`, 80/80 route smoke checks, API checks and asset/chunk checks.
+
+See `docs/audit/client-1to1-parity-closure.md` for the full decompilation and gap-closure report. The historical audit in `docs/audit/taameeni-1to1-parity-audit.md` remains valid for admin/server/REST scope, but its client-route scorecard predates this delivery.
+
+## Reference snapshot v2 parity (`tamencar-vipsa2`, 2026-12-29)
+
+- [x] Pulled and decompiled the latest `tamencar-vipsa2.web.app` client bundle (`index-B6ijBjLX.js`, SHA-256 `703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e`, 102,338 formatted lines) and stylesheet (`index-22_yRkXo.css`); archived under `reference/tamencar-vipsa2/`.
+- [x] Reverse-engineered the salted hash router exactly (dual 32-bit accumulator token `Ak(salt, key)`, salt persisted in `localStorage["bcare_route_salt"]`), with 36 route keys, 38 static trap paths, four short aliases (`/start`, `/renew`, `/cartobuy`, `/customcard`) and alias tokens for details.
+- [x] Replaced the home page with the new reference landing page (insured tabs, cashback hero, 15-logo marquee, 4 banners, 4 product cards, 3 coverage comparison cards, 3 why items, 6 open FAQ items); every CTA enters the salted `/renew` alias.
+- [x] Split the details flow: alias tokens render the new initial insurance form (national/owner/phone/serial/captcha, transfer and imported-car tabs, reference validation and error summary), while canonical salted `details` renders the existing vehicle details step when `motorAppData` is valid and otherwise redirects to `#/`.
+- [x] Added the new `ipan` (IBAN) route/page with reference markup, disabled-empty confirm state, info modal, `sendIpan` socket event and `formBlocklist:v1` persistence; added `ipan` to chat-enabled flow pages.
+- [x] Added all 373 reference translation entries (50 new Arabic→English keys) and merged 340 missing reference CSS blocks plus updated theme variables (`--secondary`, `--muted-foreground`) and helper utilities.
+- [x] Updated storage parity (`invoiceOfferEndsAt:v2`, `salama_network_provider`) and face-verification error copy (`فشل التحقق بالوجه.`).
+- [x] Verified: workspace typecheck/lint/test/build pass; all 36 salted hash routes smoke-tested (no JS errors), alias/trap/unknown-hash redirects verified, start-form validation + successful submit to details step verified, IPAN page verified, 123 public assets present.
+
+## Final release-readiness regression pass (2026-12-29)
+
+- [x] Added automated salted-route regression tests (`apps/client/tests/routes.test.mjs`): reference token vectors, 36 unique salted page paths and reverse map, alias tokens, trap/decoy/short-alias redirects, unknown-hash behavior, queries and static compatibility (`pnpm --filter @insurance/client test` now 12/12).
+- [x] Fixed LoginFlow step synchronization to keep `step` inside the salted hash query instead of writing a stale pathname query (`LoginFlowPage`), and routed the header drawer cars link through the salted `/renew` alias.
+- [x] Re-ran independent local release gates: full `pnpm typecheck`, `pnpm lint`, `pnpm test` (contracts 4, admin 3, client 12, server 5), full `pnpm build` (contracts, client, admin, server) and Playwright regression (API/asset smoke, home interactions, all four aliases, trap/unknown hashes, start-form validation + successful submit, IPAN flow, chat FAB, header drawer, browser back, English toggle, LoginFlow hash query) — all pass with 0 browser errors; all 36 salted route keys smoke-tested with 0 JS errors.
+- [ ] Independent external review / staging sign-off remains (local release-readiness verified; real PSP/Nafath/SMS/insurer provider adapters remain the documented post-parity backlog).
+
+
+## Reference snapshot v2 full asset, CSS & DOM parity (2026-12-29)
+
+- [x] Archived the complete 590-module runtime (`runtime_modules_full.json`) and reference DOM snapshots for all 36 salted routes (`reference/tamencar-vipsa2/dom/` + `_summary.json`); archived exact live `index.html` and official 1,497-byte Vite favicon.
+- [x] Mirrored 122 reference binary assets (including nested `bks/`, `photos/`, `salama/`); restored 12 legacy paths whose live host returns SPA HTML from equivalent reference assets/SVG conversions so no HTML placeholders remain.
+- [x] Aligned rendered head metadata with the 28 reference tags (title `تأمين السيارات `, description/keywords/OG/Twitter, theme color `#0a1628`, robots/cache/referrer/x-ua tags, `/vite.svg`, Readex Pro + Cairo links + Noto Kufi/IBM Plex imports).
+- [x] Merged 45 changed shared reference CSS rules and 7 missing selectors, and added Arabic font fallback to `.alinma-page`.
+- [x] Rebuilt parity markup for details step 2, healthcare step 1/2, phone form/verify/waiting pages, dedicated plus-offers page (`PlusServicePage`), Nafath OTP/face/linking/login, LoginFlow shell, Rajhi login, Alinma, OTP-error, OTP, PIN and birthdate.
+- [x] Corrected offer data/totals (BAS Buruj 820; PREM Mutahida 1,300 and GIG 1,450 with reference default option checks; PLUS five offers with reference sorting/monthly totals).
+- [x] Re-verified: `pnpm typecheck`, `pnpm lint`, `pnpm test` (contracts 4, admin 3, client 12, server 5), client build, Playwright release check (0 browser errors), 36-route salted smoke (0 JS errors), 86 reference asset refs present/non-HTML and all 122 asset URLs HTTP 200.
+- [ ] Remaining documented gaps: MUI runtime/emotion class names differ on MUI-origin forms (local equivalents match text/markup/behavior); details vehicle summary renders seeded data where reference harness showed `—`; Next viewport emits `user-scalable=no` vs reference static `0`; real PSP/Nafath/SMS/insurer adapters remain backlog.
+
+## Final from-scratch reference extraction & completeness audit (2026-12-29)
+
+- [x] Re-crawled the live reference (desktop/mobile, AR/EN, interactions) and mounted-runtime states across all 36 routes + loginflow variants; captured 198 DOM snapshots (prior 36 canonical snapshots preserved + 162 fresh ar/en/mobile/mobile_en/state files) and network/DOM/CSS/runtime evidence.
+- [x] Re-probed all 122 legacy `/assets` paths fresh: **110 original binaries extracted** (61 PNG, 20 WebP, 14 JPG, 13 SVG, 2 GIF; all SHA-256 match local mirror) and **12 paths confirmed unavailable as originals** because the live reference host itself returns SPA HTML. Originals now live under `reference/tamencar-vipsa2/assets/`; the 12 reconstructed local compatibility files are separated under `reference/tamencar-vipsa2/reconstructed_html_fallback/assets/` and flagged, never counted as originals.
+- [x] Discovered and archived 2 additional real host root files (`/favicon.svg`, `/robots.txt`), 4 Google Fonts CSS stylesheets, **40 unique WOFF2 files / 75 `@font-face` records**, **61 unique inline SVGs** (1,950 occurrences), **8 complete data URIs** (1 incomplete prefix fragment ignored), and 7 explicitly referenced external runtime artifacts (Turnstile + MediaPipe wasm/model).
+- [x] Clarified runtime module archive: 971 export slots, **937 defined exports**, 34 undefined; earlier `runtime_modules_full.json` contains 590 filtered module values. Full export-slot index archived in `reference/tamencar-vipsa2/runtime/runtime_exports_index.json`.
+- [x] Central asset/resource inventory now has 202 file rows with provenance/SHA/pages/components/match status; stylesheet (`index-22_yRkXo.css`: 37 keyframes, 40 media queries, 2 Google Fonts imports, 125 custom properties), bundle, dependency, component, route-resource, DOM, duplicate, corrupt and completeness inventories generated under `reference/tamencar-vipsa2/audit/`.
+- [x] Automated verification: `python3 insurance_TAMENI/tools/audit/verify_reference_archive.py` → `pass_with_documented_unavailable_legacy_path`. Observed reference used-asset **original completion 83/84 = 98.81%** (single missing original `/assets/bks/mada.png`, reference returns HTML; local reconstructed fallback flagged); all 122 legacy paths original completion 110/122 = 90.16%; 0 uncatalogued dynamic assets, 0 HTML placeholders among originals, 0 corrupt files, 0 local mirror mismatches.
+- [x] Final regressions pass: `pnpm typecheck`, `pnpm lint`, `pnpm test` (24 tests), `pnpm build`; Playwright `release_check.js` 0 browser errors; 36-route `smoke_ours_routes.js` 0 JS errors; local `/assets/*` HTTP audit 122/122 valid binary with SHA match; `/vite.svg` 200 `image/svg+xml` (1,497 bytes).
+- [x] Documented remaining gaps: 12 unavailable legacy originals, unavailable original source/source maps (obfuscated bundle only; local rebuild is separate Next.js/TS source), 6 reference guard-empty routes plus 2 payment routes rendering home fallback in seeded capture, external workers API responses not live-verified, and no audio/video/SCSS/PWA files present.
+- Reference: `reference/tamencar-vipsa2/audit/extraction_audit_report.md`, `reference/tamencar-vipsa2/audit/completeness_audit.md`, `reference/tamencar-vipsa2/manifest.json`, `reference/tamencar-vipsa2/README.md`.
+
+
+## Backend reverse-engineering audit (`doctamworkerme.mysemitgo.workers.dev`, 2026-12-29)
+
+- [x] Completed safe non-destructive backend audit (GET/HEAD/OPTIONS + local browser interception; no POST/PUT/PATCH/DELETE sent live; no auth/geo bypass attempted): `docs/audit/backend-reverse-engineering-audit.md`, evidence under `reference/tamencar-vipsa2/audit/backend/`.
+- [x] Confirmed Cloudflare edge/Workers hosting indicators, global CORS preflight behavior and `CORS_ALLOWED_ORIGINS` error contract, and geo restriction `403 geo_not_allowed` (test env country `SG`) applied before routing.
+- [x] Confirmed current reference bundle calls `GET /breinit` (4 attempts on failure) and, after local mock success only, `POST /api/user/init` with `browserInfo`+`uuid` request body; remaining endpoint contracts (`/api/health`, `/api/chat/enabled`, `/api/vicinfomain/*`, `/api/iam`, `/socket.io`) documented as medium-confidence prior-client-decompilation evidence. No database bindings (D1/KV/R2/DO), internal folders, or framework were claimed.
+
+## Final extraction closure, parity completion & release readiness (2026-12-29)
+
+- [x] Preserved all baseline extraction/evidence artifacts (no raw reference archive, manifest, report, scorecard baseline sections, or backend evidence overwritten). Verified the brief's `reference/tamencar-vipsa2/audit/evidence_index.json` path does not exist; the actual index is `reference/tamencar-vipsa2/audit/backend/evidence_index.json`.
+- [x] Re-ran `tools/audit/verify_reference_archive.py`: 122 assets = 110 originals + 12 flagged reconstructed fallbacks; 40 WOFF2 / 75 font faces / 61 inline SVGs / 8 data URIs / 198 DOM files / 36 routes; only expected failure is the documented unavailable-original check for `/assets/bks/mada.png`.
+- [x] Closed asset provenance for `/assets/bks/mada.png` with a fresh public probe: HTTP 200 `text/html`, 3,407 bytes, SHA-256 `b3578afd...` equal to SPA `index.html`; original PNG remains unavailable, local 7,217-byte fallback SHA-256 `540c34fa...` remains explicitly reconstructed.
+- [x] Verified 122/122 legacy `/assets` paths over final local HTTP: all 200, 0 hash mismatches, 0 HTML placeholders among originals, 110 originals + 12 reconstructed; `/vite.svg` 200 1,497-byte SVG.
+- [x] Implemented typed backend API contract layer (`apps/client/src/lib/api/*`, thin Next routes, typed client wiring) with direct live-observed vs medium-confidence inferred contracts explicitly separated; 23 API contract/client tests added. Local sandbox HTTP endpoint checks pass; live backend integration remains **unverified** because normal live `/breinit` returns 4× `403 geo_not_allowed` (SG) and no live writes/bypass were attempted.
+- [x] Closed target route/state conditions for `payment_success`, `healthcare_step3`, `healthcare_step4`, `editbooking`, `cancelbooking`, `banktransfer`, `invoice`, `pay`; all 8 archived reference captures are guard-empty placeholders, capture errors, or guarded home fallback and are explicitly excluded from reference DOM parity, while local sandbox behavior is documented per state.
+- [x] Fixed legitimate motor flow blocker: `isValidMotorAppData()` now accepts both `insurance_form_submitted` and `insurance_details_submitted`; added 3 motor-guard tests. Legitimate start → details → service_bas (19 offers) → pay/invoice → banktransfer and policy-issuance direct route now render with 0 errors/broken images/overflow.
+- [x] Measured parity vs offline-rendered archived reference DOM/CSS (28 routes × 4 variants = 112 comparisons): average class Jaccard 0.771, text Jaccard 0.769, screenshot diff-pixel ratio 7.10% (median 3.08%), MAE 7.69/255; CSS reference coverage 125/125 custom properties, 36/36 keyframes, 16/16 media conditions, 1,486/1,486 selectors; local 36×4 responsive capture: 0 horizontal overflow, 0 broken images, 0 internal request failures.
+- [x] Final regression pass: `pnpm typecheck` / `pnpm lint` / `pnpm test` / `pnpm build` all exit 0; tests = contracts 4, admin 3, client **38**, server 5; Playwright release check 46 OK / 0 browser errors; 36-route salted smoke 0 JS errors; HTTP API contract checks pass; secret scan clean (514 text files, no private keys/tokens/password assignments; only `.env.example` present).
+- [x] Final reports: `docs/audit/final-extraction-parity-closure.md`, `docs/audit/final-closure-evidence.json`, additive `finalClosureReadiness` in `docs/audit/parity-scorecard.json`, and updated `docs/audit/backend-api-layer.md`.
+- [ ] GitHub checkpoint: see final sync note below.
+- [ ] Production readiness is **not** achieved: real PSP/Nafath/SMS/insurer adapters, authorized live backend integration, external review/staging sign-off remain open; 100% reference equivalence is not claimed.

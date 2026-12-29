@@ -1,0 +1,1087 @@
+{
+ "home": {
+  "reference_path": "/",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/home.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/home.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/home.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/home.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/home.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "details": {
+  "reference_path": "/1qt1crw1cy",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/details.html",
+    "bytes": 15514,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/details.html",
+    "bytes": 15514,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/details.html",
+    "bytes": 15226,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/details.html",
+    "bytes": 15514,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/details.html",
+    "bytes": 15226,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "service_bas": {
+  "reference_path": "/7yj7a81ity",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/service_bas.html",
+    "bytes": 74378,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/service_bas.html",
+    "bytes": 72462,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/service_bas.html",
+    "bytes": 74378,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/service_bas.html",
+    "bytes": 72462,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/service_bas.html",
+    "bytes": 74378,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "service_prem": {
+  "reference_path": "/1lrfgn8aj3",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/service_prem.html",
+    "bytes": 106749,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/service_prem.html",
+    "bytes": 105334,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/service_prem.html",
+    "bytes": 106749,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/service_prem.html",
+    "bytes": 105334,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/service_prem.html",
+    "bytes": 106749,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "service_plus": {
+  "reference_path": "/b649mw1i48",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/service_plus.html",
+    "bytes": 71323,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/service_plus.html",
+    "bytes": 71323,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/service_plus.html",
+    "bytes": 71323,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/service_plus.html",
+    "bytes": 71323,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/service_plus.html",
+    "bytes": 71323,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "service_chek": {
+  "reference_path": "/60e0j31omw",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/service_chek.html",
+    "bytes": 4003,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/service_chek.html",
+    "bytes": 3938,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/service_chek.html",
+    "bytes": 4003,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/service_chek.html",
+    "bytes": 3938,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/service_chek.html",
+    "bytes": 4003,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "payment_success": {
+  "reference_path": "/2mx6es99nz",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/payment_success.html",
+    "bytes": 0,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/payment_success.html",
+    "bytes": 0,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/payment_success.html",
+    "bytes": 0,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/payment_success.html",
+    "bytes": 0,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/payment_success.html",
+    "bytes": 0,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "success_message": {
+  "reference_path": "/cl6ny11q3i",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/success_message.html",
+    "bytes": 2103,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/success_message.html",
+    "bytes": 2087,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/success_message.html",
+    "bytes": 2103,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/success_message.html",
+    "bytes": 2087,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/success_message.html",
+    "bytes": 2103,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "birthdate": {
+  "reference_path": "/qu7wof4a22",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/birthdate.html",
+    "bytes": 6768,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/birthdate.html",
+    "bytes": 6768,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/birthdate.html",
+    "bytes": 6751,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/birthdate.html",
+    "bytes": 6768,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/birthdate.html",
+    "bytes": 6751,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "healthcare_step1": {
+  "reference_path": "/ojqh0l1j24",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/healthcare_step1.html",
+    "bytes": 15418,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/healthcare_step1.html",
+    "bytes": 15355,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/healthcare_step1.html",
+    "bytes": 15418,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/healthcare_step1.html",
+    "bytes": 15418,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/healthcare_step1.html",
+    "bytes": 15355,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "healthcare_step2": {
+  "reference_path": "/1ywlxyk2ay",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/healthcare_step2.html",
+    "bytes": 2805,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/healthcare_step2.html",
+    "bytes": 2775,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/healthcare_step2.html",
+    "bytes": 2805,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/healthcare_step2.html",
+    "bytes": 2805,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/healthcare_step2.html",
+    "bytes": 2775,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "healthcare_step3": {
+  "reference_path": "/69uq6b11ti",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/healthcare_step3.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/healthcare_step3.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/healthcare_step3.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/healthcare_step3.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/healthcare_step3.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "healthcare_step4": {
+  "reference_path": "/1ioz9iq1qc",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/healthcare_step4.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/healthcare_step4.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/healthcare_step4.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/healthcare_step4.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/healthcare_step4.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "editbooking": {
+  "reference_path": "/q0f02tyd29",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/editbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/editbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/editbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/editbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/editbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "cancelbooking": {
+  "reference_path": "/bucv2bbg95",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/cancelbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/cancelbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/cancelbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/cancelbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/cancelbooking.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "invoice": {
+  "reference_path": "/24c02x1jad",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/invoice.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/invoice.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/invoice.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/invoice.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/invoice.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "banktransfer": {
+  "reference_path": "/lxprkpyc8h",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/banktransfer.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "legacy_canonical": {
+    "file": "dom/banktransfer.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/banktransfer.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/banktransfer.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/banktransfer.html",
+    "bytes": 23,
+    "empty_placeholder": true
+   }
+  }
+ },
+ "pay": {
+  "reference_path": "/141aos1i9l",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/pay.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/pay.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/pay.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/pay.html",
+    "bytes": 31758,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/pay.html",
+    "bytes": 33302,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "otp": {
+  "reference_path": "/11jan0317c",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/otp.html",
+    "bytes": 3564,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/otp.html",
+    "bytes": 3556,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/otp.html",
+    "bytes": 3564,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/otp.html",
+    "bytes": 3556,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/otp.html",
+    "bytes": 3542,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "ipan": {
+  "reference_path": "/poue1m1jb0",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/ipan.html",
+    "bytes": 4120,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/ipan.html",
+    "bytes": 4116,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/ipan.html",
+    "bytes": 4120,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/ipan.html",
+    "bytes": 4120,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/ipan.html",
+    "bytes": 4116,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "alinma": {
+  "reference_path": "/217ujcdmej",
+  "states": {
+   "legacy_canonical": {
+    "file": "dom/alinma.html",
+    "bytes": 5925,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_ar": {
+    "file": "dom/ar/alinma.html",
+    "bytes": 5925,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/alinma.html",
+    "bytes": 5925,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/alinma.html",
+    "bytes": 5925,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/alinma.html",
+    "bytes": 5925,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "pinu": {
+  "reference_path": "/pfj4ai4vqq",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/pinu.html",
+    "bytes": 3942,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/pinu.html",
+    "bytes": 3696,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/pinu.html",
+    "bytes": 3942,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/pinu.html",
+    "bytes": 3696,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/pinu.html",
+    "bytes": 3942,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phone": {
+  "reference_path": "/z1gzni1ttl",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phone.html",
+    "bytes": 8087,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phone.html",
+    "bytes": 7908,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phone.html",
+    "bytes": 8087,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phone.html",
+    "bytes": 7908,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phone.html",
+    "bytes": 8088,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phoneform": {
+  "reference_path": "/iqnj4k6hv6",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phoneform.html",
+    "bytes": 8087,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phoneform.html",
+    "bytes": 7908,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phoneform.html",
+    "bytes": 8087,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phoneform.html",
+    "bytes": 7908,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phoneform.html",
+    "bytes": 8088,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phoneverify1": {
+  "reference_path": "/ivyoj81ulq",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phoneverify1.html",
+    "bytes": 4329,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phoneverify1.html",
+    "bytes": 4257,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phoneverify1.html",
+    "bytes": 4329,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phoneverify1.html",
+    "bytes": 4257,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phoneverify1.html",
+    "bytes": 4329,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phonestc": {
+  "reference_path": "/1cbqxx4u3s",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phonestc.html",
+    "bytes": 1438,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phonestc.html",
+    "bytes": 1438,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phonestc.html",
+    "bytes": 1438,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phonestc.html",
+    "bytes": 1438,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phonestc.html",
+    "bytes": 1438,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phoneverify2": {
+  "reference_path": "/f4xzt9vlrl",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phoneverify2.html",
+    "bytes": 2836,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phoneverify2.html",
+    "bytes": 2775,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phoneverify2.html",
+    "bytes": 2836,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phoneverify2.html",
+    "bytes": 2775,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phoneverify2.html",
+    "bytes": 2836,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "phonemobily": {
+  "reference_path": "/d3kjowfe33",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/phonemobily.html",
+    "bytes": 1366,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/phonemobily.html",
+    "bytes": 1366,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/phonemobily.html",
+    "bytes": 1366,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/phonemobily.html",
+    "bytes": 1366,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/phonemobily.html",
+    "bytes": 1366,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "nafse": {
+  "reference_path": "/di4zff18lq",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/nafse.html",
+    "bytes": 8107,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/nafse.html",
+    "bytes": 8107,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/nafse.html",
+    "bytes": 8107,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/nafse.html",
+    "bytes": 8107,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/nafse.html",
+    "bytes": 8107,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "nafthpic": {
+  "reference_path": "/gwp7ejzd9l",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/nafthpic.html",
+    "bytes": 3091,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/nafthpic.html",
+    "bytes": 3091,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/nafthpic.html",
+    "bytes": 3091,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/nafthpic.html",
+    "bytes": 3091,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/nafthpic.html",
+    "bytes": 3091,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "naflogin": {
+  "reference_path": "/1sygbny8qt",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/naflogin.html",
+    "bytes": 9229,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/naflogin.html",
+    "bytes": 9229,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/naflogin.html",
+    "bytes": 9229,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/naflogin.html",
+    "bytes": 9229,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/naflogin.html",
+    "bytes": 9235,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "nafotp": {
+  "reference_path": "/11ghlc21ep",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/nafotp.html",
+    "bytes": 3716,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/nafotp.html",
+    "bytes": 3716,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/nafotp.html",
+    "bytes": 3716,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/nafotp.html",
+    "bytes": 3716,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/nafotp.html",
+    "bytes": 3716,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "rajlogin": {
+  "reference_path": "/1tvz2na18v",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/rajlogin.html",
+    "bytes": 4220,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/rajlogin.html",
+    "bytes": 4220,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/rajlogin.html",
+    "bytes": 4220,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/rajlogin.html",
+    "bytes": 4220,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/rajlogin.html",
+    "bytes": 4220,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "cardblocked": {
+  "reference_path": "/1gmmnzg1xg",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/cardblocked.html",
+    "bytes": 2604,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/cardblocked.html",
+    "bytes": 2604,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/cardblocked.html",
+    "bytes": 2591,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/cardblocked.html",
+    "bytes": 2604,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/cardblocked.html",
+    "bytes": 2591,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "otperror": {
+  "reference_path": "/u01cdx2g93",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/otperror.html",
+    "bytes": 5868,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/otperror.html",
+    "bytes": 5840,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/otperror.html",
+    "bytes": 5868,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/otperror.html",
+    "bytes": 5840,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/otperror.html",
+    "bytes": 5868,
+    "empty_placeholder": false
+   }
+  }
+ },
+ "loginflow": {
+  "reference_path": "/5k3qbv1nn5",
+  "states": {
+   "fresh_desktop_ar": {
+    "file": "dom/ar/loginflow.html",
+    "bytes": 9507,
+    "empty_placeholder": false
+   },
+   "fresh_desktop_en": {
+    "file": "dom/en/loginflow.html",
+    "bytes": 9507,
+    "empty_placeholder": false
+   },
+   "legacy_canonical": {
+    "file": "dom/loginflow.html",
+    "bytes": 9513,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_ar": {
+    "file": "dom/mobile/loginflow.html",
+    "bytes": 9507,
+    "empty_placeholder": false
+   },
+   "fresh_mobile_en": {
+    "file": "dom/mobile_en/loginflow.html",
+    "bytes": 9507,
+    "empty_placeholder": false
+   },
+   "fresh_state_variant": {
+    "file": "dom/states/mobile_en__loginflow_requests.html",
+    "bytes": 9507,
+    "empty_placeholder": false
+   }
+  }
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "label": "api_health_get_no_origin",
+ "method": "GET",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/api/health",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Accept": "*/*"
+ },
+ "status": 403,
+ "elapsed_ms": 64.8,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:33 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "107",
+  "Connection": "close",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=qQzdv7xYE3neWxO5eDhl7vILcED6lgViAg9a2O%2FvGo8qvTN%2Fq3PsaX7AsA0qvbGslu1Rr1zo9qYyF7Q1mXXmld%2FR47UszuleekJ7nfHjhuBO7kMvOXD4IEDc7fhtK10T865KSOdta2vJxbWDt1t0D3wRVWDzjfU%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8bd01a2bf8e2-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 107,
+ "sha256": "def34402a4286be21cf94c9a5341cbecffd76428a27c216507ad2eee7b8c0824",
+ "body_text": "{\"error\":\"geo_not_allowed\",\"message\":\"This service is only available from allowed regions.\",\"country\":\"SG\"}",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:33.804990Z"
+}

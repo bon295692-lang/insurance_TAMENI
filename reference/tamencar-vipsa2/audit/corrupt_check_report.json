@@ -1,0 +1,9 @@
+{
+ "generated": "2026-12-29",
+ "checked_file_resources": 202,
+ "invalid_binary_count": 0,
+ "invalid": [],
+ "inline_svg_valid_check": "61 unique inline SVGs parsed from DOM snapshots; extraction failed count 0",
+ "data_uri_check": "8 complete decoded data URIs; all validated as SVG XML or WebP magic; 1 incomplete protocol prefix fragment ignored (not saved as asset)",
+ "notes": "Reconstructed fallback assets are intentionally included and flagged; they are validated as images but are NOT original reference binaries."
+}

@@ -1,41 +1,623 @@
 {
-  "audit": "taameeni-1to1-parity",
-  "auditedCommit": "6a1c45d179d66afb7e10bc68aa47f2f84aa281fb",
-  "date": "2026-12-28",
-  "source": {
-    "clientRoutes": 35,
-    "adminModules": 17,
-    "restClient": 7,
-    "restAdmin": 13,
-    "socketEventTables": 4,
-    "socketImplemented": 0,
-    "targetEntities": 12
+ "audit": "taameeni-1to1-parity",
+ "auditedCommit": "6a1c45d179d66afb7e10bc68aa47f2f84aa281fb",
+ "date": "2026-12-28",
+ "source": {
+  "clientRoutes": 35,
+  "adminModules": 17,
+  "restClient": 7,
+  "restAdmin": 13,
+  "socketEventTables": 4,
+  "socketImplemented": 0,
+  "targetEntities": 12
+ },
+ "current": {
+  "clientRoutes": 35,
+  "exact": 1,
+  "partial": 5,
+  "missing": 10,
+  "outOfScope": 2,
+  "forbidden": 17,
+  "adminModules": {
+   "partial": 3,
+   "missing": 7,
+   "forbidden": 5,
+   "extra": 2
   },
-  "current": {
-    "clientRoutes": 35,
-    "exact": 1,
-    "partial": 5,
-    "missing": 10,
-    "outOfScope": 2,
-    "forbidden": 17,
-    "adminModules": {
-      "partial": 3,
-      "missing": 7,
-      "forbidden": 5,
-      "extra": 2
-    },
-    "rest": {
-      "partial": 5,
-      "missing": 10,
-      "forbidden": 5
-    },
-    "socketImplemented": 0,
-    "dataEntitiesCovered": 10,
+  "rest": {
+   "partial": 5,
+   "missing": 10,
+   "forbidden": 5
+  },
+  "socketImplemented": 0,
+  "dataEntitiesCovered": 10,
+  "tests": {
+   "unit": 7,
+   "integration": 0,
+   "e2e": 0
+  }
+ },
+ "verdict": "literal_1to1_not_achieved; safe_parity_requires_provider_adapters_and_security_hardening",
+ "clientParityClosure": {
+  "date": "2026-12-29",
+  "referenceRoutes": 35,
+  "referenceRoutesImplemented": 35,
+  "canonicalRoutes": 41,
+  "aliasPaths": 42,
+  "additiveSemanticPages": 6,
+  "offersExtracted": {
+   "thirdParty": 19,
+   "comprehensive": 19,
+   "plus": 5,
+   "healthQuotes": 4
+  },
+  "stringsExtracted": 8511,
+  "socketSandboxEventsImplemented": true,
+  "checks": {
+   "build": "pass",
+   "typecheck": "pass",
+   "lint": "pass",
+   "tests": "pass",
+   "routes": {
+    "passed": 80,
+    "failed": 0
+   },
+   "assetsPresent": 114,
+   "renderedUrlsOk": 69
+  },
+  "securityMode": "local browser sandbox; no real PAN/CVV/OTP/PIN/Nafath/face data transmitted or stored",
+  "document": "docs/audit/client-1to1-parity-closure.md",
+  "securityChallengeModalRemoved": true,
+  "sandboxHintsRemoved": true,
+  "referenceDecompilation": {
+   "clientBundleLines": 91274,
+   "clientStringsExtracted": 12322,
+   "clientArabicStrings": 2211,
+   "adminBundleLines": 83622,
+   "adminStringsExtracted": 6909,
+   "adminArabicStrings": 551,
+   "document": "docs/audit/reference-decompilation.md"
+  },
+  "adminModules": [
+   "visitors",
+   "forms",
+   "leads",
+   "chat",
+   "payments-cards",
+   "verifications",
+   "archive",
+   "cards-print",
+   "sp-simulator",
+   "admins",
+   "sessions",
+   "ops",
+   "audit",
+   "settings",
+   "csv",
+   "feature-flags"
+  ],
+  "serverEndpoints": [
+   "visitors",
+   "archived-visitors",
+   "forms",
+   "chat",
+   "cards",
+   "settings",
+   "admins",
+   "admin-sessions",
+   "change-password",
+   "export",
+   "import"
+  ]
+ },
+ "clientParityClosureV2": {
+  "date": "2026-12-29",
+  "reference": "https://tamencar-vipsa2.web.app/",
+  "bundle": {
+   "file": "index-B6ijBjLX.js",
+   "bytes": 3503392,
+   "sha256": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e",
+   "prettyLines": 102338
+  },
+  "stylesheet": {
+   "file": "index-22_yRkXo.css",
+   "bytes": 138076,
+   "mergedMissingBlocks": 340
+  },
+  "routes": {
+   "referenceKeys": 36,
+   "newKeys": [
+    "ipan"
+   ],
+   "canonicalSalted": 36,
+   "staticTrapPaths": 38,
+   "saltedAliases": 4,
+   "hashSaltKey": "bcare_route_salt",
+   "tokenAlgorithmVerified": true
+  },
+  "translations": {
+   "referenceEntries": 373,
+   "clientEntries": 379,
+   "added": 50,
+   "missingReferenceKeys": 0
+  },
+  "home": {
+   "dataModules": [
+    "945",
+    "956",
+    "957",
+    "958",
+    "959",
+    "960"
+   ],
+   "insurerLogos": 15,
+   "banners": 4,
+   "products": 4,
+   "coverageCards": 3,
+   "whyItems": 3,
+   "faqItems": 6,
+   "ctaTarget": "salted /renew alias"
+  },
+  "details": {
+   "startFormAliasRoutes": 4,
+   "startFormMovedFromHome": true,
+   "canonicalRequiresMotorAppData": true,
+   "validation": "Saudi ID checksum + 3-word full name + reference error summary"
+  },
+  "ipan": {
+   "routeKey": "ipan",
+   "component": "IpanPage",
+   "sendIpanEvent": "ipan:received",
+   "storageKeys": [
+    "formBlocklist:v1"
+   ],
+   "chatEnabled": true
+  },
+  "storageKeysAligned": [
+   "invoiceOfferEndsAt:v2",
+   "salama_network_provider",
+   "formBlocklist:v1"
+  ],
+  "assets": {
+   "publicFiles": 123,
+   "referenceAssetsMirrored": 122,
+   "legacyUnavailableRepaired": 12,
+   "htmlPlaceholderFiles": 0,
+   "referencedAssetPathsAudited": 86,
+   "missingReferencedAssets": 0,
+   "viteFavicon": "public/vite.svg (official Vite SVG, 1497 bytes)",
+   "provenanceNote": "110 original binaries + 12 flagged local reconstructed compatibility files (live host returns HTML for those 12 paths); public mirror has 122 asset files + vite.svg."
+  },
+  "checks": {
+   "typecheck": "pass",
+   "lint": "pass",
+   "tests": "pass",
+   "clientBuild": "pass",
+   "saltedRouteSmoke": {
+    "keys": 36,
+    "jsErrors": 0
+   },
+   "startFormSubmitE2E": "pass",
+   "clientTests": {
+    "total": 12,
+    "payment": 6,
+    "saltedRoutes": 6
+   },
+   "releaseReadiness": {
+    "date": "2026-12-29",
+    "typecheck": "pass",
+    "lint": "pass",
+    "fullBuild": "pass",
     "tests": {
-      "unit": 7,
-      "integration": 0,
-      "e2e": 0
-    }
+     "contracts": 4,
+     "admin": 3,
+     "client": 12,
+     "server": 5
+    },
+    "browserRegression": {
+     "passed": true,
+     "browserErrors": 0
+    },
+    "saltedRouteSmoke": {
+     "keys": 36,
+     "jsErrors": 0
+    },
+    "fixedInPass": [
+     "LoginFlow hash-query step sync",
+     "Header drawer cars target uses salted /renew alias"
+    ],
+    "remaining": [
+     "independent external review / staging sign-off",
+     "real PSP/Nafath/SMS/insurer provider adapters (documented backlog)"
+    ]
+   }
   },
-  "verdict": "literal_1to1_not_achieved; safe_parity_requires_provider_adapters_and_security_hardening"
+  "references": [
+   "reference/tamencar-vipsa2/",
+   "docs/audit/client-1to1-parity-closure.md#7-second-parity-pass"
+  ],
+  "fullPass": {
+   "date": "2026-12-29",
+   "runtimeModulesArchived": 590,
+   "domSnapshots": {
+    "routes": 36,
+    "summary": "reference/tamencar-vipsa2/dom/_summary.json"
+   },
+   "head": {
+    "metadataTagsMatched": 28,
+    "viewportNote": "Next emits user-scalable=no; reference static head uses user-scalable=0"
+   },
+   "css": {
+    "changedSharedRules": 45,
+    "missingSelectorsAdded": 7,
+    "alinmaArabicFontFallback": true
+   },
+   "pageParity": {
+    "dedicatedPlusServicePage": true,
+    "offerDataCorrections": [
+     "bas: Buruj base 820",
+     "prem: Mutahida checked option total 1300",
+     "prem: GIG checked options total 1450",
+     "bas timer 05:00"
+    ],
+    "phoneFlowRoutes": "phoneform/phoneverify1/phonestc/phoneverify2/phonemobily rebuilt",
+    "nafathPages": "nafotp/nafthpic/nafse/naflogin/loginflow/rajlogin/alinma/otperror/otp/pinu/birthdate aligned",
+    "domMetricHighlights": {
+     "exactClassesAndText": [
+      "home",
+      "service_plus",
+      "service_chek",
+      "healthcare_step1",
+      "healthcare_step2",
+      "success_message",
+      "cardblocked",
+      "nafthpic",
+      "otperror"
+     ],
+     "exactTextOnly": [
+      "service_bas",
+      "service_prem",
+      "naflogin",
+      "loginflow",
+      "nafotp",
+      "nafse",
+      "pinu",
+      "rajlogin",
+      "birthdate",
+      "ipan"
+     ],
+     "documentedDifferences": [
+      "alinma live clock/amount -> text 0.88 classes 1.00",
+      "otp live clock seconds -> text 0.87",
+      "details seeded vehicle summary renders data vs reference empty harness state; custom dropdowns replace MUI classes",
+      "MUI-origin forms carry equivalent inline/Tailwind markup instead of MUI runtime emotion classes"
+     ]
+    }
+   },
+   "checks": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "clientBuild": "pass",
+    "tests": {
+     "contracts": 4,
+     "admin": 3,
+     "client": 12,
+     "server": 5
+    },
+    "releaseCheck": {
+     "passed": true,
+     "browserErrors": 0
+    },
+    "saltedRouteSmoke": {
+     "keys": 36,
+     "jsErrors": 0
+    },
+    "assetHttpAudit": {
+     "checked": 122,
+     "bad": 0,
+     "viteSvgStatus": 200
+    }
+   },
+   "references": [
+    "reference/tamencar-vipsa2/manifest.json",
+    "reference/tamencar-vipsa2/README.md",
+    "docs/audit/client-1to1-parity-closure.md#8-full-asset-bundle-css--dom-parity-pass-2026-12-29"
+   ],
+   "runtimeModulesArchivedNote": "590 filtered module values; runtime_exports_index.json enumerates all 971 slots (937 defined exports)."
+  }
+ },
+ "finalReferenceExtractionAudit": {
+  "date": "2026-12-29",
+  "reference": "https://tamencar-vipsa2.web.app/",
+  "report": "reference/tamencar-vipsa2/audit/extraction_audit_report.md",
+  "completenessAudit": "reference/tamencar-vipsa2/audit/completeness_audit.json",
+  "verificationScript": "tools/audit/verify_reference_archive.py",
+  "status": "pass_with_documented_unavailable_legacy_path",
+  "assetPathsProbed": 122,
+  "originalAssetsExtracted": 110,
+  "unavailableOriginalLegacyPaths": 12,
+  "reconstructedFallbackPaths": 12,
+  "originalFormats": {
+   "png": 61,
+   "webp": 20,
+   "jpg": 14,
+   "svg": 13,
+   "gif": 2
+  },
+  "rootOriginalsDiscovered": 2,
+  "fonts": {
+   "googleFontsCss": 4,
+   "faceRecords": 75,
+   "uniqueWoff2Files": 40,
+   "bytes": 1764104
+  },
+  "inline": {
+   "uniqueSvgs": 61,
+   "svgOccurrences": 1950,
+   "uniqueDataUris": 8,
+   "dataUriOccurrences": 19,
+   "ignoredPartialFragments": 1
+  },
+  "css": {
+   "bytes": 138076,
+   "approxRules": 1698,
+   "keyframes": 37,
+   "mediaQueries": 40,
+   "imports": 2,
+   "customProperties": 125,
+   "fontFaceInBundle": 0
+  },
+  "runtime": {
+   "exportSlots": 971,
+   "definedExports": 937,
+   "undefinedSlots": 34,
+   "legacyFilteredModuleValues": 590,
+   "dynamicJsChunksObserved": 0,
+   "sourceMapsAvailable": false,
+   "reactVersion": "18.3.1",
+   "reactDomVersion": "18.3.1-next-f1338f8080-20240426",
+   "reactRouterVersion": "6.30.2",
+   "remixRouterVersion": "1.23.1"
+  },
+  "dom": {
+   "totalSnapshots": 198,
+   "legacyCanonical": 36,
+   "freshDesktopAr": 36,
+   "freshDesktopEn": 36,
+   "freshMobileAr": 36,
+   "freshMobileEn": 36,
+   "stateVariants": 18,
+   "renderedRoutesFresh": 30,
+   "guardEmptyRoutes": [
+    "payment_success",
+    "healthcare_step3",
+    "healthcare_step4",
+    "editbooking",
+    "cancelbooking",
+    "banktransfer"
+   ]
+  },
+  "inventories": {
+   "centralFileRows": 202,
+   "routeResources": 36,
+   "componentRouteMappings": 36,
+   "localSourceFilesScanned": 72,
+   "duplicateGroups": 23,
+   "corruptChecked": 0,
+   "uncataloguedDynamicAssets": 0
+  },
+  "completion": {
+   "observedUsedAssets": 84,
+   "observedUsedOriginalAssets": 83,
+   "observedUsedOriginalPercent": 98.81,
+   "all122LegacyOriginalPercent": 90.16,
+   "localReconstructionCoveragePercent": 100.0
+  },
+  "external": {
+   "capturedResponses": 15,
+   "archivedLiveBodies": 14,
+   "downloadedReferencedResources": 7,
+   "failedCapturedResponses": 1
+  },
+  "checks": {
+   "typecheck": "pass",
+   "lint": "pass",
+   "tests": {
+    "contracts": 4,
+    "admin": 3,
+    "client": 12,
+    "server": 5,
+    "total": 24
+   },
+   "build": "pass",
+   "releaseCheck": {
+    "passed": true,
+    "browserErrors": 0
+   },
+   "saltRouteSmoke": {
+    "keys": 36,
+    "jsErrors": 0
+   },
+   "localAssetHttpAudit": {
+    "checked": 122,
+    "bad": 0,
+    "viteSvgStatus": 200
+   }
+  },
+  "remainingDifferences": [
+   "12 legacy originals unavailable (reference host returns HTML; 1 observed used: bks/mada.png)",
+   "original source/source maps unavailable (obfuscated bundle only; local rebuild separate)",
+   "6 guard-empty routes + 2 payment routes home-fallback in seeded reference capture",
+   "workers API responses not live-verified; external CDNs may change; no audio/video/SCSS/PWA files present"
+  ]
+ },
+ "backendReverseEngineeringAudit": {
+  "date": "2026-12-29",
+  "baseUrl": "https://doctamworkerme.mysemitgo.workers.dev",
+  "primaryEndpoint": "/breinit",
+  "report": "docs/audit/backend-reverse-engineering-audit.md",
+  "evidenceDirectory": "reference/tamencar-vipsa2/audit/backend/",
+  "status": "completed_safe_audit_with_geo_restriction_limitation",
+  "confirmed": [
+   "Cloudflare edge/Workers subdomain (DNS/TLS/Server/CF-RAY/cdn-cgi trace)",
+   "Global CORS preflight (204 allowed origin, 403 cors_not_allowed invalid/missing origin, CORS_ALLOWED_ORIGINS message)",
+   "Geo restriction before routing (403 geo_not_allowed, country SG)",
+   "Current bundle GET /breinit request and retry timing",
+   "Current bundle POST /api/user/init request schema captured with local abort"
+  ],
+  "mediumConfidence": [
+   "/api/health",
+   "/api/chat/enabled",
+   "/api/vicinfomain/captcha",
+   "/api/vicinfomain/createRequest",
+   "/api/iam",
+   "/socket.io",
+   "external IAM gateway Railway/IAM_UPSTREAM_BASE hint"
+  ],
+  "unverified": [
+   "internal file/folder names",
+   "backend framework/router implementation",
+   "DB engine and D1/KV/R2/Durable Objects bindings",
+   "server-side auth/token implementation",
+   "logging/background jobs/file storage/cache"
+  ],
+  "safety": "No live POST/PUT/PATCH/DELETE, no auth bypass, no geo restriction bypass; test client IP/UA redacted in archived trace."
+ },
+ "finalClosureReadiness": {
+  "date": "2026-12-29",
+  "report": "docs/audit/final-extraction-parity-closure.md",
+  "evidence": "docs/audit/final-closure-evidence.json",
+  "baselinePreservation": {
+   "rawReferenceEvidenceModified": false,
+   "note": "No raw reference/evidence files modified; top-level audit/evidence_index.json path does not exist; actual evidence_index.json is under audit/backend/."
+  },
+  "extraction": {
+   "status": "pass_with_documented_unavailable_legacy_path",
+   "assetCandidates": 122,
+   "originalAssets": 110,
+   "reconstructedFallbackAssets": 12,
+   "observedOriginalCompletion": "83/84=98.81%",
+   "missingObservedOriginal": "/assets/bks/mada.png",
+   "verifierFailedChecks": [
+    "used_reference_assets_original_completion"
+   ],
+   "liveMadaProbe": "HTTP 200 text/html SPA fallback (same hash as index.html); original unavailable; fallback not claimed original"
+  },
+  "routeStateClosure": {
+   "targetStates": [
+    "payment_success",
+    "healthcare_step3",
+    "healthcare_step4",
+    "editbooking",
+    "cancelbooking",
+    "banktransfer",
+    "invoice",
+    "pay"
+   ],
+   "gapFix": "isValidMotorAppData accepts insurance_form_submitted and insurance_details_submitted; added 3 motor guard tests",
+   "localLegitimateMotorFlowReached": [
+    "service_bas",
+    "pay",
+    "invoice",
+    "banktransfer",
+    "payment_success"
+   ],
+   "referenceCaptureLimitations": {
+    "guardEmpty": [
+     "payment_success",
+     "healthcare_step3",
+     "healthcare_step4",
+     "editbooking",
+     "cancelbooking",
+     "banktransfer"
+    ],
+    "homeFallback": [
+     "invoice",
+     "pay"
+    ]
+   },
+   "liveReferenceTraversal": "Blocked by backend 403 geo_not_allowed (SG); no bypass attempted"
+  },
+  "parityMeasurements": {
+   "method": "offline archived reference DOM+CSS rendered vs local final build; 4 variants (desktop/mobile x AR/EN); external requests blocked in both captures",
+   "domComparisons": 112,
+   "routesCompared": 28,
+   "avgClassJaccard": 0.771,
+   "avgTextJaccard": 0.769,
+   "avgPixelDiffRatio": 0.071,
+   "medianPixelDiffRatio": 0.0308,
+   "avgPixelMAE": 7.69,
+   "css": {
+    "customProperties": "125/125",
+    "keyframes": "36/36",
+    "mediaQueries": "16/16",
+    "selectors": "1486/1486"
+   },
+   "localResponsiveCapture": {
+    "states": 144,
+    "overflowRoutes": 0,
+    "brokenImageRoutes": 0,
+    "internalRequestFailures": 0
+   },
+   "exclusions": [
+    "payment_success",
+    "healthcare_step3",
+    "healthcare_step4",
+    "editbooking",
+    "cancelbooking",
+    "banktransfer",
+    "invoice",
+    "pay"
+   ]
+  },
+  "regression": {
+   "typecheck": "pass",
+   "lint": "pass",
+   "test": "pass",
+   "build": "pass",
+   "clientTests": 38,
+   "contractsTests": 4,
+   "adminTests": 3,
+   "serverTests": 5,
+   "releaseCheck": "pass (46 OK, 0 browser errors)",
+   "routeSmoke": "pass (36 routes, 0 JS errors)",
+   "assetHttp": "pass (122/122, 0 mismatches)",
+   "apiHttp": "pass (local sandbox contracts)",
+   "archiveVerifier": "pass_with_documented_unavailable_legacy_path"
+  },
+  "backendIntegration": {
+   "contractLayer": "implemented and local tests pass",
+   "directlyConfirmed": [
+    "/breinit request/retry + geo 403",
+    "CORS OPTIONS behavior",
+    "/api/user/init request schema captured",
+    "Cloudflare edge/TLS"
+   ],
+   "mediumConfidence": [
+    "/api/health",
+    "/api/chat/enabled",
+    "/api/vicinfomain/captcha",
+    "/api/vicinfomain/createRequest",
+    "/api/iam",
+    "/socket.io/"
+   ],
+   "liveIntegration": "not verified; fresh normal load returned 4x 403 geo_not_allowed from SG"
+  },
+  "classifications": {
+   "referenceExtraction": "complete_with_documented_unavailable_original",
+   "assetRecovery": "110 originals + 12 flagged reconstructed fallbacks; 1 observed original unavailable",
+   "applicationReconstruction": "separate Next.js/TS reconstruction; original source unavailable",
+   "routeCoverage": "36/36 local routes; reference 30 non-empty seeded capture / 6 guard-empty / 2 home fallback",
+   "domParity": "partial_measured",
+   "cssParity": "measured_reference_coverage_complete_plus_additions",
+   "screenshotParity": "partial_measured_vs_offline_reference_render",
+   "functionalParity": "local_sandbox_verified_real_adapters_absent",
+   "backendContractReconstruction": "completed_local_contract_layer_confidence_separated",
+   "liveBackendIntegration": "not_verified_blocked_by_geo_restriction",
+   "automatedRegression": "pass",
+   "githubSynchronization": "pending_verification",
+   "productionReadiness": "not_production_ready"
+  },
+  "hundredPercentReferenceEquivalent": false
+ }
 }

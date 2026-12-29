@@ -4,10 +4,17 @@ import { useAuth } from "../context/AuthContext";
 
 const tabs = [
   { to: "/dashboard", label: "نظرة عامة" },
+  { to: "/visitors", label: "الزوار" },
+  { to: "/forms", label: "النماذج" },
   { to: "/leads", label: "الطلبات" },
-  { to: "/payments", label: "المدفوعات" },
-  { to: "/verifications", label: "التحقق" },
   { to: "/chat", label: "الدردشة" },
+  { to: "/payments", label: "المدفوعات والبطاقات" },
+  { to: "/verifications", label: "التحقق" },
+  { to: "/archive", label: "الأرشيف" },
+  { to: "/cards-print", label: "طباعة البطاقات" },
+  { to: "/sp", label: "طلبات SP" },
+  { to: "/admins", label: "المشرفون" },
+  { to: "/ops", label: "العمليات" },
   { to: "/audit", label: "سجل التدقيق" },
   { to: "/settings", label: "الإعدادات" }
 ];

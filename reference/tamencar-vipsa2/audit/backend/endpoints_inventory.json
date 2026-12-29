@@ -1,0 +1,435 @@
+{
+ "generated": "2026-12-29T20:31:19.621898+00:00",
+ "base_url": "https://doctamworkerme.mysemitgo.workers.dev",
+ "host": "doctamworkerme.mysemitgo.workers.dev",
+ "public_search": {
+  "query": "\"doctamworkerme.mysemitgo.workers.dev\" OR (\"mysemitgo.workers.dev\" \"breinit\")",
+  "results": 0,
+  "provider": "serpapi",
+  "note": "No public web results; not proof of absence. All endpoint discovery comes from public client artifacts and live non-destructive probes."
+ },
+ "current_environment": {
+  "client_country_from_cloudflare": "SG",
+  "colo": "SIN",
+  "geo_restriction_block": "HTTP 403 {\"error\":\"geo_not_allowed\",\"message\":\"This service is only available from allowed regions.\",\"country\":\"SG\"}",
+  "limitation": "From this environment every non-OPTIONS path tested (including /, /breinit, /api/health, /breinit/, unknown path) is intercepted by the geo restriction before routing; live handler responses for valid regions could not be observed. No bypass was attempted."
+ },
+ "global_platform_behavior": {
+  "cors_preflight": {
+   "allowed_origin_example": "https://tamencar-vipsa2.web.app",
+   "status": 204,
+   "headers": [
+    "Access-Control-Allow-Origin: <allowed origin>",
+    "Vary: Origin",
+    "Access-Control-Allow-Credentials: true",
+    "Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+    "Access-Control-Expose-Headers: X-Api-Session-Token",
+    "Access-Control-Max-Age: 86400",
+    "Access-Control-Allow-Headers: echoes Access-Control-Request-Headers"
+   ],
+   "all_paths_tested": "incl. /, /breinit, /api/*, /socket.io/, unknown path (all 204 with allowed origin)",
+   "invalid_origin_or_missing_origin": {
+    "status": 403,
+    "body": {
+     "error": "cors_not_allowed",
+     "message": "Origin not in CORS_ALLOWED_ORIGINS"
+    },
+    "evidence": [
+     "probes/breinit_options_alt_origin.json",
+     "probes/breinit_options_no_origin.json"
+    ]
+   }
+  },
+  "actual_request_cors": {
+   "allowed_origin_headers": "present on GET/HEAD; fixed allow-headers list includes Authorization, X-Requested-With, cf-turnstile-response, CF-Turnstile-Token, X-Turnstile-Token, X-Recaptcha-Token, g-recaptcha-response, X-It-Cmetkk, X-Signature, X-CSRF-Token, X-User-UUID, X-Form-Nonce, Cookie, Accept, X-Cf-Ax, X-Cf-Nx, X-Landing-Source, X-Nav-Ref, X-Api-Session-Token, x-edge-fx-k, x-edge-fx-e, x-edge-fx-s",
+   "alternate_origin": {
+    "status": 403,
+    "body_geo": "geo_not_allowed",
+    "note": "No Access-Control-Allow-Origin returned; not rejected with cors_not_allowed on actual GET (geo middleware ran)",
+    "evidence": [
+     "probes/breinit_get_origin_alt.json"
+    ]
+   }
+  },
+  "geo_restriction": {
+   "status": 403,
+   "body": {
+    "error": "geo_not_allowed",
+    "message": "This service is only available from allowed regions.",
+    "country": "SG"
+   },
+   "applies_to": "GET/HEAD and unknown paths before routing; NOT OPTIONS preflight (OPTIONS ref origin 204)",
+   "evidence": [
+    "probes/base_get.json",
+    "probes/breinit_get_origin_ref.json",
+    "probes/unknown_route_get.json",
+    "probes/breinit_head.json"
+   ]
+  },
+  "cloudflare": {
+   "server_header": "cloudflare",
+   "cf_ray_example": "a71b8bc49964f75b-SIN",
+   "dns_ipv4": [
+    "104.21.83.33",
+    "172.67.211.34"
+   ],
+   "dns_ipv6": [
+    "2606:4700:3034::ac43:d322",
+    "2606:4700:3032::6815:5321"
+   ],
+   "tls_subject": "CN=mysemitgo.workers.dev",
+   "tls_issuer": "Let's Encrypt CN=YE2",
+   "tls_san": "DNS:*.mysemitgo.workers.dev, DNS:mysemitgo.workers.dev",
+   "tls_version": "TLSv1.3",
+   "cdn_cgi_trace": "/cdn-cgi/trace returns 200 text/plain (321 bytes) with fl/h/ip/ts/visit_scheme/uag/colo/h/...; observed colo=SIN, loc=SG, tls=TLSv1.3, http=http/1.1, sni=plaintext, warp/gateway/rbi=off; stored with test client IP/UA redacted in probes/cdn_cgi_trace.json",
+   "evidence": [
+    "dns_tls_evidence.json",
+    "probes/cdn_cgi_trace.json",
+    "probes/base_get.json"
+   ]
+  }
+ },
+ "endpoints": [
+  {
+   "id": "breinit",
+   "path": "/breinit",
+   "method": "GET",
+   "methods_observed": "GET (current client + live GET); OPTIONS returns 204 (global CORS preflight)",
+   "purpose": "Bootstrap/initialization gate ping executed before user initialization",
+   "auth": "No explicit credentials/header in client request; fetch uses credentials:\"include\" (sent in browser fetch; no cookie present in test)",
+   "request": {
+    "body": "none",
+    "headers": [
+     "accept",
+     "accept-language",
+     "origin"
+    ],
+    "query": "none observed"
+   },
+   "expected_success_response": {
+    "status": "2xx",
+    "content_types": "application/json likely; client accepts non-JSON 2xx as success too",
+    "schema": "boolean true OR object {\"ok\": true} OR any parseable/unparseable 2xx body (client treats non-JSON 2xx as success)"
+   },
+   "error_handling": "Client retries up to 4 attempts (initial + 3 retries) with delays 0,400,900,1500 ms (static client); retries HTTP 429; on final failure throws breinit_failed and aborts /api/user/init. Current live capture observed 4 GET attempts at ~310, 940, 1875, 3579 ms after load because responses were 403.",
+   "live_probe": {
+    "status": 403,
+    "content_type": "application/json; charset=utf-8",
+    "body": {
+     "error": "geo_not_allowed",
+     "message": "This service is only available from allowed regions.",
+     "country": "SG"
+    },
+    "evidence": [
+     "probes/breinit_get_origin_ref.json",
+     "probes/breinit_get_no_origin.json",
+     "probes/breinit_get_origin_alt.json",
+     "browser_captures/breinit_retry_timing.json"
+    ]
+   },
+   "confidence": "High for client request behavior and edge/middleware response; handler success body not live-verified from SG due geo restriction.",
+   "source_refs": [
+    "current bundle runtime capture browser_captures/live_get_breinit.json; browser_captures/breinit_retry_timing.json",
+    "prior public client decompilation reference/decompiled/client.pretty.js lines 33077-33115, 33102-33114"
+   ]
+  },
+  {
+   "id": "api_user_init",
+   "path": "/api/user/init",
+   "method": "POST",
+   "methods_observed": "POST (current client capture; request locally intercepted/aborted); OPTIONS 204 (global CORS preflight)",
+   "purpose": "Initialize visitor identity/session and return userInfo, chat flag and blocked card prefixes",
+   "auth": "Origin allowlist + credentials include; optional X-Api-Session-Token (stored session token); X-Recaptcha-Token required when reCAPTCHA configured if token available; CSRF not sent for this endpoint in client code",
+   "request": {
+    "headers": [
+     "content-type: application/json",
+     "X-Api-Session-Token (if stored)",
+     "X-Recaptcha-Token (reCAPTCHA action api_init)"
+    ],
+    "body": {
+     "browserInfo": {
+      "browser": "string (Firefox|Chrome|Safari|Edge|Opera|Unknown)",
+      "browserVersion": "string",
+      "os": "string (Windows 10/11|Windows 8.1|Windows 8|Windows 7|macOS|Android|iOS|Unknown)",
+      "device": "Desktop|Mobile|Tablet",
+      "userAgent": "string",
+      "language": "string",
+      "languages": "string[]",
+      "platform": "string",
+      "screenWidth": "number",
+      "screenHeight": "number",
+      "timezone": "string (IANA tz)"
+     },
+     "uuid": "string (UUID v4 from crypto.randomUUID or fallback)"
+    },
+    "body_evidence": "Captured exact current-bundle POST body in browser_captures/mocked_breinit_then_user_init.json (request aborted locally; never sent to server)"
+   },
+   "expected_success_response": {
+    "headers": [
+     "X-Api-Session-Token (saved in sessionStorage salama_api_session_token)"
+    ],
+    "schema": {
+     "userInfo": {
+      "uuid": "string (required by client)",
+      "visitTime": "string ISO timestamp",
+      "ip": "string",
+      "country": "string",
+      "countryCode": "string",
+      "city": "string optional",
+      "region": "string optional",
+      "firstVisit": "boolean optional",
+      "blocked": "boolean optional",
+      "blockedMessage": "string optional"
+     },
+     "blockedCardPrefixes": "string[] optional (stored as JSON cookie)",
+     "isChatEnabled": "boolean | number(1) | string(\"1\") optional",
+     "message": "string optional",
+     "error": "string optional",
+     "countryCode": "string optional on geo block"
+    }
+   },
+   "error_handling": "Retries up to 4 attempts with increasing delays 400/800/1200ms; timeout 15000ms per attempt; on 403 error recaptcha_required/recaptcha_misconfigured clears session token and retries; on 403 error country_not_allowed/geo_not_allowed returns fallback userInfo and dispatches user:blocked event; client treats CORS/network message containing cors/Failed to fetch/NetworkError as cors_error and clears client UUID; missing userInfo.uuid throws \"Server did not return UUID\".",
+   "live_probe": {
+    "status": "not sent intentionally (would create visitor state); request captured and aborted at browser route layer",
+    "evidence": [
+     "browser_captures/mocked_breinit_then_user_init.json",
+     "probes/api_user_init_options.json"
+    ]
+   },
+   "confidence": "High for request schema/method/purpose (current bundle capture + older client decompilation); response schema inferred from client parser, not live-verified.",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 32908-32940, 33044-33073, 33296-33345, 33356-33505",
+    "browser_captures/mocked_breinit_then_user_init.json"
+   ]
+  },
+  {
+   "id": "api_health",
+   "path": "/api/health",
+   "method": "GET",
+   "methods_observed": "GET (client code); OPTIONS 204 (global)",
+   "purpose": "Health/gateway availability and IAM mode probe (UI status)",
+   "auth": "optional X-Client-Uuid, X-CSRF-Token headers; Jd wrapper may add X-Api-Session-Token / X-Recaptcha-Token",
+   "request": {
+    "body": "none",
+    "headers": [
+     "X-Client-Uuid (if uuid available)",
+     "X-CSRF-Token (if csrf token available)"
+    ]
+   },
+   "expected_success_response": {
+    "schema": "JSON object expected; client reads .ok (boolean) and .allowIam (boolean); UI displays Gateway offline — npm run gateway when ok===false, Gateway mock-only (ALLOW_IAM=0) when allowIam===false, otherwise Live IAM"
+   },
+   "error_handling": "Client calls .json() directly; network/parse errors caught by UI and set ok:false fallback.",
+   "live_probe": {
+    "status": 403,
+    "body": {
+     "error": "geo_not_allowed",
+     "message": "This service is only available from allowed regions.",
+     "country": "SG"
+    },
+    "evidence": [
+     "probes/api_health_get.json",
+     "probes/api_health_get_no_origin.json",
+     "probes/api_health_head.json",
+     "probes/api_health_options.json"
+    ]
+   },
+   "confidence": "Medium-High for method/headers/consumer schema (older client decompilation); handler response not live-verified due geo restriction.",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 59261-59348, 59329-59348, 77508-77513"
+   ]
+  },
+  {
+   "id": "api_chat_enabled",
+   "path": "/api/chat/enabled",
+   "method": "POST",
+   "methods_observed": "POST (client code); OPTIONS 204 (global)",
+   "purpose": "Check feature flag for chat availability",
+   "auth": "No explicit auth header/body in client fetch; content-type JSON; fetch does not set credentials:\"include\"",
+   "request": {
+    "body": "none (empty request body; Content-Type: application/json is set)",
+    "headers": [
+     "content-type: application/json"
+    ]
+   },
+   "expected_success_response": {
+    "schema": "JSON object with isChatEnabled: boolean true / number 1 / string \"1\" means enabled; any other value false"
+   },
+   "error_handling": "Non-ok response silently ignored; fetch/parse errors ignored; called on chat mount and when chat opens",
+   "live_probe": {
+    "status": "not executed (POST avoided); OPTIONS 204 with reference Origin",
+    "evidence": [
+     "probes/api_chat_enabled_options.json"
+    ]
+   },
+   "confidence": "Medium-High (older client decompilation; not confirmed in current bundle runtime capture)",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 33661-33670, 33707-33716"
+   ]
+  },
+  {
+   "id": "api_vicinfomain_captcha",
+   "path": "/api/vicinfomain/captcha",
+   "method": "GET",
+   "methods_observed": "GET (client code); OPTIONS 204 (global)",
+   "purpose": "Obtain vehicle-lookup CAPTCHA session/image",
+   "auth": "credentials include; Jd wrapper adds X-Api-Session-Token if stored and X-Recaptcha-Token when reCAPTCHA configured without session token",
+   "request": {
+    "body": "none",
+    "headers": [
+     "accept: application/json",
+     "X-Api-Session-Token optional",
+     "X-Recaptcha-Token optional"
+    ]
+   },
+   "expected_success_response": {
+    "schema": {
+     "sessionId": "string non-empty required",
+     "captchaUuid": "string non-empty required",
+     "imageB64": "string optional base64 JPEG",
+     "imageDataUrl": "string optional data URL; fallback data:image/jpeg;base64,<imageB64>"
+    }
+   },
+   "error_handling": "Throws vicinfomain_captcha_http_<status> when non-ok or missing sessionId/captchaUuid; throws vicinfomain_captcha_missing_image if no imageB64/imageDataUrl; warns [VicInfoMain] captcha fetch failed.",
+   "live_probe": {
+    "status": "not executed intentionally (GET creates server-side captcha session); OPTIONS 204",
+    "evidence": [
+     "probes/api_vicinfomain_captcha_options.json"
+    ]
+   },
+   "confidence": "Medium (older client decompilation only; schema inferred; not current-bundle confirmed)",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 38827-38859"
+   ]
+  },
+  {
+   "id": "api_vicinfomain_createrequest",
+   "path": "/api/vicinfomain/createRequest",
+   "method": "POST",
+   "methods_observed": "POST (client code); OPTIONS 204 (global)",
+   "purpose": "Submit vehicle lookup (sequence number + captcha) and parse vehicle info",
+   "auth": "credentials include; Jd wrapper optional X-Api-Session-Token / X-Recaptcha-Token (default action api_init)",
+   "request": {
+    "headers": [
+     "accept: application/json",
+     "content-type: application/json"
+    ],
+    "body": {
+     "jcaptcha": "string required (trimmed)",
+     "captchaUuid": "string required (trimmed)",
+     "vicinfomainSessionId": "string required (trimmed)",
+     "sequenceNumber": "string required (normalized remove whitespace/-/_)"
+    }
+   },
+   "expected_success_response": {
+    "schema": "JSON object or array; parser takes first item, expects .request object with vehicleMaker, vehicleModel, modelYear, vin, customId, makerLogo (string/object recursively extracted), plateInfo (object|null); success requires at least one of vehicleMaker/vehicleModel/vin"
+   },
+   "error_handling": "Client-side throws vicinfomain_missing_sequence_number / _jcaptcha / _session / _captcha_uuid; response message invalid.recaptcha -> status invalid_captcha errorCode invalid.recaptcha; message vehicle.info.does.not.exist -> status vehicle_not_found errorCode vehicle.info.does.not.exist; otherwise success/failed with errorCode http_<status> or unknown; logs warn [VicInfoMain] createRequest failed.",
+   "live_probe": {
+    "status": "not executed intentionally (POST would query backend); OPTIONS 204",
+    "evidence": [
+     "probes/api_vicinfomain_create_request_options.json"
+    ]
+   },
+   "confidence": "Medium (older client decompilation only)",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 38692-38903"
+   ]
+  },
+  {
+   "id": "api_iam",
+   "path": "/api/iam",
+   "method": "POST",
+   "methods_observed": "POST (client code); OPTIONS 204 (global)",
+   "purpose": "Nafath/IAM gateway action proxy (login/OTP/PIN/face/SP requests)",
+   "auth": "credentials include; headers X-Lab-Session-Id (sessionStorage nafath-lab-session-id), optional X-Client-Uuid, optional X-CSRF-Token; Jd wrapper optional X-Api-Session-Token and required-on-config reCAPTCHA header with action iam_request",
+   "request": {
+    "headers": [
+     "Content-Type: application/json",
+     "X-Lab-Session-Id",
+     "X-Client-Uuid optional",
+     "X-CSRF-Token optional"
+    ],
+    "body": {
+     "envelope": {
+      "Action": "SubmitLogin | SubmitOtp | SubmitPinActivation | SubmitFaceActivation | GetSpRequests | AcceptSpRequest",
+      "Parameters": "action-specific object (see schemas)"
+     },
+     "allowLive": "boolean (client default true)",
+     "labSessionId": "string UUID",
+     "uuid": "string|null",
+     "csrfToken": "string|null"
+    }
+   },
+   "expected_success_response": {
+    "schema": "JSON object; client passes response + HTTP status; reads data/Code/result/Message/requestInfo/spRequests fields via IAM helpers; action SubmitLogin success can store token/transId/id in nafath-iam-session-v1; SubmitOtp/SubmitFaceActivation etc update session"
+   },
+   "error_handling": "Parses text as JSON; if HTML/non-JSON and status 502 throws \"IAM gateway unavailable (502). Railway origin may be down — check server deploy and IAM_UPSTREAM_BASE.\"; other non-JSON 503/504 gateway error; if !ok and no data throws error/message/HTTP status; default allowLive true.",
+   "live_probe": {
+    "status": "not executed intentionally (POST/identity flow); OPTIONS 204",
+    "evidence": [
+     "probes/api_iam_options.json"
+    ]
+   },
+   "confidence": "Medium (older client decompilation; external gateway architecture inferred from client diagnostic copy; not live-verified)",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 58909-59045, 59241-59328, 76598"
+   ]
+  },
+  {
+   "id": "socketio",
+   "path": "/socket.io/",
+   "method": "GET/POST (Socket.IO transport handshake; client uses websocket & polling)",
+   "methods_observed": "Not probed beyond OPTIONS (global 204); no handshake sent",
+   "purpose": "Realtime Socket.IO connection: chat, booking/payment events, CSRF token, public settings, user join/block",
+   "auth": "withCredentials true; query recaptchaToken (client when recaptcha configured); extraHeaders X-Api-Session-Token / X-Recaptcha-Token; auth.adminToken for admin connections from localStorage admin_token",
+   "request": {
+    "connection": "Socket.IO client base URL + \"/\" default path /socket.io; transports [\"websocket\",\"polling\"]; timeout 20000ms; reconnection true; query {recaptchaToken}; auth {adminToken?}",
+    "first_events": [
+     "emit user:join {userId,userName,userType:\"client\",userInfo}"
+    ]
+   },
+   "expected_success_response": {
+    "events": [
+     "connect",
+     "user:joined",
+     "user:uuidAssigned",
+     "csrf:token {token}",
+     "site:publicSettings {bankTransferDetails, formBlocklistEnabled}",
+     "chat:history",
+     "chat:message",
+     "live:update",
+     "live:updatesHistory",
+     "user:blocked"
+    ],
+    "client_emits": [
+     "chat:message {message,targetUserId?,csrfToken?}",
+     "booking:update {...payload,uuid,csrfToken}",
+     "user:getChatHistory",
+     "user:pageNavigation",
+     "payment/otp/pin/alinma/health/nafath/nafthpic/rajlogin events"
+    ]
+   },
+   "live_probe": {
+    "status": "not handshake-probed intentionally; OPTIONS /socket.io/ 204 with reference Origin",
+    "evidence": [
+     "probes/socketio_options.json"
+    ]
+   },
+   "confidence": "Medium (older client decompilation; path default /socket.io confirmed in client library; base URL current config constant)",
+   "source_refs": [
+    "reference/decompiled/client.pretty.js lines 35995-36203, 36323-36404, 36724-36835, 37064-37104, 37175-37345"
+   ]
+  }
+ ],
+ "not_discovered": [
+  "No admin REST endpoint was found in the inspected public client artifacts. CORS allows Authorization header but no main-client Authorization usage was observed.",
+  "No health/chat/vehicle/IAM success responses could be observed from this region due geo restriction; their schemas are client-parser contracts from a prior decompiled client snapshot, except /api/user/init request confirmed by current bundle capture."
+ ],
+ "excluded_unsafe_operations": [
+  "No POST/PUT/PATCH/DELETE requests were sent to the live service.",
+  "No live GET was sent to /api/vicinfomain/captcha (creates a captcha session).",
+  "No Socket.IO handshake was opened.",
+  "No auth bypass, header spoofing, origin spoofing or geo restriction bypass attempted."
+ ]
+}

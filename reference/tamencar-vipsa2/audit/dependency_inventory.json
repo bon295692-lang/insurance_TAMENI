@@ -1,0 +1,171 @@
+{
+ "observed_reference_stack": [
+  {
+   "name": "React",
+   "version": "18.3.1",
+   "version_evidence": "runtime export window.__mods[0].version during browser evaluation",
+   "role": "UI runtime"
+  },
+  {
+   "name": "react-dom",
+   "version": "18.3.1-next-f1338f8080-20240426",
+   "version_evidence": "runtime export window.__mods[2].version",
+   "role": "DOM renderer"
+  },
+  {
+   "name": "react-router",
+   "version": "6.30.2",
+   "version_evidence": "embedded license banner in bundle",
+   "role": "routing"
+  },
+  {
+   "name": "@remix-run/router",
+   "version": "1.23.1",
+   "version_evidence": "embedded license banner in bundle",
+   "role": "router core"
+  },
+  {
+   "name": "socket.io-client",
+   "version": null,
+   "version_evidence": "embedded engine.io/socket.io client code and socket.io/engine.io paths",
+   "role": "chat/realtime"
+  },
+  {
+   "name": "@mui/material",
+   "version": null,
+   "version_evidence": "MuiButton/MuiDialog/MuiDrawer/MuiSelect/MuiLinearProgress etc class names in bundle/runtime",
+   "role": "UI components"
+  },
+  {
+   "name": "lucide icons",
+   "version": null,
+   "version_evidence": "lucide lucide-* SVG classes in rendered DOM",
+   "role": "icons"
+  },
+  {
+   "name": "@mediapipe/tasks-vision",
+   "version": "0.10.14",
+   "version_evidence": "explicit CDN URL in bundle (jsdelivr)",
+   "role": "face landmarker verification"
+  },
+  {
+   "name": "Tailwind CSS utility output",
+   "version": null,
+   "version_evidence": "utility class names and generated CSS (inferred; exact library/version not provable from obfuscated bundle)",
+   "role": "styling"
+  },
+  {
+   "name": "Vite production build",
+   "version": null,
+   "version_evidence": "hashed /assets entry names, module script HTML, /vite.svg reference (inferred build tool)",
+   "role": "build"
+  },
+  {
+   "name": "Google reCAPTCHA v3",
+   "version": null,
+   "version_evidence": "live script api.js?render=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE and recaptcha__ar.js",
+   "role": "anti-bot verification"
+  },
+  {
+   "name": "Cloudflare Turnstile",
+   "version": null,
+   "version_evidence": "explicit https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit URL + site key string; not observed requested in live capture",
+   "role": "alternate anti-bot provider"
+  },
+  {
+   "name": "Google Fonts",
+   "version": null,
+   "version_evidence": "4 CSS2 responses and 40 woff2 files captured/archived",
+   "role": "Arabic/Latin typography"
+  }
+ ],
+ "external_providers": [
+  {
+   "host": "cdn.jsdelivr.net",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "challenges.cloudflare.com",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "doctamworkerme.mysemitgo.workers.dev",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "fonts.googleapis.com",
+   "referenced": true,
+   "captured_live": true,
+   "notes": ""
+  },
+  {
+   "host": "fonts.gstatic.com",
+   "referenced": true,
+   "captured_live": true,
+   "notes": ""
+  },
+  {
+   "host": "mojaz.com.sa",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "mui.com",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "reactjs.org",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "storage.googleapis.com",
+   "referenced": true,
+   "captured_live": false,
+   "notes": ""
+  },
+  {
+   "host": "www.google.com",
+   "referenced": true,
+   "captured_live": true,
+   "notes": ""
+  },
+  {
+   "host": "www.gstatic.com",
+   "referenced": true,
+   "captured_live": true,
+   "notes": ""
+  }
+ ],
+ "local_reconstruction_stack": {
+  "framework": "Next.js 15.4.6 (App Router)",
+  "react": "19.1.0",
+  "typescript": "^5.7.2",
+  "styling": "Tailwind CSS ^3.4.17 / PostCSS ^8.4.49",
+  "validation": "zod ^3.24.1",
+  "package_manifest": "apps/client/package.json + root package.json",
+  "note": "Separate reconstruction; versions differ from reference (reference is React 18.3.1/Vite single bundle)."
+ },
+ "api_endpoints_identified": [
+  {
+   "url": "https://doctamworkerme.mysemitgo.workers.dev",
+   "methods_paths": [
+    "/breinit",
+    "/api/user/init"
+   ],
+   "evidence": "prior audit probes and local reconstruction mock/harness; base URL present in reference bundle strings",
+   "live_verified": false,
+   "note": "Live reference page capture did not show successful backend API responses; harness mocked init endpoints to render routes."
+  }
+ ]
+}

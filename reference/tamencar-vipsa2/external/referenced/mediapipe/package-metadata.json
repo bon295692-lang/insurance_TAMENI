@@ -1,0 +1,84 @@
+{
+	"type": "npm",
+	"name": "@mediapipe/tasks-vision",
+	"version": "0.10.14",
+	"default": "/vision_bundle.min.mjs",
+	"files": [
+		{
+			"type": "directory",
+			"name": "wasm",
+			"files": [
+				{
+					"type": "file",
+					"name": "vision_wasm_internal.js",
+					"hash": "lEDPDMDOohgA4xWB7DKu7cxfv530UJeWu8fT+Z5Sq5w=",
+					"size": 209826
+				},
+				{
+					"type": "file",
+					"name": "vision_wasm_internal.wasm",
+					"hash": "+CqObAXgikTMn55+xfhFk1vLsbFQDr6ML0gS+04pF9w=",
+					"size": 9423986
+				},
+				{
+					"type": "file",
+					"name": "vision_wasm_nosimd_internal.js",
+					"hash": "q+m2++r4b8tTpe3OOSbILMsGGeGP7U2dnOVh7n9V4FQ=",
+					"size": 209735
+				},
+				{
+					"type": "file",
+					"name": "vision_wasm_nosimd_internal.wasm",
+					"hash": "OLYf6rL9eTTgXL6faLqjCJeKXjt/hcGRO7iuibjvi5c=",
+					"size": 9294247
+				}
+			]
+		},
+		{
+			"type": "file",
+			"name": "package.json",
+			"hash": "IBIDhLKwwTANJ7p2n/88rP28lk1etMwS3aN6aNbDiFs=",
+			"size": 592
+		},
+		{
+			"type": "file",
+			"name": "README.md",
+			"hash": "e6Tm5THIoVgCDVRQJQJKtjbg5Uu83QHbw3thhQbvPS4=",
+			"size": 8937
+		},
+		{
+			"type": "file",
+			"name": "vision.d.ts",
+			"hash": "/Io89KVffRrj8u/dqEu+rupgWpLlNaxSuZ3u1jZpF9U=",
+			"size": 123365
+		},
+		{
+			"type": "file",
+			"name": "vision_bundle.cjs",
+			"hash": "UrhCRLtk/UYPr4ng+iRxG6/TLP0m6DDldND8Z72terc=",
+			"size": 137025
+		},
+		{
+			"type": "file",
+			"name": "vision_bundle.cjs.map",
+			"hash": "1pxxm+1Xjn0hmCJQfCMXW03gIdyfz2k1U/+qMOLM9q4=",
+			"size": 343549
+		},
+		{
+			"type": "file",
+			"name": "vision_bundle.mjs",
+			"hash": "538oH5YZFQ2TcCPDVbrhcOkSDjueQ/HiOip77gcZdmk=",
+			"size": 136870
+		},
+		{
+			"type": "file",
+			"name": "vision_bundle.mjs.map",
+			"hash": "Nl3S6ADpsTuChLVZ/DbpZ2QdBKgCM2SdgDpVk9qP3io=",
+			"size": 343548
+		}
+	],
+	"links": {
+		"stats": "https://data.jsdelivr.com/v1/stats/packages/npm/@mediapipe/tasks-vision@0.10.14",
+		"entrypoints": "https://data.jsdelivr.com/v1/packages/npm/@mediapipe/tasks-vision@0.10.14/entrypoints"
+	}
+}

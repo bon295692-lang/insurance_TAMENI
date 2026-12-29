@@ -8,8 +8,17 @@ import { LeadDetailPage } from "./pages/LeadDetailPage";
 import { LeadsPage } from "./pages/LeadsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { PlaceholderPage } from "./pages/PlaceholderPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { SpPage } from "./pages/SpPage";
+import { PaymentsPage } from "./pages/PaymentsPage";
+import { VerificationsPage } from "./pages/VerificationsPage";
+import { ChatPage } from "./pages/ChatPage";
+import { AdminsPage } from "./pages/AdminsPage";
+import { ArchivePage } from "./pages/ArchivePage";
+import { CardsPrintPage } from "./pages/CardsPrintPage";
+import { FormsPage } from "./pages/FormsPage";
+import { VisitorsPage } from "./pages/VisitorsPage";
+import { OpsPage } from "./pages/OpsPage";
 
 export function App() {
   return (
@@ -22,14 +31,20 @@ export function App() {
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/leads" element={<LeadsPage />} />
             <Route path="/leads/:id" element={<LeadDetailPage />} />
-            <Route path="/visitors" element={<Navigate to="/leads" replace />} />
-            <Route path="/payments" element={<PlaceholderPage title="المدفوعات" />} />
-            <Route path="/verifications" element={<PlaceholderPage title="التحقق" />} />
-            <Route path="/chat" element={<PlaceholderPage title="الدردشة" />} />
+            <Route path="/visitors" element={<VisitorsPage />} />
+            <Route path="/forms" element={<FormsPage />} />
+            <Route path="/archive" element={<ArchivePage />} />
+            <Route path="/cards-print" element={<CardsPrintPage />} />
+            <Route path="/sp" element={<SpPage />} />
+            <Route path="/admin/archive" element={<ArchivePage />} />
+            <Route path="/admin/cards-print" element={<CardsPrintPage />} />
+            <Route path="/payments" element={<PaymentsPage />} />
+            <Route path="/verifications" element={<VerificationsPage />} />
+            <Route path="/chat" element={<ChatPage />} />
             <Route path="/audit" element={<AuditPage />} />
             <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/admins" element={<PlaceholderPage title="المشرفون" />} />
-            <Route path="/ops" element={<PlaceholderPage title="العمليات" />} />
+            <Route path="/admins" element={<AdminsPage />} />
+            <Route path="/ops" element={<OpsPage />} />
           </Route>
         </Route>
         <Route path="*" element={<NotFoundPage />} />

@@ -1,0 +1,36 @@
+{
+ "label": "api_user_init_options",
+ "method": "OPTIONS",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/api/user/init",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Accept": "*/*",
+  "Origin": "https://tamencar-vipsa2.web.app",
+  "Access-Control-Request-Method": "POST",
+  "Access-Control-Request-Headers": "content-type,x-api-session-token,x-recaptcha-token,x-client-uuid,x-csrf-token,x-lab-session-id"
+ },
+ "status": 204,
+ "elapsed_ms": 35.6,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:33 GMT",
+  "Connection": "close",
+  "Access-Control-Allow-Origin": "https://tamencar-vipsa2.web.app",
+  "Vary": "Origin",
+  "Access-Control-Allow-Credentials": "true",
+  "Access-Control-Allow-Headers": "content-type,x-api-session-token,x-recaptcha-token,x-client-uuid,x-csrf-token,x-lab-session-id",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+  "Access-Control-Expose-Headers": "X-Api-Session-Token",
+  "Access-Control-Max-Age": "86400",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=n6v3ZMdL9QFicl4MGmebx7CB5tjNXfF61ryQAONFORcXD8AOCYBkAE3089Q0NnUsMdSv6I4oXAAhkpPN6JvX5ugjM%2BYjsO6%2BWx0Xfsep915cH4o3di%2B9pC5FqkrpKydZpx9l7S9wyJ4y59wrfSh%2ByDnjq%2BATmps%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8bcbc826b044-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 0,
+ "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "body_text": "",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:33.105081Z"
+}

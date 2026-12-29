@@ -1,0 +1,190 @@
+{
+ "generated": "2026-12-29",
+ "archive_root": "insurance_TAMENI/reference/tamencar-vipsa2",
+ "overall_status": "pass_with_documented_unavailable_legacy_path",
+ "failed_checks": [
+  "used_reference_assets_original_completion"
+ ],
+ "checks": [
+  {
+   "check": "original_assets_integrity",
+   "passed": true,
+   "details": {
+    "expected": 110,
+    "verified": 110,
+    "failures": []
+   }
+  },
+  {
+   "check": "reconstructed_fallback_provenance",
+   "passed": true,
+   "details": {
+    "fallback_asset_paths": 12,
+    "plus_vite_fallback": 1,
+    "failures": [],
+    "note": "Reference host returns HTTP 200 text/html SPA fallback for these paths; local reconstructed compatibility files are clearly separated and flagged, not counted as original binaries."
+   }
+  },
+  {
+   "check": "root_original_files_integrity",
+   "passed": true,
+   "details": {
+    "root_files": [
+     "/favicon.svg",
+     "/robots.txt"
+    ],
+    "failures": []
+   }
+  },
+  {
+   "check": "central_inventory_covers_all_probed_legacy_paths",
+   "passed": true,
+   "details": {
+    "probed_asset_paths": 122,
+    "inventory_asset_rows": 122,
+    "missing_from_inventory": [],
+    "extra_in_inventory": []
+   }
+  },
+  {
+   "check": "all_reference_asset_references_catalogued",
+   "passed": true,
+   "details": {
+    "dom_files_scanned": 198,
+    "network_capture_asset_urls": 65,
+    "unknown_uncatalogued_asset_paths": {}
+   }
+  },
+  {
+   "check": "fonts_archive_integrity",
+   "passed": true,
+   "details": {
+    "font_face_records": 75,
+    "unique_font_files": 40,
+    "font_css_files": 4,
+    "failures": [],
+    "css_hashes_match": true
+   }
+  },
+  {
+   "check": "inline_assets_integrity",
+   "passed": true,
+   "details": {
+    "unique_inline_svgs": 61,
+    "inline_svg_occurrences": 1950,
+    "unique_data_uris": 8,
+    "data_uri_occurrences": 19,
+    "ignored_partial_fragments": 1,
+    "failures": []
+   }
+  },
+  {
+   "check": "duplicates_documented_not_deleted",
+   "passed": true,
+   "details": {
+    "duplicate_groups": 23,
+    "original_asset_duplicate_groups": 8,
+    "note": "Exact SHA-256 groups only; every referenced path remains present."
+   }
+  },
+  {
+   "check": "route_resource_coverage",
+   "passed": true,
+   "details": {
+    "routes": 36,
+    "rendered_routes": 30,
+    "reference_guard_empty_routes": [
+     "payment_success",
+     "healthcare_step3",
+     "healthcare_step4",
+     "editbooking",
+     "cancelbooking",
+     "banktransfer"
+    ],
+    "routes_with_missing_original_assets": [
+     "alinma"
+    ]
+   }
+  },
+  {
+   "check": "local_mirror_and_source_refs_consistent",
+   "passed": true,
+   "details": {
+    "local_public_asset_files": 122,
+    "originals_matching": 110,
+    "fallback_matching": 12,
+    "mirror_failures": [],
+    "unresolved_local_source_asset_refs": []
+   }
+  },
+  {
+   "check": "external_resources_inventory",
+   "passed": true,
+   "details": {
+    "captured_live_external_responses": 15,
+    "with_archived_bodies": 14,
+    "failed_without_body": 1,
+    "downloaded_referenced_external_resources": 7,
+    "referenced_domains": 9,
+    "failures": []
+   }
+  },
+  {
+   "check": "archive_json_valid",
+   "passed": true,
+   "details": {
+    "json_files": 67,
+    "invalid": []
+   }
+  },
+  {
+   "check": "program_files_integrity",
+   "passed": true,
+   "details": {
+    "program_rows": 4,
+    "files": [
+     "index.html",
+     "index-B6ijBjLX.js",
+     "index-22_yRkXo.css",
+     "pretty.js"
+    ],
+    "failures": []
+   }
+  },
+  {
+   "check": "used_reference_assets_original_completion",
+   "passed": false,
+   "details": {
+    "observed_reference_assets": 84,
+    "originals_available": 83,
+    "missing_originals_with_documented_html_fallback": [
+     "/assets/bks/mada.png"
+    ],
+    "observed_original_completion_percent": 98.81,
+    "all_122_legacy_paths_original_completion_percent": 90.16,
+    "local_reconstruction_coverage_of_observed_paths": "100% (fallback file exists for missing original, flagged as reconstructed)",
+    "note": "A literal 100% original-binary claim is impossible: reference itself returns HTML for /assets/bks/mada.png and 11 other legacy paths. This check fails only that documented unavailable original; it is intentionally reported rather than hidden."
+   }
+  },
+  {
+   "check": "no_html_placeholders_under_archive_assets",
+   "passed": true,
+   "details": {
+    "files_scanned": 110,
+    "html_placeholders": []
+   }
+  }
+ ],
+ "summary_stats": {
+  "asset_candidates": 122,
+  "original_assets": 110,
+  "reconstructed_fallback_assets": 12,
+  "root_original_files": 2,
+  "font_files": 40,
+  "font_face_records": 75,
+  "inline_svgs": 61,
+  "inline_data_uris": 8,
+  "dom_files": 198,
+  "routes": 36
+ }
+}

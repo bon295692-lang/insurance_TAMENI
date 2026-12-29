@@ -1,0 +1,227 @@
+{
+ "count": 37,
+ "keyframes": [
+  {
+   "name": "chat-fab-ring-pulse",
+   "sha256": "e0413059eb517d864a4d0ee9347d9e8649ab556c2ce7e6cf31c7bf8654bd168b",
+   "bytes": 107,
+   "definition": "@keyframes chat-fab-ring-pulse{0%{opacity:.55;transform:scale(.95)}70%,to{opacity:0;transform:scale(1.35)}}"
+  },
+  {
+   "name": "chat-fab-badge-pop",
+   "sha256": "3a0979196c25af87edf87855e9e467673f2f75e14ff6f3fe98a69f5dc4ba856d",
+   "bytes": 102,
+   "definition": "@keyframes chat-fab-badge-pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}to{transform:scale(1)}}"
+  },
+  {
+   "name": "invoice-spin",
+   "sha256": "ba5aad7f4f56755fcc1f42a489941f5e2bb26a9ea11d737fe12da14a077a85d6",
+   "bytes": 53,
+   "definition": "@keyframes invoice-spin{to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "shake",
+   "sha256": "42e2acdbf71e42ec3d352858cbe13999ec0cff68819bbcbc9ca869bfd6755ed3",
+   "bytes": 106,
+   "definition": "@keyframes shake{0%,to{transform:translate(0)}25%{transform:translate(-5px)}75%{transform:translate(5px)}}"
+  },
+  {
+   "name": "alinma-spin",
+   "sha256": "fb5998757f8d9d4a1b83c9998d18595cf0e28c3211de963f80695db9fae020b3",
+   "bytes": 52,
+   "definition": "@keyframes alinma-spin{to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "nf-linking-wait-in",
+   "sha256": "2ed0cfca2f31dbbd254faf1fcab122250d28c119f55da6cb0ac8f55350c8848d",
+   "bytes": 108,
+   "definition": "@keyframes nf-linking-wait-in{0%{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}"
+  },
+  {
+   "name": "nf-linking-pulse",
+   "sha256": "aa9252552b41f2e7c0a02cb66e4500f8f9328a44693c8a78b18307e4b688f9a5",
+   "bytes": 101,
+   "definition": "@keyframes nf-linking-pulse{0%,to{transform:scale(1);opacity:1}50%{transform:scale(.88);opacity:.75}}"
+  },
+  {
+   "name": "nf-linking-dot",
+   "sha256": "9e111f5998d1386abc864a1b94153a0911a8b911cbb6ac68d061e1f3f7063329",
+   "bytes": 103,
+   "definition": "@keyframes nf-linking-dot{0%,80%,to{transform:scale(.65);opacity:.45}40%{transform:scale(1);opacity:1}}"
+  },
+  {
+   "name": "nf-spinner-rotate",
+   "sha256": "bb813831f336b38f6535f10160698ab45432bddc12e301698dad0dc73345b03c",
+   "bytes": 58,
+   "definition": "@keyframes nf-spinner-rotate{to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "nf-spinner-pulse",
+   "sha256": "fd55b2511e2497b646307068db7632b13dddbe838ef0bcdd525ce37a7f721d75",
+   "bytes": 133,
+   "definition": "@keyframes nf-spinner-pulse{0%{transform:scale(.94);opacity:.65}60%{transform:scale(1.02);opacity:1}to{transform:scale(1);opacity:1}}"
+  },
+  {
+   "name": "nf-sp-success-fade-in",
+   "sha256": "c3957320762bfe6632959f6ef05c89975858d75e85c3ab9c5c44d26c5b55c5f9",
+   "bytes": 111,
+   "definition": "@keyframes nf-sp-success-fade-in{0%{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}"
+  },
+  {
+   "name": "nf-sp-success-pop",
+   "sha256": "9c5beea6c2cb7792e20aa0efa91fd2fcc9469906fbd078e5dd56ecc79d73d1e6",
+   "bytes": 95,
+   "definition": "@keyframes nf-sp-success-pop{0%{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}"
+  },
+  {
+   "name": "nf-sp-success-draw-circle",
+   "sha256": "198d626e82322de838ab1a9f647ba95458d5a165ca1f3d5efb3346a424d82116",
+   "bytes": 61,
+   "definition": "@keyframes nf-sp-success-draw-circle{to{stroke-dashoffset:0}}"
+  },
+  {
+   "name": "nf-sp-success-draw-tick",
+   "sha256": "21c1b1a42edc2980eccf04ed82f12ddf69518ad38931129702337a64b3f80649",
+   "bytes": 59,
+   "definition": "@keyframes nf-sp-success-draw-tick{to{stroke-dashoffset:0}}"
+  },
+  {
+   "name": "nf-spin",
+   "sha256": "b2212b04a42ec9d107b73a0c122574291c876ddf37726e1bd35c938118e35f6b",
+   "bytes": 48,
+   "definition": "@keyframes nf-spin{to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "pulse",
+   "sha256": "05bd7f728f70a0e3078014bc8debd6e5f68659ce66bfc8a948ba737e82b897ea",
+   "bytes": 50,
+   "definition": "@keyframes pulse{0%,to{opacity:.9}50%{opacity:.6}}"
+  },
+  {
+   "name": "home-logo-marquee",
+   "sha256": "e7d3bd99c60061699cfad81aafb5ba1ac48dfae3a757fa5fcd8bf44369cc398a",
+   "bytes": 92,
+   "definition": "@keyframes home-logo-marquee{0%{transform:translateZ(0)}to{transform:translate3d(-50%,0,0)}}"
+  },
+  {
+   "name": "home-fade-up",
+   "sha256": "cf57989e78087b1a11559971ce36aec23f95444c7ef9be89755ee46848be6c99",
+   "bytes": 93,
+   "definition": "@keyframes home-fade-up{0%{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}"
+  },
+  {
+   "name": "home-float",
+   "sha256": "35701b5c8b534937409d3fd4193113b4718225fab0726a4df90dbd90b19cff7c",
+   "bytes": 84,
+   "definition": "@keyframes home-float{0%,to{transform:translateY(0)}50%{transform:translateY(-8px)}}"
+  },
+  {
+   "name": "slideIn",
+   "sha256": "54581347c80252990086360d5cdbf52d388c6083f3ec660bde74140526aecb38",
+   "bytes": 98,
+   "definition": "@keyframes slideIn{0%{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:translateY(0)}}"
+  },
+  {
+   "name": "spin",
+   "sha256": "8916a42cb29c487365d8aa3841011e17222d2615a7a7439b8889b8d63398835c",
+   "bytes": 45,
+   "definition": "@keyframes spin{to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "enter",
+   "sha256": "9312bd61f14c30c99d70ccc3e1291797e513f6ffc39b43b09e4fd6346971407b",
+   "bytes": 261,
+   "definition": "@keyframes enter{0%{opacity:var(--tw-enter-opacity, 1);transform:translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0) scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1)) rotate(var(--tw-enter-rotate, 0))}}"
+  },
+  {
+   "name": "exit",
+   "sha256": "8def98108f459872c91379d3fbb9d11ce3cedb1b3d4be5a315819e4577d428be",
+   "bytes": 253,
+   "definition": "@keyframes exit{to{opacity:var(--tw-exit-opacity, 1);transform:translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0) scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1)) rotate(var(--tw-exit-rotate, 0))}}"
+  },
+  {
+   "name": "fadeIn",
+   "sha256": "f7bc630215698708a6038627da1e2da6bc84eb27fe404d9ace4199bc2d8dcc00",
+   "bytes": 85,
+   "definition": "@keyframes fadeIn{0%{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}"
+  },
+  {
+   "name": "progress",
+   "sha256": "0f4d00f23747231f20901adec428e05398818185f213f99ffecf4cbd9c2f22fc",
+   "bytes": 47,
+   "definition": "@keyframes progress{0%{width:0%}to{width:100%}}"
+  },
+  {
+   "name": "car",
+   "sha256": "72364ad361625b15ffa2a6ff8ad15539ed04336acc12019fc9457f2b8d11e0f2",
+   "bytes": 56,
+   "definition": "@keyframes car{0%{left:-80px}to{left:calc(100% + 80px)}}"
+  },
+  {
+   "name": "road",
+   "sha256": "eeecb1b49d5567ee206d3dfda5896c21684d763f1a3d7b666fe9ce4bc2514727",
+   "bytes": 74,
+   "definition": "@keyframes road{0%{transform:translate(0)}to{transform:translate(-100px)}}"
+  },
+  {
+   "name": "bounce",
+   "sha256": "38567264fb645ca354c1cf8d9faed39a2cdb45ae72742f4bb962a7dd0ca94a75",
+   "bytes": 80,
+   "definition": "@keyframes bounce{0%,to{transform:translateY(0)}50%{transform:translateY(-2px)}}"
+  },
+  {
+   "name": "pulse-slow",
+   "sha256": "1ebff9b78aa1cf82e14fe2a8b7de9af32ef42ab53eb12203dea7ec090591e6c2",
+   "bytes": 96,
+   "definition": "@keyframes pulse-slow{0%,to{opacity:1;transform:scale(1)}50%{opacity:.95;transform:scale(1.02)}}"
+  },
+  {
+   "name": "spin",
+   "sha256": "1e08c62fd613e83d404017125ecf0b8814ca2495dec837d350b6af87c1e37d02",
+   "bytes": 68,
+   "definition": "@keyframes spin{0%{transform:rotate(0)}to{transform:rotate(360deg)}}"
+  },
+  {
+   "name": "layers1",
+   "sha256": "1e45385c4246b85a6327090f63ddc2221f987bae3e75693ffc32e73ea65922ac",
+   "bytes": 73,
+   "definition": "@keyframes layers1{0%{box-shadow:0 0}90%,to{box-shadow:20px 20px 0 -4px}}"
+  },
+  {
+   "name": "layerTr",
+   "sha256": "4b45dda702233d90d8422ca3fdd38ca119a3732eb9df458347c281c2c92d5f9c",
+   "bytes": 100,
+   "definition": "@keyframes layerTr{0%{transform:translate(0) scale(1)}to{transform:translate(-25px,-25px) scale(1)}}"
+  },
+  {
+   "name": "opacity-animation",
+   "sha256": "e244ed4c9fc44af30f12afc85c5d35b539fee2e6a54913915d5ab38dbc16bc84",
+   "bytes": 57,
+   "definition": "@keyframes opacity-animation{0%{opacity:.4}to{opacity:1}}"
+  },
+  {
+   "name": "generated-cityscape",
+   "sha256": "82d9f1b0516fe64616170dc9f67c07a271b3d1035eaa6a18c748f5dba2f64c2f",
+   "bytes": 86,
+   "definition": "@keyframes generated-cityscape{0%{transform:translate(0)}to{transform:translate(50%)}}"
+  },
+  {
+   "name": "clouds",
+   "sha256": "c2573c08576ae81c28aaeb9df8d20aa41922c02bf148010da1b13b40795a0dad",
+   "bytes": 56,
+   "definition": "@keyframes clouds{0%{right:0}50%{right:60px}to{right:0}}"
+  },
+  {
+   "name": "truck",
+   "sha256": "11df76373d25d907fa3376217fa003a808fe30b2ab326ec7efff4e035fb0501b",
+   "bytes": 103,
+   "definition": "@keyframes truck{0%{transform:translateY(0)}50%{transform:translateY(-4px)}to{transform:translateY(0)}}"
+  },
+  {
+   "name": "cityscape",
+   "sha256": "ca78942dd82c351317bf8acce90bfb1823071dc4aa958454d0a8b93787770bdd",
+   "bytes": 84,
+   "definition": "@keyframes cityscape{0%{background-position:100% 0}to{background-position:5000px 0}}"
+  }
+ ]
+}

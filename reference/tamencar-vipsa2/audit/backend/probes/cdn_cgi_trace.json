@@ -1,0 +1,32 @@
+{
+ "label": "cdn_cgi_trace",
+ "method": "GET",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/cdn-cgi/trace",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+  "Accept": "*/*"
+ },
+ "status": 200,
+ "elapsed_ms": 30.7,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:50 GMT",
+  "Content-Type": "text/plain",
+  "Content-Length": "321",
+  "Connection": "close",
+  "If-Modified-Since": "off",
+  "Expires": "Thu, 01 Jan 1970 00:00:01 GMT",
+  "Access-Control-Allow-Origin": "*",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=Y7rx6IywPoPnzWGK6qj0aIlFFlrXZL4a7Hy8VzSk7%2F19PkA0mCXUTjCzlMoO40AQUyRoWEfbqXPl2mPZbuQu%2B4oHewGqdRKwhB6TsHAB%2FaPalyXlwWYwqFT0bzOP1uKH7WQZw7sY5lObgTHwMb8f1QZhsujBvOQ%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8c35aa66cddd-SIN"
+ },
+ "bytes": 321,
+ "sha256": "59ffc253d109dc9f42e01daa8644f4cabab7c3a87fe268d8dae90eaf52411610",
+ "body_text": "fl=741f106\nh=doctamworkerme.mysemitgo.workers.dev\nip=<redacted-test-client-ip>\nts=1798576070.000\nvisit_scheme=https\nuag=<redacted-test-client-ua>\ncolo=SIN\nsliver=none\nhttp=http/1.1\nloc=SG\ntls=TLSv1.3\nsni=plaintext\nwarp=off\ngateway=off\nrbi=off\nbext=off\nkex=X25519MLKEM768\n",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:50.028142+00:00",
+ "body_bytes_original": 321,
+ "sanitized": true
+}

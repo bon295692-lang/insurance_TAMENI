@@ -1,0 +1,36 @@
+{
+ "label": "api_health_get",
+ "method": "GET",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/api/health",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Accept": "application/json",
+  "Origin": "https://tamencar-vipsa2.web.app"
+ },
+ "status": 403,
+ "elapsed_ms": 245.3,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:33 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "107",
+  "Connection": "close",
+  "Access-Control-Allow-Origin": "https://tamencar-vipsa2.web.app",
+  "Vary": "Origin",
+  "access-control-allow-credentials": "true",
+  "access-control-allow-headers": "Content-Type, Authorization, X-Requested-With, cf-turnstile-response, CF-Turnstile-Token, X-Turnstile-Token, X-Recaptcha-Token, g-recaptcha-response, X-It-Cmetkk, X-Signature, X-CSRF-Token, X-User-UUID, X-Form-Nonce, Cookie, Accept, X-Cf-Ax, X-Cf-Nx, X-Landing-Source, X-Nav-Ref, X-Api-Session-Token, x-edge-fx-k, x-edge-fx-e, x-edge-fx-s",
+  "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+  "access-control-expose-headers": "X-Api-Session-Token",
+  "access-control-max-age": "86400",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=s64RvN8AdNnqjPxrt5%2FD7lqeKvX%2BAZXAee7maezGXllLhXBd3B9SeZTsrarv9HU5Nnmdw6q5YBMBmo5OAr%2F031XijTw7w2q62FvZRWVViF2%2BrqM8Lw3Nw2mvR7Y76g3bZXdrUskt7GCZBoeFpcpGdkv82ZrGECc%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8bce590e1e3b-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 107,
+ "sha256": "def34402a4286be21cf94c9a5341cbecffd76428a27c216507ad2eee7b8c0824",
+ "body_text": "{\"error\":\"geo_not_allowed\",\"message\":\"This service is only available from allowed regions.\",\"country\":\"SG\"}",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:33.731368Z"
+}

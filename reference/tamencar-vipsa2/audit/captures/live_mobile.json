@@ -1,0 +1,306 @@
+[
+ {
+  "url": "https://tamencar-vipsa2.web.app/",
+  "method": "GET",
+  "resourceType": "document",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/html; charset=utf-8",
+  "contentLength": 722,
+  "fromServiceWorker": false,
+  "bytes": 3407,
+  "sha256": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0"
+ },
+ {
+  "url": "https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 13248,
+  "sha256": "4230606b54567f1fc479df53ddc808f9e2049975be3f2e7e6a0fb9cb5cef79bf"
+ },
+ {
+  "url": "https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 10440,
+  "sha256": "570724c8c0a1322da0e975a5fdc43d4c61b9cee46a03f25b40e2851c2e9dc6f0"
+ },
+ {
+  "url": "https://tamencar-vipsa2.web.app/assets/index-B6ijBjLX.js",
+  "method": "GET",
+  "resourceType": "script",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/javascript; charset=utf-8",
+  "contentLength": 1424325,
+  "fromServiceWorker": false,
+  "bytes": 3503392,
+  "sha256": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e"
+ },
+ {
+  "url": "https://tamencar-vipsa2.web.app/assets/index-22_yRkXo.css",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css; charset=utf-8",
+  "contentLength": 22461,
+  "fromServiceWorker": false,
+  "bytes": 138076,
+  "sha256": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21"
+ },
+ {
+  "url": "https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@100..900&display=swap",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 4715,
+  "sha256": "844e8c39219a6d55d08d7bffc370e066a2b3817104d0939633df970bc2d6b70a"
+ },
+ {
+  "url": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@100;200;300;400;500;600;700&display=swap",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 15384,
+  "sha256": "4a2a9075217ff6f3f740dde3953850fc0cd605d2b0921fd975d59eafbbd661b5"
+ },
+ {
+  "url": "https://www.google.com/recaptcha/api.js?render=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE",
+  "method": "GET",
+  "resourceType": "script",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/javascript; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 1582,
+  "sha256": "8e6101da6540f6eb3155498ab0fc4cccd444f2fc2021916817f82f5025f92f6a"
+ },
+ {
+  "url": "https://www.gstatic.com/recaptcha/releases/HzvUlBBhftrPtgXS-eyBM8Au/recaptcha__ar.js",
+  "method": "GET",
+  "resourceType": "script",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 3,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/javascript",
+  "contentLength": 372133,
+  "fromServiceWorker": false,
+  "bytes": 889297,
+  "sha256": "f6ea72506e03e869501cfa64cc4289f79070cdb182311df361bbaf00ecbebb0d"
+ },
+ {
+  "url": "https://tamencar-vipsa2.web.app/assets/homehero.png",
+  "method": "GET",
+  "resourceType": "image",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "image/png",
+  "contentLength": 1259224,
+  "fromServiceWorker": false,
+  "bytes": 1259224,
+  "sha256": "6f3506351a134cd5726bdf4fbd3bb56ef0db85ee7a2755dc26a0f1e7ea1df069"
+ },
+ {
+  "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRk4ydQnPyaDxEXLFF6LZVLKrodrOYFFlKp.woff2",
+  "method": "GET",
+  "resourceType": "font",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "font/woff2",
+  "contentLength": 123688,
+  "fromServiceWorker": false,
+  "bytes": 123688,
+  "sha256": "01290c72f7179c551d8eef0b5e190615b082a5876e3abacca88e341e0e1fafe9"
+ },
+ {
+  "url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRk4ydQnPyaDxEXLFF6LZVLKrodrOMFFg.woff2",
+  "method": "GET",
+  "resourceType": "font",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "font/woff2",
+  "contentLength": 30724,
+  "fromServiceWorker": false,
+  "bytes": 30724,
+  "sha256": "61b046636e1d155cb7b48d924fad2299e0099efaca67a50b4d3cc3b7a07e9b86"
+ },
+ {
+  "url": "https://www.google.com/recaptcha/api2/anchor?ar=1&k=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE&co=aHR0cHM6Ly90YW1lbmNhci12aXBzYTIud2ViLmFwcDo0NDM.&hl=ar&v=HzvUlBBhftrPtgXS-eyBM8Au&size=invisible&anchor-ms=20000&execute-ms=30000&ovv=CADq00gF&cb=nj74i1n1rtnm",
+  "method": "GET",
+  "resourceType": "document",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/html; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 55321,
+  "sha256": "4c1bef1eba5eb06679d8923b42dc532268d6b36f6878d0c4067cbb0dd57dece2"
+ },
+ {
+  "url": "https://www.gstatic.com/recaptcha/releases/HzvUlBBhftrPtgXS-eyBM8Au/styles__rtl.css",
+  "method": "GET",
+  "resourceType": "stylesheet",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/css",
+  "contentLength": 35469,
+  "fromServiceWorker": false,
+  "bytes": 75071,
+  "sha256": "dc5298da171b28e26a9eefe920dda575363d5b3319dce6351dd89285563bd186"
+ },
+ {
+  "url": "https://www.gstatic.com/recaptcha/api2/logo_48.png",
+  "method": "GET",
+  "resourceType": "image",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "image/png",
+  "contentLength": 2228,
+  "fromServiceWorker": false,
+  "bytes": 2228,
+  "sha256": "1b9efb22c938500971aac2b2130a475fa23684dd69e43103894968df83145b8a"
+ },
+ {
+  "url": "https://fonts.gstatic.com/s/roboto/v48/KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2",
+  "method": "GET",
+  "resourceType": "font",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "font/woff2",
+  "contentLength": 40128,
+  "fromServiceWorker": false,
+  "bytes": 40128,
+  "sha256": "20b535fa80c8189e3b87d1803038389960203a886d502bc2ef1857affc2f38d2"
+ },
+ {
+  "url": "https://www.google.com/recaptcha/api2/webworker.js?hl=ar&v=HzvUlBBhftrPtgXS-eyBM8Au",
+  "method": "GET",
+  "resourceType": "other",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "text/javascript; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 102,
+  "sha256": "5f4fda5073ae62be8e27107262da15b4862f673ed0c128e51100a6b9a79c0180"
+ },
+ {
+  "url": "https://www.google.com/recaptcha/api2/reload?k=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE",
+  "method": "POST",
+  "resourceType": "xhr",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "application/json; charset=utf-8",
+  "contentLength": null,
+  "fromServiceWorker": false,
+  "bytes": 2906,
+  "sha256": "7b7095f30718e0f3671b33d3c54d363963f490310a18220c9bf9f27721b9923f"
+ },
+ {
+  "url": "https://www.google.com/recaptcha/api2/clr?k=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE",
+  "method": "POST",
+  "resourceType": "fetch",
+  "routes": [
+   "live_mobile"
+  ],
+  "requests": 1,
+  "status": 200,
+  "statusText": "",
+  "contentType": "application/binary",
+  "contentLength": 0,
+  "fromServiceWorker": false,
+  "failure": "net::ERR_ABORTED",
+  "bodyError": "Error: response.body: Protocol error (Network.getResponseBody): No data found for resource with given identifier"
+ }
+]

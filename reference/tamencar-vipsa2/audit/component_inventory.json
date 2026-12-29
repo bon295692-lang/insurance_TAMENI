@@ -1,0 +1,1283 @@
+{
+ "generated": "2026-12-29",
+ "reference_implementation_provenance": "The reference site ships a single obfuscated bundle (index-B6ijBjLX.js); original component source files and exact module-to-component name mapping are not available. Local components listed here are the TypeScript/Next.js reconstruction, not claimed as original reference source.",
+ "route_components": [
+  {
+   "route_key": "home",
+   "local_source_files": [
+    "apps/client/src/views/HomePage.tsx"
+   ],
+   "local_direct_assets": [
+    "cashback-hero-ar-DaG8FzI2.webp"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "details",
+   "local_source_files": [
+    "apps/client/src/views/DetailsPage.tsx",
+    "apps/client/src/views/DetailsStartForm.tsx"
+   ],
+   "local_direct_assets": [
+    "alrajhi-C4q14rsL.png",
+    "car-wheels.svg",
+    "carloader.svg",
+    "photos/altawneih.jpg",
+    "photos/medgulf.png",
+    "photos/salamih.webp",
+    "photos/walaa.jpg",
+    "sequence-number-B6ipz4pK.webp",
+    "wataniya-idnhwRQl.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "service_bas",
+   "local_source_files": [
+    "apps/client/src/views/ServicePage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "service_prem",
+   "local_source_files": [
+    "apps/client/src/views/ServicePage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "service_plus",
+   "local_source_files": [
+    "apps/client/src/views/PlusServicePage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "service_chek",
+   "local_source_files": [
+    "apps/client/src/views/CheckoutPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "payment_success",
+   "local_source_files": [
+    "apps/client/src/views/PaymentSuccessPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "success_message",
+   "local_source_files": [
+    "apps/client/src/views/SuccessMessagePage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "birthdate",
+   "local_source_files": [
+    "apps/client/src/views/BirthdatePage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "healthcare_step1",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep1Page.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "healthcare_step2",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep2Page.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "healthcare_step3",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep3Page.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "healthcare_step4",
+   "local_source_files": [
+    "apps/client/src/views/HealthStep4Page.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "editbooking",
+   "local_source_files": [
+    "apps/client/src/views/EditBookingPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "cancelbooking",
+   "local_source_files": [
+    "apps/client/src/views/EditBookingPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "invoice",
+   "local_source_files": [
+    "apps/client/src/views/PaymentPage.tsx"
+   ],
+   "local_direct_assets": [
+    "MASTERCARD-c-cbvoz1.png",
+    "apple2-DCsBAHzw.webp",
+    "cards-DEvwsDKR.webp",
+    "cards-all-BF_GftTO.png",
+    "mada-with-border-CettaOB4.png",
+    "myoffer.png",
+    "visaa-ChDn8RQp.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "banktransfer",
+   "local_source_files": [
+    "apps/client/src/views/BankTransferPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "pay",
+   "local_source_files": [
+    "apps/client/src/views/PaymentPage.tsx"
+   ],
+   "local_direct_assets": [
+    "MASTERCARD-c-cbvoz1.png",
+    "apple2-DCsBAHzw.webp",
+    "cards-DEvwsDKR.webp",
+    "cards-all-BF_GftTO.png",
+    "mada-with-border-CettaOB4.png",
+    "myoffer.png",
+    "visaa-ChDn8RQp.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "otp",
+   "local_source_files": [
+    "apps/client/src/views/OtpPage.tsx"
+   ],
+   "local_direct_assets": [
+    "bks/MASTERCARD.png",
+    "bks/rajhi.png",
+    "bks/visa.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "ipan",
+   "local_source_files": [
+    "apps/client/src/views/IpanPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "alinma",
+   "local_source_files": [
+    "apps/client/src/views/AlinmaPage.tsx"
+   ],
+   "local_direct_assets": [
+    "bks/mada.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "pinu",
+   "local_source_files": [
+    "apps/client/src/views/PinuPage.tsx"
+   ],
+   "local_direct_assets": [
+    "bks/MASTERCARD.png",
+    "bks/atm-logo.png",
+    "bks/visa.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phone",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phoneform",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phoneverify1",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phonestc",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phoneverify2",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "phonemobily",
+   "local_source_files": [
+    "apps/client/src/views/PhoneFlowPages.tsx"
+   ],
+   "local_direct_assets": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "nafse",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "local_direct_assets": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "nafthpic",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "local_direct_assets": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "naflogin",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "local_direct_assets": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "nafotp",
+   "local_source_files": [
+    "apps/client/src/views/NafathPages.tsx"
+   ],
+   "local_direct_assets": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "rajlogin",
+   "local_source_files": [
+    "apps/client/src/views/RajhiLoginPage.tsx"
+   ],
+   "local_direct_assets": [
+    "logoraj.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "cardblocked",
+   "local_source_files": [
+    "apps/client/src/views/CardBlockedPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "otperror",
+   "local_source_files": [
+    "apps/client/src/views/OtpErrorPage.tsx"
+   ],
+   "local_direct_assets": [
+    "bks/MASTERCARD.png",
+    "bks/visa.png"
+   ],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  },
+  {
+   "route_key": "loginflow",
+   "local_source_files": [
+    "apps/client/src/views/LoginFlowPage.tsx"
+   ],
+   "local_direct_assets": [],
+   "shared_components": [
+    "apps/client/src/components/AppChrome.tsx",
+    "apps/client/src/components/ChatWidget.tsx",
+    "apps/client/src/components/layout/Header.tsx",
+    "apps/client/src/components/providers/AppProvider.tsx"
+   ],
+   "reference_component_relation": "Reference behavior observed through DOM snapshots/network; original reference component source is not available (single obfuscated bundle). Local file is the reconstructed implementation."
+  }
+ ],
+ "shared_components": [
+  {
+   "file": "apps/client/src/components/ChatWidget.tsx",
+   "direct_asset_refs": [
+    "sa.svg",
+    "subort1.webp",
+    "subort2.webp"
+   ],
+   "role": "shared"
+  },
+  {
+   "file": "apps/client/src/lib/mock-data.ts",
+   "direct_asset_refs": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "bks/BANK_AL_JAZIRA.jpg",
+    "bks/RIYADBANK.jpg",
+    "bks/Saudi_National_Bank_Logo.svg.png",
+    "bks/alinma.png",
+    "bks/awwal.png",
+    "bks/rajhi.png",
+    "custom.svg",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "mobily.png",
+    "new.svg",
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/alsagr.png",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg",
+    "salama-HYy6oou0.png",
+    "stc.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ],
+   "role": "shared mock/reference data module"
+  },
+  {
+   "file": "apps/client/src/lib/payment.ts",
+   "direct_asset_refs": [
+    "MASTERCARD-c-cbvoz1.png",
+    "bks/BANK_AL_JAZIRA.jpg",
+    "bks/RIYADBANK.jpg",
+    "bks/Saudi_National_Bank_Logo.svg.png",
+    "bks/alinma.png",
+    "bks/atm-logo.png",
+    "bks/awwal.png",
+    "bks/rajhi.png",
+    "madaa-BuWw8utV.png",
+    "visa.png"
+   ],
+   "role": "payment/card/bank helpers"
+  },
+  {
+   "file": "apps/client/src/app/globals.css",
+   "direct_asset_refs": [
+    "motor_bg_ar-B_gVnE6q.png",
+    "smecover-8X3IR4Xr.png"
+   ],
+   "role": "global styles and CSS backgrounds"
+  }
+ ],
+ "local_source_files": [
+  {
+   "file": "apps/client/src/app/globals.css",
+   "sha256": "f75b48c9fbcacbf1ad501eaa4ffc3b7d464a6694c46ff3c579a9ce5277f2adf5",
+   "bytes": 235143,
+   "direct_asset_refs": [
+    "motor_bg_ar-B_gVnE6q.png",
+    "smecover-8X3IR4Xr.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/app/layout.tsx",
+   "sha256": "9186f23c35fb3c0933d0569c478ba16fe1b64455d776a3510df5d8f1f0792eec",
+   "bytes": 3546,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/not-found.tsx",
+   "sha256": "43e47736863c1aeadf2e7e11410803805bf7a311fb993eb0586c806e90b09f86",
+   "bytes": 641,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/page.tsx",
+   "sha256": "dc2b3767be1350b0063795ae3eb067e1852910cce7abcf2285403070dff9d231",
+   "bytes": 136,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/[...slug]/page.tsx",
+   "sha256": "4944a03a5f86a8e382c44d1560de43d3053e28a2e4dd8e65d6014bda86cab789",
+   "bytes": 466,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/account/page.tsx",
+   "sha256": "4fcb5bdd4b3c8d1595575235f026bf44dd1e2dbc681271aa0be69de7150da18a",
+   "bytes": 192,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/chat/enabled/route.ts",
+   "sha256": "d5aa577b8dce1d6dfee42987ed912e5849dd1bfc2a8782cb7a8ec64fdbc2dc30",
+   "bytes": 346,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/health/route.ts",
+   "sha256": "8135d04f94d944364946fb0c7934af76fa8ba9ae304ee6dca8f015687798bac7",
+   "bytes": 340,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/iam/route.ts",
+   "sha256": "9e2107bb3965a39aeaef081ba8e377ab6a7fc70a2c8be5132dd988a0306944a9",
+   "bytes": 4701,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/user/init/route.ts",
+   "sha256": "b601d9652f3e392a4a3bba220da55a599484133ae2d4cc873e63b907f1d13e49",
+   "bytes": 4285,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+   "sha256": "8e138f1461f54a3b526375d99e00a1a1adea73776133341de38de0006ee1e642",
+   "bytes": 1534,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+   "sha256": "6094309db27afa04d51bad71581d830906f75397764b2ddc46ba3ca1c3423b1a",
+   "bytes": 4177,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/breinit/route.ts",
+   "sha256": "21b918dde2a44ee88a8251c30ca7ebb8d14503826206c1bd6fbeb0775fa89e96",
+   "bytes": 212,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/checkout/page.tsx",
+   "sha256": "02166ff2a0fd1dea7be7ee02436ac4c964bbc5a690a6ed75430e681a8c9b7e78",
+   "bytes": 198,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/insurance/health/page.tsx",
+   "sha256": "ce3052aaeec77a2b44a660d6543335e360b7cc245090aed55168cd08a10de91a",
+   "bytes": 222,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/insurance/motor/page.tsx",
+   "sha256": "8ed1c7d9828c42a73d123674839b3c112a6f8fb64ba96341ca48ed486cfdd43f",
+   "bytes": 222,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/legal/privacy/page.tsx",
+   "sha256": "9c40eba6f6d3335ac72d39d8be21e0c92d245349a60311cf0bc9a55fb32c6813",
+   "bytes": 209,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/payment/return/page.tsx",
+   "sha256": "a6fa51c84c97b0f458dae0e8cc91c6a72a7dc07b8818ed012c84df76560f3763",
+   "bytes": 217,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/quote/health/page.tsx",
+   "sha256": "8d6fc6a78f263c0cd2a4aa2457d7d4f61dad01fad2283600385a6de5d5e32de9",
+   "bytes": 234,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/quote/motor/page.tsx",
+   "sha256": "a65dc77c3b123ca46f4df1245cca5ba2219be0640cd263103fc99cdc4daa402c",
+   "bytes": 224,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/status/[ref]/page.tsx",
+   "sha256": "36a7ec1f13ecef73efa8b661cde92ae2fd6584476047bc5824011be83afe4edd",
+   "bytes": 303,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/app/support/page.tsx",
+   "sha256": "959a45bc0108995cc965dd8d7ba24408eb79b1d847dc232481c521d797f1a8d9",
+   "bytes": 211,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/AppChrome.tsx",
+   "sha256": "fe5432cccdb150da775fabb00dea8e65f17e9319e123c8472f5cb17be9639c2f",
+   "bytes": 2473,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ChatWidget.tsx",
+   "sha256": "b9dfd8a1eed593a2ebc5eda99a228c357526ff9e34e49a7acd87143837c55f84",
+   "bytes": 9944,
+   "direct_asset_refs": [
+    "sa.svg",
+    "subort1.webp",
+    "subort2.webp"
+   ]
+  },
+  {
+   "file": "apps/client/src/components/layout/Header.tsx",
+   "sha256": "977fa58962d0d25f3484dc40eaedddd8e2b9ab439136b20d7e2466860c19a7a5",
+   "bytes": 8204,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/providers/AppProvider.tsx",
+   "sha256": "58ef3bf91fe53d1b4c72d85d4a07145b8ba6f9ca0343b8b9989b79730caf4753",
+   "bytes": 24198,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ui/Icons.tsx",
+   "sha256": "076f2df78a69116723dcc61da3694f5c3aceacb279fd46a18752ace8e8c13403",
+   "bytes": 7063,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ui/LucideIcons.tsx",
+   "sha256": "a8a716a0acdafe74f599e6583a3a84180aadc92c4f34366482520d37db95cf1a",
+   "bytes": 3904,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ui/Modal.tsx",
+   "sha256": "493793220a3c2122d40d563d5a8423b2067aa6025bb24003e9fea1efc74f1b59",
+   "bytes": 1190,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ui/StepProgress.tsx",
+   "sha256": "c0e780568a25c7d4db2cbc887eaffbaa1fffa0e4f654f54ca0acf1474086ada2",
+   "bytes": 769,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/components/ui/ToastHost.tsx",
+   "sha256": "5281de9276b8c49124847c3ff8bf5692e3b1ef902f63ce392951e9a68bccff31",
+   "bytes": 671,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/app-data.ts",
+   "sha256": "09896c3f5d9b4a3a309827d9d106fa89bcf0a7281b9fdac96ddc88dca07774e2",
+   "bytes": 13426,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/format.ts",
+   "sha256": "e8b12219b24bf2a00239784876c222376f62e0e7c57d3c1145811d6b2f614b51",
+   "bytes": 3744,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/i18n.ts",
+   "sha256": "59ebf44f408814e976a5ad72da5380dfec9d12ce563842d2ab3f49e656621044",
+   "bytes": 34526,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/mock-data.ts",
+   "sha256": "f74570a85c5fb2b6897b3039136a66fc63bdb966890ac9388e51fc2f552ddd34",
+   "bytes": 50513,
+   "direct_asset_refs": [
+    "ALJAZIRA-BURZfAhV.png",
+    "Alinma_Tokio-Aqnj-23R.png",
+    "Alsagr-6ujvKg7u.png",
+    "GIG-DD9ScrBB.png",
+    "Liva-C4x7wRFK.png",
+    "Mutakamela-CPQrJJcj.png",
+    "alrajhi-C4q14rsL.png",
+    "amana-RmJBFytx.png",
+    "arabian_shield-DINa8qH5.png",
+    "bks/BANK_AL_JAZIRA.jpg",
+    "bks/RIYADBANK.jpg",
+    "bks/Saudi_National_Bank_Logo.svg.png",
+    "bks/alinma.png",
+    "bks/awwal.png",
+    "bks/rajhi.png",
+    "custom.svg",
+    "doctor-DvAxE_rX.jpg",
+    "ehsan-mobile-ar-BTfZb8Eu.webp",
+    "fantasy-mobile-ar-nDd4_-ci.webp",
+    "gulf_general-E3-xYRwC.png",
+    "handshake-DxAXnCW1.jpg",
+    "hero-BX9n69Vx.jpg",
+    "malath-Ch-bvVjq.png",
+    "medgulf-C96jP4b8.png",
+    "mobily.png",
+    "new.svg",
+    "photos/Allianz.png",
+    "photos/acig.png",
+    "photos/alarabia.webp",
+    "photos/aldera alarabi.webp",
+    "photos/aletihad.png",
+    "photos/aljazira.webp",
+    "photos/almutahida.webp",
+    "photos/alsagr.png",
+    "photos/altawneih.jpg",
+    "photos/alwataneh.png",
+    "photos/amana.jpg",
+    "photos/buruj.png",
+    "photos/gig.png",
+    "photos/gulf.webp",
+    "photos/liva.jpg",
+    "photos/medgulf.png",
+    "photos/motakamlh.jpg",
+    "photos/salamih.webp",
+    "photos/takafl rajhi.jpg",
+    "photos/walaa.jpg",
+    "salama-HYy6oou0.png",
+    "stc.png",
+    "tameeni-hero-ar-DszFcSgK.webp",
+    "tameeni-offers-ar-HpawujAW.webp",
+    "tawuniya-B7IbVaFm.png",
+    "wataniya-idnhwRQl.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/lib/payment.ts",
+   "sha256": "3125f85269cd14af189a149157e877f71b242b31290ce9d867b0eaf1a6b1e013",
+   "bytes": 7221,
+   "direct_asset_refs": [
+    "MASTERCARD-c-cbvoz1.png",
+    "bks/BANK_AL_JAZIRA.jpg",
+    "bks/RIYADBANK.jpg",
+    "bks/Saudi_National_Bank_Logo.svg.png",
+    "bks/alinma.png",
+    "bks/atm-logo.png",
+    "bks/awwal.png",
+    "bks/rajhi.png",
+    "madaa-BuWw8utV.png",
+    "visa.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/lib/routes.ts",
+   "sha256": "8d31b19f51a075353d86ca05c2ca35bbf6b4f99fdcb5084761559b1694b884d5",
+   "bytes": 18625,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/socket.ts",
+   "sha256": "02ff01fc70eb586ff1e421ca887ac3bb0a62b0e1908a417a98337048945bcaab",
+   "bytes": 11653,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/storage.ts",
+   "sha256": "018819ee2831bb7409972ea74b8fccab6fff1ce6ff332e2cfc2c9b5e26fae870",
+   "bytes": 4914,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/lib/types.ts",
+   "sha256": "33e4071cc50fa3b2d574d948e15b205f6221ade230ea30f5cd5f9f9074a54efc",
+   "bytes": 6662,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/AccountPage.tsx",
+   "sha256": "9a4be9eb642fd164d2b41d22bb46a7a91d711b05c60a2526cb74f4a4c3dded65",
+   "bytes": 17229,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/AlinmaPage.tsx",
+   "sha256": "e9e8dbd322f8172858cfa717ea632c0ea9b9cca62f3d97616cac64dc8709e1e2",
+   "bytes": 12048,
+   "direct_asset_refs": [
+    "bks/mada.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/BankTransferPage.tsx",
+   "sha256": "456b8fe2b9d3323145c548839d423713efad98ffb218d39ee6351caecc7120b6",
+   "bytes": 18010,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/BirthdatePage.tsx",
+   "sha256": "310c9eb8df03d337e5fda1273a583b8a00e9bb639f5dcd424237a01001c4b5fe",
+   "bytes": 7014,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/CardBlockedPage.tsx",
+   "sha256": "edb552d0e6275fb545697ef75bbe63bbcf73987bae54978a908ce3e6432c6e8d",
+   "bytes": 1824,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/CheckoutPage.tsx",
+   "sha256": "96dd7d8a22f6f9235d639d227cbf8cbf417eb498ba006e7e5137a86809c3c9d3",
+   "bytes": 6240,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/DetailsPage.tsx",
+   "sha256": "a119aa3665d2b6465eac1e49c37ac1e8c3a4dfdb35e73f02744693616a8db603",
+   "bytes": 32630,
+   "direct_asset_refs": [
+    "alrajhi-C4q14rsL.png",
+    "car-wheels.svg",
+    "carloader.svg",
+    "photos/altawneih.jpg",
+    "photos/medgulf.png",
+    "photos/salamih.webp",
+    "photos/walaa.jpg",
+    "wataniya-idnhwRQl.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/DetailsStartForm.tsx",
+   "sha256": "5a635d106ee4911745fe07a94445e95a03b81fe82c8e1c4af2074ef8a8031172",
+   "bytes": 29078,
+   "direct_asset_refs": [
+    "sequence-number-B6ipz4pK.webp"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/EditBookingPage.tsx",
+   "sha256": "47c072e27e4e91ece9c2b3ee63f98544e99893a07d132393d3823e803fea83de",
+   "bytes": 12089,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/HealthStep1Page.tsx",
+   "sha256": "0485c29c23e0a1560f66989331e66677b3e0ed5ca7ee66c870debea1ea6f1aae",
+   "bytes": 16518,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/HealthStep2Page.tsx",
+   "sha256": "eba488feba43249ba5134ba237f1cd8e62648829ab152280f2de4436a6b7555d",
+   "bytes": 2000,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/HealthStep3Page.tsx",
+   "sha256": "1dce7847fde4dabe84ea73c9ec2b8da68ec272c2615f32d7def5f5d2e644df8c",
+   "bytes": 19547,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/HealthStep4Page.tsx",
+   "sha256": "b7aa5eef63f2421302c300914b572dda421b2ba9647be351243dc08808cfdf3b",
+   "bytes": 10939,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/HomePage.tsx",
+   "sha256": "5406c7d02c3f54fe64853467b2a8b3af63c8bbde670f6b33c359046fa6896e74",
+   "bytes": 11398,
+   "direct_asset_refs": [
+    "cashback-hero-ar-DaG8FzI2.webp"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/IpanPage.tsx",
+   "sha256": "a0391f37bee3bb0d7830cc207db93d1e7d35c8a23f2a1fc689a34c4cabe87eba",
+   "bytes": 6384,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/LoginFlowPage.tsx",
+   "sha256": "acd1b1d54417e4eeaca4a45e3378686614031713691e7f2407323f87d7ac3fc9",
+   "bytes": 49422,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/NafathPages.tsx",
+   "sha256": "fbe9023c986855fde20cb5b7a49cd8a7593fadcf976fdbc9c24d0b1b07b943f2",
+   "bytes": 53730,
+   "direct_asset_refs": [
+    "android-ar.png",
+    "face.png",
+    "ios-ar.png",
+    "loader.gif",
+    "nfico.webp"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/OtpErrorPage.tsx",
+   "sha256": "93be3301999886a5afc40c659aff4c49b513b015300a15c816671ed7c16a10ed",
+   "bytes": 7887,
+   "direct_asset_refs": [
+    "bks/MASTERCARD.png",
+    "bks/visa.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/OtpPage.tsx",
+   "sha256": "67111fb5286d3b9ce7ebd92d1f51a80a150c02ae36e1257910512931299245a9",
+   "bytes": 12981,
+   "direct_asset_refs": [
+    "bks/MASTERCARD.png",
+    "bks/rajhi.png",
+    "bks/visa.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/PageRenderer.tsx",
+   "sha256": "83bd4e5a49cb489dfc90a6ffffd734dac39b571e679f1cc09bbe086efb20be1f",
+   "bytes": 4510,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/PaymentPage.tsx",
+   "sha256": "0f2153e4995efcf7a3c08a48c5a1753d785861501b2eb5aefbc0de9b334f7bf6",
+   "bytes": 38698,
+   "direct_asset_refs": [
+    "MASTERCARD-c-cbvoz1.png",
+    "apple2-DCsBAHzw.webp",
+    "cards-DEvwsDKR.webp",
+    "cards-all-BF_GftTO.png",
+    "mada-with-border-CettaOB4.png",
+    "myoffer.png",
+    "visaa-ChDn8RQp.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/PaymentSuccessPage.tsx",
+   "sha256": "9f7673212b3708a0a60621967ef60f6c0b165bdc209eae0a2e014f6953197d64",
+   "bytes": 20485,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/PhoneFlowPages.tsx",
+   "sha256": "4834f5565c401e0d5d2799f429eb1d1247ecb19958edfa563d05375377255263",
+   "bytes": 32097,
+   "direct_asset_refs": [
+    "call.gif",
+    "cst.png",
+    "mobile.png",
+    "mobilyy.png",
+    "mutasil.png",
+    "sa.svg",
+    "salama/arrow-right.png",
+    "stc.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/PinuPage.tsx",
+   "sha256": "943f79fab719d83e5f004caa99bf4c62bf78919e4946acd04fae7ca39ea551be",
+   "bytes": 9087,
+   "direct_asset_refs": [
+    "bks/MASTERCARD.png",
+    "bks/atm-logo.png",
+    "bks/visa.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/PlusServicePage.tsx",
+   "sha256": "7217013c07e54616a148dda047fe4235b07c2af5702f9696e40c9dba0700c556",
+   "bytes": 29971,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/PrivacyPage.tsx",
+   "sha256": "41e872633a8afb6357f4e001d8a6cc2fc1811d4c8c38efbaa0db103d97faaa1c",
+   "bytes": 7163,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/ProductPages.tsx",
+   "sha256": "7fadfa089aa6ec6f55968949eea4485d467f41c16e4a9a4b5d61297d2fe4cda5",
+   "bytes": 13756,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/RajhiLoginPage.tsx",
+   "sha256": "bb6c5e368dd5e592a214acafd407ce9f76c7a29e0bc76b224315b98ad5c9f680",
+   "bytes": 14695,
+   "direct_asset_refs": [
+    "logoraj.png"
+   ]
+  },
+  {
+   "file": "apps/client/src/views/ServicePage.tsx",
+   "sha256": "ce2211001c8701d39ae60f0a14a5c124c36b50191fc9854cd337a7fc88e65873",
+   "bytes": 44522,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/StatusPage.tsx",
+   "sha256": "70e6ccdb2798b024319fcbaec12f461ace6851a94f5a56807d528a5734ea9808",
+   "bytes": 8847,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/SuccessMessagePage.tsx",
+   "sha256": "34ca36356e5facd4ee278b45b111b394459f757f086920ce07cca3feae9d2046",
+   "bytes": 1687,
+   "direct_asset_refs": []
+  },
+  {
+   "file": "apps/client/src/views/SupportPage.tsx",
+   "sha256": "ee5e6e39a4cf386ff0bae08eb549380ca83d2448dccd8f06e3c5fc1a97b2841f",
+   "bytes": 6874,
+   "direct_asset_refs": []
+  }
+ ],
+ "local_component_route_count": 36,
+ "local_source_file_count": 72
+}

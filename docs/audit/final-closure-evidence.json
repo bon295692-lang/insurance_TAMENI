@@ -1,0 +1,888 @@
+{
+  "date": "2026-12-29",
+  "scope": "Final extraction closure, route/state gap investigation, asset closure, parity verification, regression and release checkpoint",
+  "baselineArtifactsStatus": {
+    "extraction_audit_report": "reference/tamencar-vipsa2/audit/extraction_audit_report.md",
+    "manifest": "reference/tamencar-vipsa2/manifest.json",
+    "asset_inventory": "reference/tamencar-vipsa2/audit/asset_inventory.json",
+    "evidence_index_documented_path": "reference/tamencar-vipsa2/audit/evidence_index.json",
+    "evidence_index_actual_archive_path": "reference/tamencar-vipsa2/audit/backend/evidence_index.json",
+    "evidence_index_note": "No top-level audit/evidence_index.json exists in the archive; the only evidence_index.json found is under audit/backend/. Baseline files were left untouched.",
+    "completeness_audit": "reference/tamencar-vipsa2/audit/completeness_audit.json (+ .md)",
+    "client_closure_doc": "docs/audit/client-1to1-parity-closure.md",
+    "parity_scorecard": "docs/audit/parity-scorecard.json (updated additively)",
+    "status_doc": "docs/status.md (updated additively)"
+  },
+  "archiveVerification": {
+    "command": "python3 tools/audit/verify_reference_archive.py",
+    "exit_code": 0,
+    "summary": {
+      "asset_candidates": 122,
+      "original_assets": 110,
+      "reconstructed_fallback_assets": 12,
+      "root_original_files": 2,
+      "font_files": 40,
+      "font_face_records": 75,
+      "inline_svgs": 61,
+      "inline_data_uris": 8,
+      "dom_files": 198,
+      "routes": 36
+    },
+    "expected_only_failed_check": [
+      "used_reference_assets_original_completion"
+    ],
+    "reason": "/assets/bks/mada.png original binary unavailable; reference host returns SPA HTML; reconstructed local fallback retained and flagged."
+  },
+  "liveProbes": {
+    "referenceIndex": {
+      "url": "https://tamencar-vipsa2.web.app/",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 3407,
+      "sha256": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0",
+      "matches_archived_index": true,
+      "last_modified": "Sat, 26 Dec 2026 07:04:32 GMT"
+    },
+    "madaOriginalProbe": {
+      "url": "https://tamencar-vipsa2.web.app/assets/bks/mada.png",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 3407,
+      "sha256": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0",
+      "is_spa_html_fallback": true,
+      "original_available": false,
+      "local_fallback_sha256": "540c34fa742f034c5c3cae3abe15d0697ab01b993f9c3d2c5f02536ae1595ca8",
+      "local_fallback_classification": "reconstructed compatibility asset; not original"
+    },
+    "liveFrontendNormalLoad": {
+      "viewport": "390x844",
+      "breinitAttempts": 4,
+      "breinitStatus": 403,
+      "breinitBody": {
+        "error": "geo_not_allowed",
+        "message": "This service is only available from allowed regions.",
+        "country": "SG"
+      },
+      "noBypassAttempted": true,
+      "conclusion": "Live reference state traversal from SG is blocked by backend geo restriction before routing; no remote writes or bypasses were attempted."
+    }
+  },
+  "assetIntegrity": {
+    "asset_rows": 122,
+    "originals": 110,
+    "reconstructed_fallbacks": 12,
+    "statuses": {
+      "200": 122
+    },
+    "mismatches": [],
+    "mismatch_count": 0,
+    "errors": [],
+    "error_count": 0,
+    "html_placeholders_in_originals": [],
+    "mada": {
+      "path": "/assets/bks/mada.png",
+      "extraction_success": false,
+      "local_sha256": "540c34fa742f034c5c3cae3abe15d0697ab01b993f9c3d2c5f02536ae1595ca8",
+      "provenance": "Local reconstructed fallback file retained for compatibility; the reference host returns the SPA index.html (HTTP 200, text/html) for this path, so no original binary is retrievable from the reference."
+    },
+    "verified_at": "2026-12-29T21:19:01+00:00"
+  },
+  "routeStateInvestigation": {
+    "method": "Local sandbox legitimate UI flow; direct route checks under fresh and active-order/test-fixture state; reference static/archive evidence and normal public live probe only (no guard/backend/auth bypass).",
+    "targets": {
+      "payment_success": {
+        "referenceEvidence": "All 5 archived snapshots empty/error (0 bytes or 23-byte placeholder; ref_dom4 error \"undefined is not a function\"); not in protected-set module 949 but requires payment completion/backend redirect context.",
+        "exactConditions": "Reference capture lacks payment/application context; local component requires hydrated state and optional query refidss/ref; full policy content uses stored motor/selected-quote data. Local UI writes policy_issued inside this page; no automatic in-app transition from local payment/PIN/phone/Nafath chain (admin:redirect listeners exist but simulator does not emit admin:redirect).",
+        "localResult": "Direct route renders policy-issuance screen with active motor quote and refidss query; 0 errors/0 broken images/0 overflow; not reachable by automatic local UI transition.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_capture_error"
+      },
+      "healthcare_step3": {
+        "referenceEvidence": "Archived reference status/AR/EN/mobile snapshots all 23-byte empty guard placeholder; current reference step2 renders \"قريباً\" placeholder.",
+        "exactConditions": "Local component requires healthMembers entries to show declarations; otherwise empty state routes back to step2. With one local test member + all declarations saved + terms accepted, Next navigates to healthcare_step4. No legitimate UI path past step2 because step2 is intentionally \"coming soon\" in current reference/local.",
+        "localResult": "Fresh/direct route renders empty state; test fixture renders declarations and Next transition works; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guard_empty"
+      },
+      "healthcare_step4": {
+        "referenceEvidence": "Archived reference snapshots all 23-byte empty guard placeholder.",
+        "exactConditions": "Local component renders 4 health quotes without guard; choosing \"اشترِ الآن\" saves healthSelectedQuote and navigates invoice after 150ms. Not reachable via legitimate UI while step2 is \"قريباً\".",
+        "localResult": "Direct route renders quotes; quote selection navigates to invoice with health order; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guard_empty"
+      },
+      "editbooking": {
+        "referenceEvidence": "Archived reference snapshots all 23-byte empty guard placeholder; reference protected pages listen for admin:redirect; no visible link found in local/reference UI.",
+        "exactConditions": "Local form requires valid full name, Saudi phone 05xxxxxxxx, 10-digit ID, non-past date and selected time; on valid submit writes totalpricebo=46/price=40/pricetax=6 and navigates invoice (booking order summary). Entry requires external/admin redirect or direct route; local socket simulator has no admin:redirect emitter.",
+        "localResult": "Direct form renders; valid submit navigates invoice with booking order; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guard_empty"
+      },
+      "cancelbooking": {
+        "referenceEvidence": "Archived reference snapshots all 23-byte empty guard placeholder; same EditBookingPage with cancel mode.",
+        "exactConditions": "Same validation/submission conditions as editbooking; cancel mode title/text; valid submit writes legacy booking totals and navigates invoice.",
+        "localResult": "Direct cancel form renders; valid submit navigates invoice; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guard_empty"
+      },
+      "banktransfer": {
+        "referenceEvidence": "Archived reference snapshots all 23-byte empty guard placeholder; reference protected set includes banktransfer; no visible inbound navigation link found in local client.",
+        "exactConditions": "Local route requires active getOrderSummary (motor selectedInsurance / healthSelectedQuote / legacy totalpricebo>0); otherwise redirects to pay and then home. With active motor quote (legitimate motor flow), route renders transfer details and upload form. Inbound link from payment page is absent locally; direct route with active order required.",
+        "localResult": "Fresh no-order route redirects home (matches guard behavior); after legitimate motor flow active order renders page; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guard_empty"
+      },
+      "invoice": {
+        "referenceEvidence": "Archived reference seeded capture redirected to hash #/ home fallback; pay route network observed payment card assets; protected set includes pay not invoice.",
+        "exactConditions": "Local PaymentPage (shared by invoice/pay) requires getOrderSummary; otherwise navigate home. Active order reachable via legitimate motor flow details→service→offer→buy, health quote selection (fixture/step4), or booking submit (legacy totals).",
+        "localResult": "Fresh no-order redirects home; after legitimate motor flow renders payment/price breakdown; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guarded_home_fallback"
+      },
+      "pay": {
+        "referenceEvidence": "Archived reference seeded capture redirected to #/ home fallback; payment card assets observed in route network capture.",
+        "exactConditions": "Same getOrderSummary guard as invoice; legitimate motor flow selects an offer then navigates pay; fresh no-order redirects home.",
+        "localResult": "Fresh no-order redirects home; legitimate motor flow reaches pay with quote breakdown; 0 errors/0 broken/0 overflow.",
+        "parityStatus": "excluded_from_reference_dom_compare_reference_guarded_home_fallback"
+      }
+    },
+    "gapFixApplied": {
+      "file": "apps/client/src/lib/app-data.ts",
+      "issue": "isValidMotorAppData only accepted trackingData.step=\"insurance_form_submitted\"; DetailsPage legitimately updates it to \"insurance_details_submitted\", causing ServicePage/CheckoutPage/PlusServicePage guard redirect home after a valid details submission.",
+      "fix": "Accept both submitted steps in isValidMotorAppData; added apps/client/tests/motor-guard.test.mjs (3 tests).",
+      "regression": "Legitimate 9-step motor flow now reaches service_bas (19 buy buttons), pay/invoice, banktransfer with order, and payment_success direct route."
+    },
+    "localStateEvidence": {
+      "fresh_guard_states": {
+        "payment_success": {
+          "hash": "#/2mx6es99nz",
+          "routeKey": "payment_success",
+          "textBytes": 749,
+          "textPreview": "تامينى EN يتم الآن إصدار وثيقة التأمين الرجاء عدم إغلاق هذه الصفحة لمدة ١٠ دقائق حتى يتم إصدار وثيقتك بنجاح . ملاحظة : يرجى تفعيل خدمة الواي فاي الانترنت المنزلي على جهازك حتى يتم التواصل معك من قبل خدمة العملاء لإرسال صورة عن الوثيقة تفاصيل الوثيقة غير محدد رقم الوثيقة: POL536942542 تاريخ البداية: 29 ديسمبر 2026 تاريخ",
+          "errors": [],
+          "brokenImages": []
+        },
+        "healthcare_step3": {
+          "hash": "#/69uq6b11ti",
+          "routeKey": "healthcare_step3",
+          "textBytes": 2035,
+          "textPreview": "تامينى EN 1 تفاصيل الشركة 2 معلومات المؤمن لهم 3 الإفصاحات الطبية 4 قائمة الأسعار 5 الدفع الإفصاح الطبي إليك قائمة جميع الموظفين والتابعين التي ينبغي تعبئة نموذج الافصاح الطبي لهم، الرجاء تعبئة بيانات الإفصاح الطبي لكل شخص على حدى المؤمن لهم لا يوجد افصاح طبي: 0 افصاح طبي: 0 المجموع الكلي: 0 قائمة المطلوب التأمين الطبي",
+          "errors": [],
+          "brokenImages": []
+        },
+        "healthcare_step4": {
+          "hash": "#/1ioz9iq1qc",
+          "routeKey": "healthcare_step4",
+          "textBytes": 1968,
+          "textPreview": "تامينى EN 1 تفاصيل الشركة 2 معلومات المؤمن لهم 3 الإفصاحات الطبية 4 قائمة الأسعار 5 الدفع قائمة عروض الأسعار عروض الأسعار التالية تختلف حسب فئات التأمين للمؤمن لهم وحسب الخدمات والمنافع التى يقدمها التأمين، كما تختلف شبكة التغطية حسب شركة التأمين، يمكنك تصفح معلومات المنتج بجانب كل عرض. اختر أفضل عرض يناسبك شركة المجمو",
+          "errors": [],
+          "brokenImages": []
+        },
+        "editbooking": {
+          "hash": "#/q0f02tyd29",
+          "routeKey": "editbooking",
+          "textBytes": 360,
+          "textPreview": "تامينى EN خدمة الفحص الفني الدوري تعديل موعد المعلومات الشخصية الأسم رقم الجوال 🇸🇦 رقم الهوية الوطنية / الاقامة موعد الخدمة التاريخ موعد الخدمة أختر موعد الخدمة 09:00 ص 10:00 ص 11:00 ص 12:00 م 01:00 م 02:00 م 03:00 م 04:00 م ! الحضور على الموعد يسهم في سرعة و جودة الخدمة و في حال عدم الحضور، لن يسمح بحجز موعد آخر إلا",
+          "errors": [],
+          "brokenImages": []
+        },
+        "cancelbooking": {
+          "hash": "#/bucv2bbg95",
+          "routeKey": "cancelbooking",
+          "textBytes": 360,
+          "textPreview": "تامينى EN خدمة الفحص الفني الدوري إلغاء موعد المعلومات الشخصية الأسم رقم الجوال 🇸🇦 رقم الهوية الوطنية / الاقامة موعد الخدمة التاريخ موعد الخدمة أختر موعد الخدمة 09:00 ص 10:00 ص 11:00 ص 12:00 م 01:00 م 02:00 م 03:00 م 04:00 م ! الحضور على الموعد يسهم في سرعة و جودة الخدمة و في حال عدم الحضور، لن يسمح بحجز موعد آخر إلا",
+          "errors": [],
+          "brokenImages": []
+        },
+        "banktransfer": {
+          "hash": "#/",
+          "routeKey": "banktransfer",
+          "textBytes": 2118,
+          "textPreview": "تامينى EN السيارات الصحي الإقامة المميزة أول منصة لتأمين السيارات في السعودية جميع وأفضل شركات التأمين... في مكان واحد، لمجموعة واسعة من الخيارات وإصدار فوري لوثائق التأمين ابدأ الآن هل تود شراء سيارة و ترغب في معرفة كل شيء عنها قبل الشراء؟ تأمين سيارات وأكثر! منتجات التأمين المتنوعة للأفراد للشركات السيارات ابدأ الآن ",
+          "errors": [],
+          "brokenImages": []
+        },
+        "invoice": {
+          "hash": "#/",
+          "routeKey": "invoice",
+          "textBytes": 2118,
+          "textPreview": "تامينى EN السيارات الصحي الإقامة المميزة أول منصة لتأمين السيارات في السعودية جميع وأفضل شركات التأمين... في مكان واحد، لمجموعة واسعة من الخيارات وإصدار فوري لوثائق التأمين ابدأ الآن هل تود شراء سيارة و ترغب في معرفة كل شيء عنها قبل الشراء؟ تأمين سيارات وأكثر! منتجات التأمين المتنوعة للأفراد للشركات السيارات ابدأ الآن ",
+          "errors": [],
+          "brokenImages": []
+        },
+        "pay": {
+          "hash": "#/",
+          "routeKey": "pay",
+          "textBytes": 2118,
+          "textPreview": "تامينى EN السيارات الصحي الإقامة المميزة أول منصة لتأمين السيارات في السعودية جميع وأفضل شركات التأمين... في مكان واحد، لمجموعة واسعة من الخيارات وإصدار فوري لوثائق التأمين ابدأ الآن هل تود شراء سيارة و ترغب في معرفة كل شيء عنها قبل الشراء؟ تأمين سيارات وأكثر! منتجات التأمين المتنوعة للأفراد للشركات السيارات ابدأ الآن ",
+          "errors": [],
+          "brokenImages": []
+        }
+      },
+      "motor_flow": {
+        "steps": [
+          {
+            "step": "start_alias",
+            "hash": "#/bg755dvqer"
+          },
+          {
+            "step": "details",
+            "hash": "#/1qt1crw1cy",
+            "ok": true
+          },
+          {
+            "step": "service",
+            "hash": "#/7yj7a81ity",
+            "buyButtons": 19
+          }
+        ],
+        "paySuccessText": "تامينى\nEN\nيتم الآن إصدار وثيقة التأمين الرجاء عدم إغلاق هذه الصفحة لمدة ١٠ دقائق حتى يتم إصدار وثيقتك بنجاح .\nملاحظة : يرجى تفعيل خدمة الواي فاي الانترنت المنزلي على جهازك حتى يتم التواصل معك من قبل خدمة العملاء لإرسال صورة عن الوثيقة\nتفاصيل الوثيقة\nشركة ولاء للتأمين التعاوني\nرقم الوثيقة:\nPOL566771532\nنوع التأمين:\nضد الغير\nتاريخ البداية:\n29 ديسمبر 2026\nتاريخ الانتهاء:\n29 ديسمبر 2027\nرقم المرجع:\nLO"
+      },
+      "motor_pay": {
+        "hash": "#/141aos1i9l",
+        "routeKey": "pay",
+        "textBytes": 714,
+        "textPreview": "تامينى EN تفاصيل السعر ضد الغير فترة التأمين: تاريخ البداية: 29 ديسمبر 2026 تاريخ الانتهاء: 29 ديسمبر 2027 الخدمات المختارة: تغطية الحوادث الشخصية للسائق تغطية الحوادث الشخصية للركاب القسط الأساسي: 499.00 خصم عدم وجود مطالبات (20%): -99.80 المجموع الفرعي: 433.91 ضريبة القيمة المضافة (15%): 65.09 المبلغ الإجمالي: 499.00",
+        "errors": [],
+        "brokenImages": []
+      },
+      "motor_invoice": {
+        "hash": "#/24c02x1jad",
+        "routeKey": "invoice",
+        "textBytes": 654,
+        "textPreview": "تامينى EN تفاصيل السعر ضد الغير فترة التأمين: تاريخ البداية: 29 ديسمبر 2026 تاريخ الانتهاء: 29 ديسمبر 2027 الخدمات المختارة: تغطية الحوادث الشخصية للسائق تغطية الحوادث الشخصية للركاب القسط الأساسي: 499.00 خصم عدم وجود مطالبات (20%): -99.80 المجموع الفرعي: 433.91 ضريبة القيمة المضافة (15%): 65.09 المبلغ الإجمالي: 499.00",
+        "errors": [],
+        "brokenImages": []
+      },
+      "motor_banktransfer": {
+        "hash": "#/lxprkpyc8h",
+        "routeKey": "banktransfer",
+        "textBytes": 397,
+        "textPreview": "تامينى EN التحويل البنكي 💳 بيانات الدفع 499.00 ر.س شركة التأمين: شركة ولاء للتأمين التعاوني بيانات التحويل البنكي البنك: مصرف الإنماء الأيبان: نسخ SA0380000000608010167519 اسم الحساب: شركة تري الرقمية لوكالة التأمين رقم الحساب: 608010167519 سويفت: INMASARI يمكنك الآن إجراء عملية التحويل عبر التحويل البنكي السريع. رفع ",
+        "errors": [],
+        "brokenImages": []
+      },
+      "motor_payment_success": {
+        "hash": "#/2mx6es99nz?refidss=LOCAL-TEST-001",
+        "routeKey": "payment_success",
+        "textBytes": 1155,
+        "textPreview": "تامينى EN يتم الآن إصدار وثيقة التأمين الرجاء عدم إغلاق هذه الصفحة لمدة ١٠ دقائق حتى يتم إصدار وثيقتك بنجاح . ملاحظة : يرجى تفعيل خدمة الواي فاي الانترنت المنزلي على جهازك حتى يتم التواصل معك من قبل خدمة العملاء لإرسال صورة عن الوثيقة تفاصيل الوثيقة شركة ولاء للتأمين التعاوني رقم الوثيقة: POL566771532 نوع التأمين: ضد ا",
+        "errors": [],
+        "brokenImages": []
+      },
+      "booking_edit": {
+        "before": {
+          "href": "http://127.0.0.1:3000/#/q0f02tyd29",
+          "hash": "#/q0f02tyd29",
+          "title": "تأمين السيارات",
+          "htmlBytes": 16458,
+          "textBytes": 360,
+          "textPreview": "تامينى EN خدمة الفحص الفني الدوري تعديل موعد المعلومات الشخصية الأسم رقم الجوال 🇸🇦 رقم الهوية الوطنية / الاقامة موعد الخدمة التاريخ موعد الخدمة أختر موعد الخدمة 09:00 ص 10:00 ص 11:00 ص 12:00 م 01:00 م 02:00 م 03:00 م 04:00 م ! الحضور على الموعد يسهم في سرعة و جودة الخدمة و في حال عدم الحضور، لن يسمح بحجز موعد آخر إلا",
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 973,
+          "imageCount": 0,
+          "brokenImages": [],
+          "inputCount": 5,
+          "buttonCount": 4,
+          "formCount": 1,
+          "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+          "errors": [],
+          "requestFailures": [],
+          "screenshot": "/tmp/final_state_audit/booking_editbooking_before.png",
+          "routeKey": "editbooking"
+        },
+        "after": {
+          "href": "http://127.0.0.1:3000/#/24c02x1jad",
+          "hash": "#/24c02x1jad",
+          "title": "تأمين السيارات",
+          "htmlBytes": 22993,
+          "textBytes": 555,
+          "textPreview": "تامينى EN تفاصيل السعر booking القسط الأساسي: 50.00 خصم عدم وجود مطالبات (20%): -10.00 المجموع الفرعي: 40.00 ضريبة القيمة المضافة (15%): 6.00 المبلغ الإجمالي: 46.00 اختر طريقة الدفع 46.00 ر.س tamara قسّمها على 4 دفعات بدون فوائد 11.50 ر.س × 4 رقم البطاقة اسم صاحب البطاقة تاريخ الانتهاء - الشهر الشهر 01 02 03 04 05 06 0",
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 1273,
+          "imageCount": 7,
+          "brokenImages": [],
+          "inputCount": 5,
+          "buttonCount": 4,
+          "formCount": 1,
+          "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+          "errors": [],
+          "requestFailures": [],
+          "screenshot": "/tmp/final_state_audit/booking_editbooking_after.png",
+          "routeKey": "editbooking"
+        },
+        "submitted": {
+          "total": "\"46\"",
+          "price": "\"40\"",
+          "tax": "\"6\"",
+          "hash": "#/24c02x1jad"
+        }
+      },
+      "booking_cancel": {
+        "before": {
+          "href": "http://127.0.0.1:3000/#/bucv2bbg95",
+          "hash": "#/bucv2bbg95",
+          "title": "تأمين السيارات",
+          "htmlBytes": 16051,
+          "textBytes": 360,
+          "textPreview": "تامينى EN خدمة الفحص الفني الدوري إلغاء موعد المعلومات الشخصية الأسم رقم الجوال 🇸🇦 رقم الهوية الوطنية / الاقامة موعد الخدمة التاريخ موعد الخدمة أختر موعد الخدمة 09:00 ص 10:00 ص 11:00 ص 12:00 م 01:00 م 02:00 م 03:00 م 04:00 م ! الحضور على الموعد يسهم في سرعة و جودة الخدمة و في حال عدم الحضور، لن يسمح بحجز موعد آخر إلا",
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 973,
+          "imageCount": 0,
+          "brokenImages": [],
+          "inputCount": 5,
+          "buttonCount": 4,
+          "formCount": 1,
+          "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+          "errors": [],
+          "requestFailures": [],
+          "screenshot": "/tmp/final_state_audit/booking_cancelbooking_before.png",
+          "routeKey": "cancelbooking"
+        },
+        "after": {
+          "href": "http://127.0.0.1:3000/#/24c02x1jad",
+          "hash": "#/24c02x1jad",
+          "title": "تأمين السيارات",
+          "htmlBytes": 22586,
+          "textBytes": 555,
+          "textPreview": "تامينى EN تفاصيل السعر booking القسط الأساسي: 50.00 خصم عدم وجود مطالبات (20%): -10.00 المجموع الفرعي: 40.00 ضريبة القيمة المضافة (15%): 6.00 المبلغ الإجمالي: 46.00 اختر طريقة الدفع 46.00 ر.س tamara قسّمها على 4 دفعات بدون فوائد 11.50 ر.س × 4 رقم البطاقة اسم صاحب البطاقة تاريخ الانتهاء - الشهر الشهر 01 02 03 04 05 06 0",
+          "scrollWidth": 1280,
+          "clientWidth": 1280,
+          "scrollHeight": 1273,
+          "imageCount": 7,
+          "brokenImages": [],
+          "inputCount": 5,
+          "buttonCount": 4,
+          "formCount": 1,
+          "viewportMeta": "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no",
+          "errors": [],
+          "requestFailures": [],
+          "screenshot": "/tmp/final_state_audit/booking_cancelbooking_after.png",
+          "routeKey": "cancelbooking"
+        },
+        "submitted": {
+          "total": "\"46\"",
+          "price": "\"40\"",
+          "tax": "\"6\"",
+          "hash": "#/24c02x1jad"
+        }
+      },
+      "health_flow_after_step1": {
+        "hash": "#/1ywlxyk2ay",
+        "routeKey": "healthcare_step1",
+        "textBytes": 136,
+        "textPreview": "تامينى EN التأمين الصحي لحاملي الإقامة المميزة معلومات المؤمن لهم هذه الخطوة قيد التطوير وستكون متاحة قريباً. قريباً العودة إلى الرئيسية",
+        "errors": [],
+        "brokenImages": []
+      },
+      "health4_direct": {
+        "hash": "#/1ioz9iq1qc",
+        "routeKey": "healthcare_step4",
+        "textBytes": 1968,
+        "textPreview": "تامينى EN 1 تفاصيل الشركة 2 معلومات المؤمن لهم 3 الإفصاحات الطبية 4 قائمة الأسعار 5 الدفع قائمة عروض الأسعار عروض الأسعار التالية تختلف حسب فئات التأمين للمؤمن لهم وحسب الخدمات والمنافع التى يقدمها التأمين، كما تختلف شبكة التغطية حسب شركة التأمين، يمكنك تصفح معلومات المنتج بجانب كل عرض. اختر أفضل عرض يناسبك شركة المجمو",
+        "errors": [],
+        "brokenImages": []
+      },
+      "health4_after_buy": {
+        "hash": "#/24c02x1jad",
+        "routeKey": "invoice",
+        "textBytes": 582,
+        "textPreview": "تامينى EN تفاصيل السعر صحي المنتج: التأمين الصحي للمجاميع الصغيرة والمتوسطة (منتج 1) عدد المؤمن لهم: 0 المجموع (بدون ضريبة): 300.59 ضريبة القيمة المضافة (15%): 45.09 المبلغ الإجمالي: 345.68 اختر طريقة الدفع 345.68 ر.س tamara قسّمها على 4 دفعات بدون فوائد 86.42 ر.س × 4 رقم البطاقة اسم صاحب البطاقة تاريخ الانتهاء - الشهر",
+        "errors": [],
+        "brokenImages": []
+      },
+      "health3_fixture": {
+        "before": "#/69uq6b11ti",
+        "after": "#/1ioz9iq1qc",
+        "nextEnabled": true
+      }
+    }
+  },
+  "parityMeasured": {
+    "method": "Archived reference DOM snapshots rendered offline with archived reference CSS and local mirrored assets; local app captured at desktop/mobile and AR/EN with deterministic salt and seeded motorAppData; external requests blocked in both to keep deterministic. Screenshot diff is viewport pixel MAE/diff-ratio, not a live reference screenshot.",
+    "domAndScreenshot": {
+      "measured_comparisons": 112,
+      "routes_compared": 28,
+      "avg_class_jaccard": 0.771,
+      "avg_text_jaccard": 0.769,
+      "avg_pixel_diff_ratio": 0.071,
+      "avg_pixel_mae": 7.69,
+      "median_pixel_diff_ratio": 0.0308,
+      "routes_below_0.5_class_jaccard": [
+        "loginflow",
+        "naflogin",
+        "nafotp",
+        "phone",
+        "phoneform",
+        "phoneverify1"
+      ],
+      "routes_below_0.8_text_jaccard": [
+        "cardblocked",
+        "details",
+        "healthcare_step2",
+        "loginflow",
+        "naflogin",
+        "otp",
+        "otperror",
+        "phone",
+        "phoneform",
+        "phoneverify1",
+        "phoneverify2",
+        "pinu",
+        "service_bas",
+        "service_chek",
+        "service_prem",
+        "success_message"
+      ],
+      "routes": {
+        "alinma": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.875,
+          "avg_pixel_diff_ratio": 0.0008,
+          "avg_pixel_mae": 0.1
+        },
+        "banktransfer": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "birthdate": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.917,
+          "avg_text_jaccard": 0.976,
+          "avg_pixel_diff_ratio": 0.0021,
+          "avg_pixel_mae": 0.22
+        },
+        "cancelbooking": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "cardblocked": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.625,
+          "avg_pixel_diff_ratio": 0.0086,
+          "avg_pixel_mae": 1.29
+        },
+        "details": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.683,
+          "avg_text_jaccard": 0.412,
+          "avg_pixel_diff_ratio": 0.0856,
+          "avg_pixel_mae": 11.24
+        },
+        "editbooking": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "healthcare_step1": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.951,
+          "avg_pixel_diff_ratio": 0.021,
+          "avg_pixel_mae": 2.29
+        },
+        "healthcare_step2": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.778,
+          "avg_pixel_diff_ratio": 0.0093,
+          "avg_pixel_mae": 0.68
+        },
+        "healthcare_step3": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "healthcare_step4": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "home": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.074,
+          "avg_pixel_mae": 8.38
+        },
+        "invoice": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback"
+          ]
+        },
+        "ipan": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.935,
+          "avg_text_jaccard": 0.889,
+          "avg_pixel_diff_ratio": 0.0447,
+          "avg_pixel_mae": 3.91
+        },
+        "loginflow": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.095,
+          "avg_text_jaccard": 0.765,
+          "avg_pixel_diff_ratio": 0.0503,
+          "avg_pixel_mae": 3.15
+        },
+        "naflogin": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.08,
+          "avg_text_jaccard": 0.667,
+          "avg_pixel_diff_ratio": 0.071,
+          "avg_pixel_mae": 3.38
+        },
+        "nafotp": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.462,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.0081,
+          "avg_pixel_mae": 0.7
+        },
+        "nafse": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.533,
+          "avg_text_jaccard": 0.9,
+          "avg_pixel_diff_ratio": 0.8676,
+          "avg_pixel_mae": 109.37
+        },
+        "nafthpic": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.0012,
+          "avg_pixel_mae": 0.09
+        },
+        "otp": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.867,
+          "avg_text_jaccard": 0.612,
+          "avg_pixel_diff_ratio": 0.0644,
+          "avg_pixel_mae": 5.37
+        },
+        "otperror": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.7,
+          "avg_pixel_diff_ratio": 0.0132,
+          "avg_pixel_mae": 1.3
+        },
+        "pay": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback",
+            "reference_guarded_home_fallback"
+          ]
+        },
+        "payment_success": {
+          "measured_states": 0,
+          "excluded_reasons": [
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder",
+            "reference_guard_empty_placeholder"
+          ]
+        },
+        "phone": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.421,
+          "avg_text_jaccard": 0.349,
+          "avg_pixel_diff_ratio": 0.0582,
+          "avg_pixel_mae": 7.62
+        },
+        "phoneform": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.421,
+          "avg_text_jaccard": 0.349,
+          "avg_pixel_diff_ratio": 0.0582,
+          "avg_pixel_mae": 7.62
+        },
+        "phonemobily": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.617,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.001,
+          "avg_pixel_mae": 0.16
+        },
+        "phonestc": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.554,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.0089,
+          "avg_pixel_mae": 0.89
+        },
+        "phoneverify1": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.493,
+          "avg_text_jaccard": 0.505,
+          "avg_pixel_diff_ratio": 0.0474,
+          "avg_pixel_mae": 5.16
+        },
+        "phoneverify2": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.896,
+          "avg_text_jaccard": 0.666,
+          "avg_pixel_diff_ratio": 0.0668,
+          "avg_pixel_mae": 7.7
+        },
+        "pinu": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.907,
+          "avg_text_jaccard": 0.6,
+          "avg_pixel_diff_ratio": 0.0737,
+          "avg_pixel_mae": 6.33
+        },
+        "rajlogin": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.897,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.0111,
+          "avg_pixel_mae": 0.81
+        },
+        "service_bas": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.936,
+          "avg_text_jaccard": 0.711,
+          "avg_pixel_diff_ratio": 0.0859,
+          "avg_pixel_mae": 8.98
+        },
+        "service_chek": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.989,
+          "avg_text_jaccard": 0.715,
+          "avg_pixel_diff_ratio": 0.128,
+          "avg_pixel_mae": 5.87
+        },
+        "service_plus": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 1.0,
+          "avg_pixel_diff_ratio": 0.0005,
+          "avg_pixel_mae": 0.06
+        },
+        "service_prem": {
+          "measured_states": 4,
+          "avg_class_jaccard": 0.89,
+          "avg_text_jaccard": 0.742,
+          "avg_pixel_diff_ratio": 0.1245,
+          "avg_pixel_mae": 12.45
+        },
+        "success_message": {
+          "measured_states": 4,
+          "avg_class_jaccard": 1.0,
+          "avg_text_jaccard": 0.75,
+          "avg_pixel_diff_ratio": 0.0018,
+          "avg_pixel_mae": 0.2
+        }
+      }
+    },
+    "localCaptureIntegrity": {
+      "ar": {
+        "routes": 36,
+        "overflow_routes": [],
+        "broken_image_routes": [],
+        "console_error_routes": [
+          "home"
+        ],
+        "request_failure_routes": []
+      },
+      "en": {
+        "routes": 36,
+        "overflow_routes": [],
+        "broken_image_routes": [],
+        "console_error_routes": [
+          "home"
+        ],
+        "request_failure_routes": []
+      },
+      "mobile": {
+        "routes": 36,
+        "overflow_routes": [],
+        "broken_image_routes": [],
+        "console_error_routes": [
+          "home"
+        ],
+        "request_failure_routes": []
+      },
+      "mobile_en": {
+        "routes": 36,
+        "overflow_routes": [],
+        "broken_image_routes": [],
+        "console_error_routes": [
+          "home"
+        ],
+        "request_failure_routes": []
+      }
+    },
+    "css": {
+      "reference_css_bytes": 138076,
+      "local_css_bytes": 235143,
+      "custom_properties": "125/125",
+      "keyframes": "36/36",
+      "media_queries": "16/16",
+      "reference_selectors_approx": 1486,
+      "selectors_present": 1486,
+      "missing_selectors": 0,
+      "local_extra_media_queries": [
+        "(max-width: 639px)",
+        "(max-width: 900px)",
+        "print"
+      ]
+    },
+    "explicitExclusions": {
+      "reference_guard_empty": [
+        "payment_success",
+        "healthcare_step3",
+        "healthcare_step4",
+        "editbooking",
+        "cancelbooking",
+        "banktransfer"
+      ],
+      "reference_guarded_home_fallback": [
+        "invoice",
+        "pay"
+      ],
+      "reason": "These archived reference captures are empty placeholders, capture errors, or home fallback; they cannot be counted as passing DOM/screenshot parity. Local sandbox states were tested separately and classified as inferred reconstruction."
+    },
+    "knownDifferences": [
+      "MUI runtime/emotion class names differ on MUI-origin forms (loginflow/naflogin/phone/phoneverify1 etc).",
+      "Details vehicle summary renders seeded vehicle data while reference seeded capture shows —.",
+      "nafse dynamic QR/phone content differs (high pixel diff).",
+      "Home carousel/banner timing contributes pixel difference.",
+      "Dynamic countdowns/captcha/QR/chat timing lower pixel parity on some routes."
+    ]
+  },
+  "backendContractCompliance": {
+    "auditReport": "docs/audit/backend-reverse-engineering-audit.md",
+    "endpointInventory": "reference/tamencar-vipsa2/audit/backend/endpoints_inventory.json",
+    "endpointCount": 8,
+    "implementedLocalLayer": "apps/client/src/lib/api/{protocol,contracts,local-routes,client}.ts",
+    "apiImplementationDoc": "docs/audit/backend-api-layer.md",
+    "confidenceBoundary": {
+      "directlyConfirmed": [
+        "GET /breinit client request + 4-attempt retry + edge 403 geo_not_allowed",
+        "CORS OPTIONS behavior and cors_not_allowed contract",
+        "POST /api/user/init request schema/method captured with local abort",
+        "Cloudflare edge/TLS/cdn-cgi trace"
+      ],
+      "mediumConfidenceInferredFromPriorClientDecompilation": [
+        "/api/health",
+        "/api/chat/enabled",
+        "/api/vicinfomain/captcha",
+        "/api/vicinfomain/createRequest",
+        "/api/iam",
+        "/socket.io/"
+      ],
+      "notLiveVerified": "All success responses and backend integration remain unverified live due geo 403 from SG; local API layer is local sandbox implementation validated against contracts, not a claim of live backend integration."
+    },
+    "contractTests": {
+      "client_total": 38,
+      "api_contract_new_tests": 23,
+      "motor_guard_tests": 3,
+      "other_client_tests": 12,
+      "server_tests": 5,
+      "admin_tests": 3,
+      "contracts_package_tests": 4
+    },
+    "httpChecks": {
+      "breinit": {
+        "status": 200,
+        "ok": true
+      },
+      "user_init": {
+        "status": 200,
+        "uuidMatch": true,
+        "hasSessionHeader": true,
+        "cookieNames": [
+          "salama_user_uuid",
+          "salama_user_first_visit",
+          "isChatEnabled",
+          "blockedCardPrefixes"
+        ],
+        "browserTimezone": "UTC",
+        "isChatEnabled": true
+      },
+      "user_init_invalid": {
+        "status": 400,
+        "error": "invalid_request"
+      },
+      "user_init_legacy": {
+        "status": 200,
+        "hasUserInfo": true
+      },
+      "health": {
+        "status": 200,
+        "ok": true,
+        "allowIam": false,
+        "legacyMode": "sandbox"
+      },
+      "chat_enabled": {
+        "status": 200,
+        "isChatEnabled": true,
+        "enabled": true
+      },
+      "captcha": {
+        "status": 200,
+        "hasSession": true,
+        "hasUuid": true,
+        "hasDataUrl": true
+      },
+      "vehicle_success": {
+        "status": 200,
+        "vehicleStatus": "success",
+        "hasRequest": true,
+        "rawProvider": "vicinfomain-sandbox"
+      },
+      "vehicle_bad_captcha": {
+        "status": 200,
+        "vehicleStatus": "invalid_captcha",
+        "errorCode": "invalid.recaptcha"
+      },
+      "vehicle_not_found": {
+        "status": 200,
+        "vehicleStatus": "vehicle_not_found",
+        "errorCode": "vehicle.info.does.not.exist"
+      },
+      "iam_login": {
+        "status": 200,
+        "Code": "OK",
+        "Success": true,
+        "hasToken": true,
+        "step": "Otp"
+      },
+      "iam_bad_otp": {
+        "status": 200,
+        "Code": "F025",
+        "Success": false
+      },
+      "iam_unknown_action": {
+        "status": 400
+      }
+    }
+  }
+}

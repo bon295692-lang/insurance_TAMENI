@@ -1,0 +1,4 @@
+{
+ "generated": "2026-12-29T20:27:50.084099+00:00",
+ "notes": "Second safe probe batch: OPTIONS CORS variations, HEAD, /cdn-cgi/trace. No POST/write requests, no auth data."
+}

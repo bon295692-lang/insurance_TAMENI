@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "echo 'client tests: pending'"
+    "test": "node --experimental-strip-types --test tests/payment.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs"
   },
   "dependencies": {
     "@insurance/contracts": "workspace:*",

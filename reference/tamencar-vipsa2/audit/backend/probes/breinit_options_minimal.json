@@ -1,0 +1,35 @@
+{
+ "label": "breinit_options_minimal",
+ "method": "OPTIONS",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0 Safari/537.36",
+  "Accept": "*/*",
+  "Origin": "https://tamencar-vipsa2.web.app",
+  "Access-Control-Request-Method": "GET"
+ },
+ "status": 204,
+ "elapsed_ms": 39.7,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:49 GMT",
+  "Connection": "close",
+  "Access-Control-Allow-Origin": "https://tamencar-vipsa2.web.app",
+  "Vary": "Origin",
+  "Access-Control-Allow-Credentials": "true",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Requested-With, cf-turnstile-response, CF-Turnstile-Token, X-Turnstile-Token, X-Recaptcha-Token, g-recaptcha-response, X-It-Cmetkk, X-Signature, X-CSRF-Token, X-User-UUID, X-Form-Nonce, Cookie, Accept, X-Cf-Ax, X-Cf-Nx, X-Landing-Source, X-Nav-Ref, X-Api-Session-Token, x-edge-fx-k, x-edge-fx-e, x-edge-fx-s",
+  "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+  "Access-Control-Expose-Headers": "X-Api-Session-Token",
+  "Access-Control-Max-Age": "86400",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=iejTH156ZSbTM%2F6PEIhR3yi4VFw5kWQKyqji8pyRx14BjUO%2FFUgSOvlo%2BhBXrMyZaPkplLbG1PuWo0Tae8vcumlNz2JTPDY8%2F25wXYYO1XMzuo%2BtyMLX41eNi3d6rgbKDSKWkPUeeJjfKf8MXOXEqxEfiSdKC2g%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8c3498578e13-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 0,
+ "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+ "body_text": "",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:49.882110+00:00"
+}

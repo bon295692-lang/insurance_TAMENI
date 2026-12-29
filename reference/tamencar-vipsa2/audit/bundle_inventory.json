@@ -1,0 +1,66 @@
+{
+ "files": {
+  "index-B6ijBjLX.js": {
+   "bytes": 3503392,
+   "sha256": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e",
+   "origin": "exact_live",
+   "lines": null
+  },
+  "pretty.js": {
+   "bytes": 5169249,
+   "lines": 102338,
+   "origin": "derived_beautified",
+   "sha256": "cc10c1d2e2bf1586f365eb63580b8a053c3873406fa20987ae5d28a2bcb7dd18"
+  },
+  "index-22_yRkXo.css": {
+   "bytes": 138076,
+   "sha256": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21",
+   "origin": "exact_live"
+  }
+ },
+ "source_maps": {
+  "requested": [
+   "/assets/index-B6ijBjLX.js.map",
+   "/assets/index-22_yRkXo.css.map"
+  ],
+  "result": "both return SPA HTML fallback (HTTP 200 text/html); no source maps available"
+ },
+ "js_chunks_observed": [
+  "/assets/index-B6ijBjLX.js"
+ ],
+ "dynamic_js_chunks_observed": 0,
+ "html_entry": "index.html",
+ "module_loader": "Obfuscated single-bundle runtime with numeric VM/module loader; 971 export slots (0..970), 937 defined exports; 590 module values captured in prior filtered runtime_modules_full.json; full slot inventory in runtime/runtime_exports_index.json.",
+ "runtime_versions": {
+  "react": "18.3.1",
+  "reactDom": "18.3.1-next-f1338f8080-20240426",
+  "globals": {
+   "rq": "function",
+   "u1": "function"
+  }
+ },
+ "router_algorithm": {
+  "salt_key": "bcare_route_salt",
+  "salt_length": 24,
+  "hash": "dual 32-bit FNV over salt|key|bcare, base36 concatenated and sliced to 10 chars",
+  "route_keys": 36,
+  "decoy_paths": 38,
+  "aliases": [
+   "/start",
+   "/renew",
+   "/cartobuy",
+   "/customcard"
+  ]
+ },
+ "obfuscation": "Heavy string/control-flow obfuscation; literal static scan alone is incomplete, so runtime network/DOM evaluation was used.",
+ "libraries_evidence": [
+  "React 18.3.1 (runtime export module 0 version)",
+  "react-dom 18.3.1-next-f1338f8080-20240426 (runtime export module 2 version)",
+  "React Router v6.30.2 / @remix-run/router v1.23.1 (embedded license banners)",
+  "socket.io-client + engine.io embedded client (protocol strings and module code)",
+  "@mui/material components (MuiButton/MuiDialog/MuiDrawer/MuiSelect and other Mui* classes in bundle/runtime)",
+  "lucide icons (lucide lucide-* classes in DOM)",
+  "@mediapipe/tasks-vision@0.10.14 (explicit CDN URL)",
+  "Cloudflare Turnstile explicit script URL; Google reCAPTCHA v3 explicit script URL/site key"
+ ]
+}

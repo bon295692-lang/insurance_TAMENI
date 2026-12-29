@@ -1,0 +1,29 @@
+{
+ "label": "breinit_get_origin_alt",
+ "method": "GET",
+ "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+ "request_headers": {
+  "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+  "Accept": "*/*",
+  "Origin": "https://example.invalid"
+ },
+ "status": 403,
+ "elapsed_ms": 231.8,
+ "response_headers": {
+  "Date": "Tue, 29 Dec 2026 20:27:32 GMT",
+  "Content-Type": "application/json; charset=utf-8",
+  "Content-Length": "107",
+  "Connection": "close",
+  "Report-To": "{\"group\":\"cf-nel\",\"max_age\":604800,\"endpoints\":[{\"url\":\"https://a.nel.cloudflare.com/report/v4?s=82DnpnTENZfLLRGt8dtZtYvGhQ5cqbEkN8Xq4fHJNx6St47l2flsRljoioza9FLb%2BdBTnctNIi6yz%2FyMhMdxScK4Ve6QFV8pGnKdahPjx6vg3LnFDMT%2FObt1sdY6x9JIosDAwaic3EzwE1LeScH7x1OxuxjxxE0%3D\"}]}",
+  "Nel": "{\"report_to\":\"cf-nel\",\"success_fraction\":0.0,\"max_age\":604800}",
+  "Server": "cloudflare",
+  "CF-RAY": "a71b8bc97ce3dce0-SIN",
+  "alt-svc": "h3=\":443\"; ma=86400"
+ },
+ "bytes": 107,
+ "sha256": "def34402a4286be21cf94c9a5341cbecffd76428a27c216507ad2eee7b8c0824",
+ "body_text": "{\"error\":\"geo_not_allowed\",\"message\":\"This service is only available from allowed regions.\",\"country\":\"SG\"}",
+ "body_truncated": false,
+ "error": null,
+ "timestamp": "2026-12-29T20:27:32.918715Z"
+}

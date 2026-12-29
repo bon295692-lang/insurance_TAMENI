@@ -135,4 +135,151 @@ export class AdminController {
   audit(@Query("cursor") cursor?: string, @Query("limit") limit?: string) {
     return this.admins.listAudit(paging(cursor, limit));
   }
+
+  @Get("visitors")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("visitors:read")
+  visitors(@Query("limit") limit?: string, @Query("query") query?: string) {
+    return this.admins.listVisitors({ limit, query });
+  }
+
+  @Get("archived-visitors")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("visitors:read")
+  archivedVisitors(@Query("query") query?: string) {
+    return this.admins.listArchivedVisitors(query);
+  }
+
+  @Patch("visitors/:id")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("visitors:write")
+  updateVisitor(
+    @Param("id") id: string,
+    @Body() body: { action?: string },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.updateVisitor(id, String(body?.action ?? ""), request.adminUser!.id);
+  }
+
+  @Get("forms")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("leads:read")
+  forms(@Query("limit") limit?: string, @Query("visitorId") visitorId?: string, @Query("query") query?: string) {
+    return this.admins.listForms({ limit, visitorId, query } as { limit?: string; visitorId?: string; query?: string });
+  }
+
+  @Get("chat/threads")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("chat:read")
+  chatThreads() {
+    return this.admins.listChatThreads();
+  }
+
+  @Post("chat/threads/:id/messages")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("chat:write")
+  sendChatMessage(
+    @Param("id") id: string,
+    @Body() body: { body?: string },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.sendChatMessage(id, String(body?.body ?? ""), request.adminUser!.id);
+  }
+
+  @Patch("chat/threads/:id")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("chat:write")
+  updateChatThread(@Param("id") id: string, @Body() body: { action?: string }) {
+    return this.admins.updateChatThread(id, String(body?.action ?? ""));
+  }
+
+  @Get("cards")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("payments:read")
+  cards() {
+    return this.admins.listCards();
+  }
+
+  @Get("settings/:key")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("settings:read")
+  getSetting(@Param("key") key: string) {
+    return this.admins.getSiteSetting(key);
+  }
+
+  @Patch("settings/:key")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("settings:write")
+  setSetting(
+    @Param("key") key: string,
+    @Body() body: { value?: unknown },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.setSiteSetting(key, body?.value, request.adminUser!.id);
+  }
+
+  @Get("admins")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("admins:manage")
+  adminsList() {
+    return this.admins.listAdminAccounts();
+  }
+
+  @Post("admins")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("admins:manage")
+  createAdmin(
+    @Body() body: { username?: string; password?: string; role?: string },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.createAdminAccount(
+      { username: String(body?.username ?? ""), password: String(body?.password ?? ""), role: String(body?.role ?? "") },
+      request.adminUser!.id
+    );
+  }
+
+  @Post("admins/:id/delete")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("admins:manage")
+  deleteAdmin(@Param("id") id: string, @Req() request: AdminCookieRequest) {
+    return this.admins.deleteAdminAccount(id, request.adminUser!.id);
+  }
+
+  @Get("admin-sessions")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("admins:manage")
+  adminSessions() {
+    return this.admins.listAdminSessions();
+  }
+
+  @Post("change-password")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("admins:manage")
+  changePassword(
+    @Body() body: { currentPassword?: string; newPassword?: string },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.changeAdminPassword(
+      request.adminUser!.id,
+      String(body?.currentPassword ?? ""),
+      String(body?.newPassword ?? "")
+    );
+  }
+
+  @Get("export")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("settings:read")
+  exportTable(@Query("table") table?: string) {
+    return this.admins.exportTable(String(table ?? ""));
+  }
+
+  @Post("import")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("settings:write")
+  importTable(
+    @Body() body: { table?: string; csv?: string },
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.importTable(String(body?.table ?? ""), String(body?.csv ?? ""), request.adminUser!.id);
+  }
 }

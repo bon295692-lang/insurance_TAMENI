@@ -1,24 +1,76 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
+import { AppChrome } from "@/components/AppChrome";
+import { AppProvider } from "@/components/providers/AppProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {
-    default: "تأميني — عروض تأمين بسيطة",
-    template: "%s | تأميني"
+  title: "تأمين السيارات ",
+  description:
+    "تأمين سيارات إلكتروني: احصل على عرض سعر تأمين السيارة فوراً، تأمين شامل وضد الغير، ومطالبات سريعة عبر التطبيق.  vigilant car insurance for the modern driver.",
+  openGraph: {
+    title: "تأمين السيارات أونلاين ",
+    description:
+      "تأمين سيارات إلكتروني: احصل على عرض سعر تأمين السيارة فوراً، تأمين شامل وضد الغير، ومطالبات سريعة عبر التطبيق.  vigilant car insurance for the modern driver.",
+    type: "website",
+    locale: "ar_AR",
+    siteName: "التامين",
   },
-  description: "منصة رقمية لطلب عروض التأمين على السيارات والصحة ومتابعة الطلب."
+  twitter: {
+    card: "summary_large_image",
+    title: "تأمين السيارات أونلاين ",
+    description:
+      "تأمين سيارات إلكتروني: احصل على عرض سعر تأمين السيارة فوراً، تأمين شامل وضد الغير، ومطالبات سريعة عبر التطبيق.  vigilant car insurance for the modern driver.",
+  },
+  icons: {
+    icon: [{ url: "/vite.svg", type: "image/svg+xml" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a1628",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ar" dir="rtl">
-      <body className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+      <head>
+        <meta httpEquiv="Content-Type" content="text/html; charset=UTF-8" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="googlebot" content="noindex, nofollow, noarchive" />
+        <meta name="bingbot" content="noindex, nofollow, noarchive" />
+        <meta httpEquiv="x-ua-compatible" content="ie=edge" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
+          rel="stylesheet"
+        />
+        <meta httpEquiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+        <meta httpEquiv="Pragma" content="no-cache" />
+        <meta httpEquiv="Expires" content="0" />
+        <meta name="referrer" content="no-referrer" />
+        <meta name="author" content="" />
+        <meta
+          name="keywords"
+          content="تأمين السيارات, تأمين سيارات أونلاين, عرض سعر تأمين السيارة, تأمين شامل, تأمين ضد الغير, أسعار تأمين السيارات, تجديد تأمين السيارة, مطالبات التأمين, أفضل شركة تأمين سيارات, car insurance, online car insurance quote"
+        />
+        <meta property="og:locale:alternate" content="en_US" />
+      </head>
+      <body>
+        <div id="root">
+          <AppProvider>
+            <AppChrome>{children}</AppChrome>
+          </AppProvider>
+        </div>
       </body>
     </html>
   );

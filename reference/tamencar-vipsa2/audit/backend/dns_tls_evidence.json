@@ -1,0 +1,22 @@
+{
+ "host": "doctamworkerme.mysemitgo.workers.dev",
+ "ipv4": [
+  "104.21.83.33",
+  "172.67.211.34",
+  "2606:4700:3034::ac43:d322",
+  "2606:4700:3032::6815:5321"
+ ],
+ "certificate_evidence": {
+  "tls_version": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "x509": [
+   "subject=CN=mysemitgo.workers.dev",
+   "issuer=C=US, O=Let's Encrypt, CN=YE2",
+   "notBefore=Nov 28 02:16:40 2026 GMT",
+   "notAfter=Feb 26 02:16:39 2027 GMT",
+   "X509v3 Subject Alternative Name: ",
+   "    DNS:*.mysemitgo.workers.dev, DNS:mysemitgo.workers.dev"
+  ]
+ },
+ "timestamp": "2026-12-29T20:30:53.925142+00:00"
+}

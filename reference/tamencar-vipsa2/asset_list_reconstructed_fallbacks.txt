@@ -1,0 +1,12 @@
+alinma_bank_logo.png
+bks/alinma.png
+bks/mada.png
+bks/visa-secure.png
+mojaz.png
+mutakamela.png
+nfico.png
+photos/alsagr.png
+photos/arabian_shield.png
+photos/rajhi.png
+photos/tawuniya.png
+photos/wataniya.png

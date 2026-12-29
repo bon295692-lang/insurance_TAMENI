@@ -1,0 +1,460 @@
+{
+ "sourceUrl": "https://tamencar-vipsa2.web.app/",
+ "retrieved": "2026-12-29",
+ "htmlTitle": "تأمين السيارات ",
+ "mainBundle": {
+  "file": "index-B6ijBjLX.js",
+  "bytes": 3503392,
+  "sha256": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e"
+ },
+ "prettyBundle": {
+  "file": "pretty.js",
+  "lines": 102338,
+  "bytes": 5169249,
+  "sha256": "cc10c1d2e2bf1586f365eb63580b8a053c3873406fa20987ae5d28a2bcb7dd18",
+  "origin": "derived beautified copy of index-B6ijBjLX.js"
+ },
+ "stylesheet": {
+  "file": "index-22_yRkXo.css",
+  "bytes": 138076,
+  "sha256": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21",
+  "origin": "exact live host file"
+ },
+ "assets": {
+  "count": 122,
+  "files": [
+   "ALJAZIRA-BURZfAhV.png",
+   "AlSagr-Dgn0hQ9C.png",
+   "Alinma_Tokio-Aqnj-23R.png",
+   "Alsagr-6ujvKg7u.png",
+   "GIG-DD9ScrBB.png",
+   "Liva-C4x7wRFK.png",
+   "MASTERCARD-c-cbvoz1.png",
+   "Mutakamela-CPQrJJcj.png",
+   "Tawuniya-DlWiWuPP.png",
+   "alinma_bank_logo.png",
+   "alrajhi-C4q14rsL.png",
+   "altawneih-DahdIMEz.jpg",
+   "alwataneh-DTZZErG2.png",
+   "amana-RmJBFytx.png",
+   "android-ar.png",
+   "apple2-DCsBAHzw.webp",
+   "arabian_shield-DINa8qH5.png",
+   "bks/Alinma_Bank_Logo.svg",
+   "bks/BANK_AL_JAZIRA.jpg",
+   "bks/MASTERCARD.png",
+   "bks/RIYADBANK.jpg",
+   "bks/Saudi_National_Bank_Logo.svg.png",
+   "bks/alinma.png",
+   "bks/atm-logo.png",
+   "bks/awwal.png",
+   "bks/mada.png",
+   "bks/rajhi.png",
+   "bks/visa-secure.png",
+   "bks/visa.png",
+   "buruj-LNj5m2e8.png",
+   "call.gif",
+   "car-wheels.svg",
+   "cards-DEvwsDKR.webp",
+   "cards-all-BF_GftTO.png",
+   "carloader.svg",
+   "cashback-hero-ar-DaG8FzI2.webp",
+   "cst.png",
+   "custom.svg",
+   "doctor-DvAxE_rX.jpg",
+   "ehsan-mobile-ar-BTfZb8Eu.webp",
+   "face.png",
+   "face_scan_light-DjgwpVbJ.png",
+   "fantasy-mobile-ar-nDd4_-ci.webp",
+   "giftsIcon-CyOIDjPY.svg",
+   "gulf_general-E3-xYRwC.png",
+   "handshake-DxAXnCW1.jpg",
+   "hero-BX9n69Vx.jpg",
+   "homehero.png",
+   "info-icon-jbV8IKzy.webp",
+   "ios-ar.png",
+   "loader.gif",
+   "logo-1-tight.png",
+   "logoraj.png",
+   "mada-with-border-CettaOB4.png",
+   "madaa-BuWw8utV.png",
+   "malath-Ch-bvVjq.png",
+   "medgulf-C96jP4b8.png",
+   "medgulf-sn3wnMCj.png",
+   "mobile.png",
+   "mobily.png",
+   "mobilyy.png",
+   "mojaz-ClokXl7t.webp",
+   "mojaz.png",
+   "motor-english-mobile2.png",
+   "motor_bg_ar-B_gVnE6q.png",
+   "mutakamela.png",
+   "mutasil.png",
+   "myoffer.png",
+   "new.svg",
+   "nfico.png",
+   "nfico.webp",
+   "photos/Allianz.png",
+   "photos/acig.png",
+   "photos/alarabia.webp",
+   "photos/aldera alarabi.webp",
+   "photos/aletihad.png",
+   "photos/aljazira.webp",
+   "photos/almutahida.webp",
+   "photos/alsagr.png",
+   "photos/altawneih.jpg",
+   "photos/alwataneh.png",
+   "photos/amana.jpg",
+   "photos/arabian_shield.png",
+   "photos/buruj.png",
+   "photos/gig.png",
+   "photos/gulf.webp",
+   "photos/liva.jpg",
+   "photos/medgulf.png",
+   "photos/motakamlh.jpg",
+   "photos/rajhi.png",
+   "photos/salamih.webp",
+   "photos/takafl rajhi.jpg",
+   "photos/tawuniya.png",
+   "photos/walaa.jpg",
+   "photos/wataniya.png",
+   "redbull.png",
+   "sa.svg",
+   "salam.png",
+   "salama-HYy6oou0.png",
+   "salama/arrow-right.png",
+   "salamih-vy3h9_Y7.webp",
+   "sequence-number-B6ipz4pK.webp",
+   "smecover-8X3IR4Xr.png",
+   "stc.png",
+   "subort1.webp",
+   "subort2.webp",
+   "takafl rajhi-D8y0-MAU.jpg",
+   "tameeni-hero-ar-DszFcSgK.webp",
+   "tameeni-offers-ar-HpawujAW.webp",
+   "tawuniya-B7IbVaFm.png",
+   "virgin.png",
+   "visa.png",
+   "visaa-ChDn8RQp.png",
+   "walaa-CxGFC8id.jpg",
+   "wataniya-idnhwRQl.png",
+   "why-destination-fdtXqtvs.svg",
+   "why-expertise-DRhVPk-u.svg",
+   "why-first-D-FfG31X.svg",
+   "why-pricing-J0m9TWsG.svg",
+   "why-range-Bns22mNY.svg",
+   "why-transparency-iCTNoDJn.svg",
+   "zain.png"
+  ],
+  "originalExtracted": 110,
+  "reconstructedFallbacks": 12,
+  "originalFormats": {
+   "png": 61,
+   "jpg": 14,
+   "webp": 20,
+   "svg": 13,
+   "gif": 2
+  },
+  "originalsDirectory": "assets/",
+  "reconstructedFallbackDirectory": "reconstructed_html_fallback/assets/",
+  "mirroredUnder": "apps/client/public/assets",
+  "originalMirroredCount": 110,
+  "fallbackMirroredCount": 12,
+  "liveUnavailableLegacyPaths": 12,
+  "repairedLocally": true,
+  "unresolvedManifest": "unresolved_assets.json",
+  "originalsList": "asset_list_originals.txt",
+  "reconstructedList": "asset_list_reconstructed_fallbacks.txt",
+  "allPathsList": "asset_list.txt",
+  "inventory": "audit/asset_inventory.json",
+  "provenanceNote": "assets/ contains only 110 original binaries downloaded from the live host (SHA-256 verified against the public mirror). 12 legacy paths return SPA HTML on the live host; their local compatibility files are separate under reconstructed_html_fallback/ and flagged as reconstructed, not originals.",
+  "inventoryRows": 202
+ },
+ "routes": {
+  "count": 36,
+  "shortAliases": [
+   "/start",
+   "/renew",
+   "/cartobuy",
+   "/customcard"
+  ],
+  "trapPaths": 38
+ },
+ "hashRouter": {
+  "saltKey": "bcare_route_salt",
+  "saltLength": 24,
+  "tokenAlgorithm": "dual-32-bit FNV accumulators over salt|key|bcare, base36 concatenation, sliced to 10 chars"
+ },
+ "translations": {
+  "entries": 373,
+  "clientEntries": 379,
+  "addedToClient": 50,
+  "clientMissingReferenceKeys": 0
+ },
+ "runtimeDataModules": [
+  "678 (translations)",
+  "684-693 (route helpers)",
+  "945 (insurance types)",
+  "956 (FAQ)",
+  "957 (banners)",
+  "958 (products)",
+  "959 (coverage cards)",
+  "960 (why items)"
+ ],
+ "viteIcon": {
+  "file": "vite.svg",
+  "bytes": 1497,
+  "source": "create-vite template favicon"
+ },
+ "runtimeModulesFull": {
+  "file": "runtime_modules_full.json",
+  "modulesArchived": 937,
+  "legacyValueEntriesPreserved": 590,
+  "metadataOnlyEntriesAdded": 347,
+  "exportSlots": 971,
+  "undefinedSlots": 34,
+  "legacyValuesBackup": "runtime/runtime_modules_values_legacy_590.json",
+  "note": "Updated additively: original 590 filtered value entries preserved; metadata-only entries added for remaining defined exports from runtime/runtime_exports_index.json."
+ },
+ "domSnapshots": {
+  "canonicalDirectory": "dom/",
+  "canonicalRoutes": 36,
+  "canonicalSummary": "dom/_summary.json",
+  "freshCaptureTotalHtmlFiles": 198,
+  "freshCaptureStates": {
+   "legacy_canonical": 36,
+   "fresh_desktop_ar": 36,
+   "fresh_desktop_en": 36,
+   "fresh_mobile_ar": 36,
+   "fresh_mobile_en": 36,
+   "fresh_state_variant": 18
+  },
+  "freshDirectories": [
+   "dom/ar/",
+   "dom/en/",
+   "dom/mobile/",
+   "dom/mobile_en/",
+   "dom/states/"
+  ],
+  "freshRouteStateSummary": "dom/reference_route_state_summary.json",
+  "renderedRoutesInFreshCapture": 30,
+  "emptyGuardRoutesInFreshCapture": [
+   "payment_success",
+   "healthcare_step3",
+   "healthcare_step4",
+   "editbooking",
+   "cancelbooking",
+   "banktransfer"
+  ],
+  "inventory": "audit/dom_inventory.json",
+  "note": "Legacy canonical 36-route snapshots preserved; new captures add authenticated-seed desktop Arabic/English, mobile Arabic/English, and loginflow state variants. Route guards render empty/placeholder or home fallback for some payment/booking states; documented in route_resource_inventory.json."
+ },
+ "liveIndexHtml": {
+  "file": "index.html",
+  "bytes": 3407,
+  "sha256": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0",
+  "title": "تأمين السيارات ",
+  "origin": "exact live host file"
+ },
+ "secondPassUpdates": {
+  "date": "2026-12-29",
+  "cssChangedSharedRules": 45,
+  "cssMissingSelectorsAppended": 7,
+  "headMetaTagsAligned": 28,
+  "dedicatedPlusServicePage": true,
+  "domMetricsSnapshot": "36 reference routes captured; text similarity >=0.97 on all non-MUI/custom test pages except documented data-dependent details state"
+ },
+ "auditPass": {
+  "date": "2026-12-29",
+  "scope": "Fresh from-scratch final extraction and audit of https://tamencar-vipsa2.web.app/ including live network crawl, mounted runtime capture of 36 routes plus state variants, DOM/CSS/bundle/runtime analysis, fresh downloads, SHA-256 comparisons, inline extraction, and automated completeness verification.",
+  "centralInventoryRows": 202
+ },
+ "rootFiles": {
+  "count": 2,
+  "files": [
+   "favicon.svg",
+   "robots.txt"
+  ],
+  "directory": "root/",
+  "details": [
+   {
+    "path": "/favicon.svg",
+    "bytes": 9522,
+    "sha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+    "local_path": "insurance_TAMENI/reference/tamencar-vipsa2/root/favicon.svg"
+   },
+   {
+    "path": "/robots.txt",
+    "bytes": 1014,
+    "sha256": "83fb7cee1443035ebf0cdd7e9cdc0646207c9834e70d34f36640783eb626cb47",
+    "local_path": "insurance_TAMENI/reference/tamencar-vipsa2/root/robots.txt"
+   }
+  ]
+ },
+ "fonts": {
+  "googleFontsCssFiles": 4,
+  "googleFontsFaceRecords": 75,
+  "uniqueWoff2Files": 40,
+  "families": [
+   "Cairo",
+   "IBM Plex Sans Arabic",
+   "Noto Kufi Arabic",
+   "Readex Pro"
+  ],
+  "cssDirectory": "stylesheets/google-fonts/",
+  "fontDirectory": "fonts/google/",
+  "totalUniqueFontBytes": 891264,
+  "inventory": "audit/fonts_inventory.json"
+ },
+ "inline": {
+  "uniqueInlineSvgs": 61,
+  "inlineSvgOccurrences": 1950,
+  "uniqueDataUris": 8,
+  "dataUriOccurrences": 19,
+  "ignoredPartialFragments": 1,
+  "svgDirectory": "inline/svg/",
+  "dataUriDirectory": "inline/data_uri/",
+  "inventory": "inline/inline_inventory.json"
+ },
+ "css": {
+  "file": "index-22_yRkXo.css",
+  "bytes": 138076,
+  "approxRules": 1698,
+  "approxSelectors": 864,
+  "keyframes": 37,
+  "mediaQueries": 40,
+  "imports": [
+   "@import\"https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@100..900&display=swap\";",
+   "@import\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@100;"
+  ],
+  "fontFaceInBundleCss": 0,
+  "customProperties": 125,
+  "inventory": "audit/css_inventory.json",
+  "keyframesFile": "audit/css_keyframes.json",
+  "selectorsFile": "audit/css_selectors.json"
+ },
+ "runtimeExportsIndex": {
+  "file": "runtime/runtime_exports_index.json",
+  "exportSlots": 971,
+  "definedExports": 937,
+  "undefinedSlots": 34,
+  "capturedModuleValuesLegacy": 590,
+  "helperFile": "runtime/exports_map_audit_helper.js",
+  "helperNote": "Audit harness helper, not an original site file."
+ },
+ "bundleInventory": {
+  "file": "audit/bundle_inventory.json",
+  "jsChunksObserved": [
+   "/assets/index-B6ijBjLX.js"
+  ],
+  "dynamicJsChunksObserved": 0,
+  "sourceMaps": "not available (live .map requests return SPA HTML)",
+  "obfuscation": "heavy obfuscated single-chunk production bundle; literal static scan alone incomplete",
+  "reactVersion": "18.3.1",
+  "reactDomVersion": "18.3.1-next-f1338f8080-20240426"
+ },
+ "inventories": {
+  "assetInventory": "audit/asset_inventory.json",
+  "assetInventoryCsv": "audit/asset_inventory.csv",
+  "assetInventoryMd": "audit/asset_inventory.md",
+  "fontsInventory": "audit/fonts_inventory.json",
+  "cssInventory": "audit/css_inventory.json",
+  "bundleInventory": "audit/bundle_inventory.json",
+  "dependencyInventory": "audit/dependency_inventory.json",
+  "externalResourcesInventory": "audit/external_resources_inventory.json",
+  "routeResourceInventory": "audit/route_resource_inventory.json",
+  "routeResourceCsv": "audit/route_resource_inventory.csv",
+  "componentInventory": "audit/component_inventory.json",
+  "domInventory": "audit/dom_inventory.json",
+  "inlineInventory": "inline/inline_inventory.json",
+  "duplicateReport": "audit/duplicate_report.json",
+  "corruptCheckReport": "audit/corrupt_check_report.json",
+  "completenessAudit": "audit/completeness_audit.json",
+  "completenessAuditMd": "audit/completeness_audit.md",
+  "extractionAuditReport": "audit/extraction_audit_report.md",
+  "assetInventoryRows": 202
+ },
+ "externalResources": {
+  "capturedLiveResponses": 15,
+  "archivedBodies": 14,
+  "referencedDomains": {
+   "cdn.jsdelivr.net": 1,
+   "challenges.cloudflare.com": 1,
+   "doctamworkerme.mysemitgo.workers.dev": 2,
+   "fonts.googleapis.com": 5,
+   "fonts.gstatic.com": 1,
+   "mojaz.com.sa": 1,
+   "mui.com": 1,
+   "storage.googleapis.com": 1
+  },
+  "directory": "external/live_capture/",
+  "inventory": "audit/external_resources_inventory.json",
+  "note": "Includes third-party responses from Google Fonts, Google reCAPTCHA, and other external hosts observed on the live page; dynamic external requests may change over time.",
+  "downloadedReferencedResources": 7,
+  "totalArchivedExternalBodies": 21,
+  "referencedDownloadDirectory": "external/referenced/"
+ },
+ "automatedAudit": {
+  "script": "tools/audit/verify_reference_archive.py",
+  "overallStatus": "pass_with_documented_unavailable_legacy_path",
+  "failedChecks": [
+   "used_reference_assets_original_completion"
+  ],
+  "summaryStats": {
+   "asset_candidates": 122,
+   "original_assets": 110,
+   "reconstructed_fallback_assets": 12,
+   "root_original_files": 2,
+   "font_files": 40,
+   "font_face_records": 75,
+   "inline_svgs": 61,
+   "inline_data_uris": 8,
+   "dom_files": 198,
+   "routes": 36
+  },
+  "documentedGap": "One observed reference asset path (/assets/bks/mada.png) has no original binary because the live reference host itself returns the SPA index.html; local compatibility fallback is reconstructed and flagged. 11 additional legacy paths are likewise unavailable originals.",
+  "renderedUsedAssetOriginalCompletionPercent": 98.81,
+  "allLegacyPathsOriginalCompletionPercent": 90.16
+ },
+ "provenance": {
+  "original_host_files": [
+   "assets/** (110 originals)",
+   "root/favicon.svg",
+   "root/robots.txt",
+   "index.html",
+   "index-B6ijBjLX.js",
+   "index-22_yRkXo.css",
+   "stylesheets/google-fonts/*.css (4)",
+   "fonts/google/** (40 unique woff2)",
+   "external/live_capture/** (14 captured third-party bodies)"
+  ],
+  "reconstructed_local_fallbacks": [
+   "reconstructed_html_fallback/assets/** (12 files)",
+   "reconstructed_html_fallback/vite.svg",
+   "reference/tamencar-vipsa2/vite.svg (legacy stored reconstruction; local public mirror)"
+  ],
+  "derived_extraction_artifacts": [
+   "pretty.js",
+   "strings.json",
+   "runtime_modules_full.json",
+   "runtime_data_modules.json",
+   "runtime/runtime_exports_index.json",
+   "audit/**",
+   "inline/**",
+   "dom/ar|en|mobile|mobile_en|states (fresh captured DOM, exact browser-rendered snapshots)"
+  ],
+  "local_rebuild_source": "apps/client/src/** is a separate TypeScript/Next.js reconstruction; original reference source code is not available (only obfuscated production bundle). No local file is claimed to be original reference source."
+ },
+ "backendAudit": {
+  "date": "2026-12-29",
+  "target": "https://doctamworkerme.mysemitgo.workers.dev",
+  "endpoint": "/breinit",
+  "report": "docs/audit/backend-reverse-engineering-audit.md",
+  "archiveCopy": "reference/tamencar-vipsa2/audit/backend/backend-reverse-engineering-audit.md",
+  "evidenceDirectory": "reference/tamencar-vipsa2/audit/backend/",
+  "endpointsInventory": "reference/tamencar-vipsa2/audit/backend/endpoints_inventory.json",
+  "evidenceIndex": "reference/tamencar-vipsa2/audit/backend/evidence_index.json",
+  "liveFinding": "From test environment (SG) non-OPTIONS requests are blocked with 403 geo_not_allowed before routing; CORS preflight returns 204 for allowed origin; current site bundle observes GET /breinit (4 retry attempts) and, when locally mocked success, POST /api/user/init (request intercepted/aborted, never sent). No write requests were sent; no auth/geo bypass attempted.",
+  "classifiedFindings": "Cloudflare Workers edge + CORS allowlist + geo restriction confirmed; API paths /api/health, /api/chat/enabled, /api/vicinfomain/captcha, /api/vicinfomain/createRequest, /api/iam, /socket.io from prior public client decompilation (medium confidence); DB bindings/framework/entry point unverified."
+ }
+}

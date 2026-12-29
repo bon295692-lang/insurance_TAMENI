@@ -1,0 +1,76 @@
+{
+ "apiLogs": [
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+   "headers": {
+    "accept": "*/*",
+    "accept-language": "ar-SA",
+    "origin": "https://tamencar-vipsa2.web.app",
+    "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+    "sec-ch-ua": "\"HeadlessChrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Linux\""
+   },
+   "postData": null,
+   "resourceType": "fetch"
+  },
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+   "headers": {
+    "accept": "*/*",
+    "accept-language": "ar-SA",
+    "origin": "https://tamencar-vipsa2.web.app",
+    "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+    "sec-ch-ua": "\"HeadlessChrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Linux\""
+   },
+   "postData": null,
+   "resourceType": "fetch"
+  },
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit",
+   "headers": {
+    "accept": "*/*",
+    "accept-language": "ar-SA",
+    "origin": "https://tamencar-vipsa2.web.app",
+    "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.6778.33 Safari/537.36",
+    "sec-ch-ua": "\"HeadlessChrome\";v=\"131\", \"Chromium\";v=\"131\", \"Not_A Brand\";v=\"24\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Linux\""
+   },
+   "postData": null,
+   "resourceType": "fetch"
+  }
+ ],
+ "requests": [
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit"
+  },
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit"
+  },
+  {
+   "method": "GET",
+   "url": "https://doctamworkerme.mysemitgo.workers.dev/breinit"
+  }
+ ],
+ "errors": [],
+ "bodyText": "",
+ "cookies": [
+  {
+   "name": "_GRECAPTCHA",
+   "domain": "www.google.com",
+   "path": "/recaptcha",
+   "httpOnly": true,
+   "secure": true,
+   "sameSite": "None",
+   "expires": 1814128148
+  }
+ ]
+}
