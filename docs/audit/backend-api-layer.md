@@ -82,3 +82,11 @@ Verification performed for this implementation:
 | `/socket.io/` | Medium-confidence prior client decompilation | Payload schemas only; local realtime sandbox unchanged |
 
 Live backend success responses remain unverified: a normal public reference load on 2026-12-29 issued four `/breinit` requests and each returned `403 geo_not_allowed` from `SG`. Contract tests (23 API contract/client tests + 3 motor-guard tests + 12 existing client tests = 38 client tests) and local HTTP checks pass, but this is local sandbox contract compliance, not live backend integration. See `docs/audit/final-extraction-parity-closure.md` and `docs/audit/final-closure-evidence.json`.
+
+## Backend integration closure additions (2026-12-29)
+
+- `endpoint-matrix.ts` now links every `API_ENDPOINTS` key to its audit confidence (`Confirmed`/`Inferred`/`Unverified`), implementation files and test files; validated by `tests/endpoint-matrix.test.mjs`.
+- Added independent IAM action/error-envelope/boundary tests (`tests/iam-actions.test.mjs`, `tests/api-error-envelopes.test.mjs`), deterministic retry/timeout/session-token lifecycle tests (`tests/api-resilience.test.mjs` via injectable `sleepImpl` + mocked clock/fetch), and local handler bridge flow (`tests/backend-flow.test.mjs`).
+- Hardened client/handlers: non-retryable 4xx and `ApiContractError` now stop immediately in `initUser`; `chatEnabled` goes through the shared request/header/timeout/token pipeline; `ApiHttpError` JSON fallback message uses `HTTP <status>`; error schemas trim whitespace; null/scalar bodies return 400 envelopes in IAM/vehicle handlers.
+- Client suite is now **74 tests** (payment 7, routes 6, motor-guard 3, api-contracts 23, iam-actions 10, api-error-envelopes 8, api-resilience 12, endpoint-matrix 4, backend-flow 1).
+- Authorized external environment integration remains **blocked/not completed**: no authorized test URL/region/origin/credentials/CAPTCHA allowlist/provider adapters were available. Safe gated preflight: `tools/audit/authorized_env_preflight.mjs`; no geo/auth/CAPTCHA bypass or live write was attempted. Full evidence: `docs/audit/backend-integration-closure.md` and `docs/audit/backend-integration-closure-evidence.json`.

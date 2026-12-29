@@ -48,6 +48,8 @@ export interface InsuranceApiClientOptions {
   breinitRetryDelaysMs?: readonly number[];
   initRetryDelaysMs?: readonly number[];
   initAttempts?: number;
+  /** Injectable wait function for deterministic retry tests (defaults to setTimeout). */
+  sleepImpl?: (ms: number) => Promise<void> | void;
 }
 
 export class ApiHttpError extends Error {
@@ -161,6 +163,7 @@ export class InsuranceApiClient {
   private readonly breinitDelays: readonly number[];
   private readonly initDelays: readonly number[];
   private readonly initAttempts: number;
+  private readonly sleep: (ms: number) => Promise<void>;
 
   constructor(options: InsuranceApiClientOptions = {}) {
     this.baseUrl = String(options.baseUrl ?? "").replace(/\/+$/, "");
@@ -175,6 +178,10 @@ export class InsuranceApiClient {
     this.breinitDelays = options.breinitRetryDelaysMs ?? BREINIT_RETRY_DELAYS_MS;
     this.initDelays = options.initRetryDelaysMs ?? USER_INIT_RETRY_DELAYS_MS;
     this.initAttempts = Math.max(1, options.initAttempts ?? 4);
+    this.sleep = async (ms: number) => {
+      if (options.sleepImpl) await options.sleepImpl(ms);
+      else await delay(ms);
+    };
   }
 
   private url(path: string): string {
@@ -260,12 +267,18 @@ export class InsuranceApiClient {
   private async parseError(response: Response): Promise<ApiHttpError> {
     const text = await response.text().catch(() => "");
     let body: unknown = text;
+    let parsedJson = false;
     try {
       body = text ? JSON.parse(text) : null;
+      parsedJson = true;
     } catch {
       /* keep text */
     }
-    return new ApiHttpError(response.status, body, text || undefined);
+    return new ApiHttpError(
+      response.status,
+      body,
+      parsedJson ? undefined : text || undefined,
+    );
   }
 
   private async requestJson<T extends ZodTypeAny>(
@@ -294,7 +307,7 @@ export class InsuranceApiClient {
     const attempts = Math.max(1, this.breinitDelays.length || 4);
     for (let index = 0; index < attempts; index += 1) {
       if (index > 0) {
-        await delay(this.breinitDelays[Math.min(index, this.breinitDelays.length - 1)] ?? 0);
+        await this.sleep(this.breinitDelays[Math.min(index, this.breinitDelays.length - 1)] ?? 0);
       }
       try {
         const response = await this.fetchWithTimeout(
@@ -335,7 +348,7 @@ export class InsuranceApiClient {
     let lastError: unknown = null;
     for (let attempt = 0; attempt < this.initAttempts; attempt += 1) {
       if (attempt > 0) {
-        await delay(this.initDelays[Math.min(attempt, this.initDelays.length - 1)] ?? 0);
+        await this.sleep(this.initDelays[Math.min(attempt, this.initDelays.length - 1)] ?? 0);
       }
       try {
         const response = await this.fetchWithTimeout(
@@ -353,7 +366,15 @@ export class InsuranceApiClient {
         );
         this.captureSessionToken(response);
         if (response.ok) {
-          const payload: unknown = await response.json();
+          const text = await response.text();
+          let payload: unknown;
+          try {
+            payload = text ? JSON.parse(text) : null;
+          } catch {
+            throw new ApiContractError(API_ENDPOINTS.userInit, {
+              message: "Response is not valid JSON",
+            });
+          }
           return parseWithSchema(UserInitResponseSchema, payload, API_ENDPOINTS.userInit);
         }
         const error = await this.parseError(response);
@@ -366,9 +387,11 @@ export class InsuranceApiClient {
           if (attempt < this.initAttempts - 1) continue;
         }
         if (error.code === "geo_not_allowed" || error.code === "country_not_allowed") throw error;
+        if (error.status < 500 && error.status !== 429 && error.status !== 403) throw error;
         if (attempt < this.initAttempts - 1) continue;
       } catch (error) {
         lastError = error;
+        if (error instanceof ApiContractError) throw error;
         if (error instanceof ApiHttpError) {
           if (error.code === "geo_not_allowed" || error.code === "country_not_allowed") throw error;
           if (error.status < 500 && error.status !== 429 && error.status !== 403) throw error;
@@ -391,15 +414,12 @@ export class InsuranceApiClient {
 
   /** POST /api/chat/enabled (no body, matching the client contract). */
   async chatEnabled(): Promise<ChatEnabledResponse> {
-    const headers = new Headers({ "content-type": "application/json" });
-    const response = await this.fetchWithTimeout(
+    const parsed = await this.requestJson(
       API_ENDPOINTS.chatEnabled,
-      { method: "POST", headers, body: undefined, credentials: "same-origin" },
-      this.timeoutMs,
+      { method: "POST", body: undefined },
+      ChatEnabledResponseSchema,
+      { jsonBody: true, recaptchaAction: "api_init" },
     );
-    if (!response.ok) throw await this.parseError(response);
-    const payload: unknown = await response.json();
-    const parsed = parseWithSchema(ChatEnabledResponseSchema, payload, API_ENDPOINTS.chatEnabled);
     return { ...parsed, isChatEnabled: normalizeChatFlag(parsed.isChatEnabled) };
   }
 

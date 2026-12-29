@@ -308,7 +308,14 @@ function deriveVehicle(sequenceNumber: string, extra: Record<string, unknown>): 
 export async function handleCreateRequestPost(request: Request): Promise<Response> {
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw: unknown = await request.json();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return jsonResponse(
+        { status: "failed", errorCode: "invalid.request", message: "طلب غير صالح" },
+        400,
+      );
+    }
+    body = raw as Record<string, unknown>;
   } catch {
     return jsonResponse({ status: "failed", errorCode: "invalid.request", message: "طلب غير صالح" }, 400);
   }
@@ -456,7 +463,11 @@ export function handleIamGet(): Response {
 export async function handleIamPost(request: Request): Promise<Response> {
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw: unknown = await request.json();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      return jsonResponse({ error: "الغلاف (envelope) مطلوب" }, 400);
+    }
+    body = raw as Record<string, unknown>;
   } catch {
     return jsonResponse({ error: "طلب غير صالح" }, 400);
   }

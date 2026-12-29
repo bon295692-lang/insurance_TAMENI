@@ -575,15 +575,14 @@
    "lint": "pass",
    "test": "pass",
    "build": "pass",
-   "clientTests": 38,
    "contractsTests": 4,
    "adminTests": 3,
+   "clientTests": 74,
    "serverTests": 5,
    "releaseCheck": "pass (46 OK, 0 browser errors)",
    "routeSmoke": "pass (36 routes, 0 JS errors)",
-   "assetHttp": "pass (122/122, 0 mismatches)",
-   "apiHttp": "pass (local sandbox contracts)",
-   "archiveVerifier": "pass_with_documented_unavailable_legacy_path"
+   "localApiHttp": "pass (13 scenarios)",
+   "browserE2E": "pass (3/3 scenarios, 0 browser errors)"
   },
   "backendIntegration": {
    "contractLayer": "implemented and local tests pass",
@@ -612,11 +611,11 @@
    "cssParity": "measured_reference_coverage_complete_plus_additions",
    "screenshotParity": "partial_measured_vs_offline_reference_render",
    "functionalParity": "local_sandbox_verified_real_adapters_absent",
-   "backendContractReconstruction": "completed_local_contract_layer_confidence_separated",
-   "liveBackendIntegration": "not_verified_blocked_by_geo_restriction",
-   "automatedRegression": "pass",
+   "backendContractReconstruction": "completed_local_contract_layer_confidence_linked_and_tested_74_client_tests",
+   "liveBackendIntegration": "not_verified_blocked_by_geo_restriction_and_missing_authorized_test_env",
+   "automatedRegression": "pass (typecheck/lint/test/build; 74 client tests; release 46 OK; 36-route smoke; 3/3 local browser E2E)",
    "githubSynchronization": "blocked_remote_write_authentication_new_commit_not_published",
-   "productionReadiness": "not_production_ready"
+   "productionReadiness": "not_production_ready_external_providers_and_authorized_test_env_missing"
   },
   "hundredPercentReferenceEquivalent": false,
   "githubCheckpoint": {
@@ -667,6 +666,393 @@
     "newCommitCiStatus": "not_triggered_not_verified_commit_not_pushed"
    },
    "conclusion": "GitHub synchronization blocked on remote write authentication; local commit ready; no push or new CI success claimed."
+  },
+  "backendIntegrationClosure": {
+   "report": "docs/audit/backend-integration-closure.md",
+   "evidence": "docs/audit/backend-integration-closure-evidence.json",
+   "endpointConfidenceSummary": {
+    "auditConfidenceCounts": {
+     "confirmed": 2,
+     "inferred": 6,
+     "unverified": 0
+    },
+    "liveResponseConfidenceCounts": {
+     "confirmed": 0,
+     "inferred": 0,
+     "unverified": 8
+    },
+    "confirmedEndpoints": [
+     "breinit",
+     "userInit"
+    ],
+    "inferredEndpoints": [
+     "health",
+     "chatEnabled",
+     "captcha",
+     "vehicleCreateRequest",
+     "iam",
+     "socketIo"
+    ],
+    "unverifiedLiveResponses": [
+     "breinit",
+     "userInit",
+     "health",
+     "chatEnabled",
+     "captcha",
+     "vehicleCreateRequest",
+     "iam",
+     "socketIo"
+    ]
+   },
+   "endpointMatrixTestValidated": true,
+   "localE2E": {
+    "initialization": true,
+    "loginIam": true,
+    "vehicleOrderPaymentSandbox": true,
+    "browserErrors": 0
+   },
+   "externalAuthorizedEnvironment": "blocked_pending_authorized_environment",
+   "clientTests": 74,
+   "regressionPass": true
+  }
+ },
+ "backendIntegrationClosure": {
+  "date": "2026-12-29",
+  "report": "docs/audit/backend-integration-closure.md",
+  "evidence": "docs/audit/backend-integration-closure-evidence.json",
+  "endpointConfidenceMatrix": "apps/client/src/lib/api/endpoint-matrix.ts",
+  "endpointConfidenceSummary": {
+   "auditConfidenceCounts": {
+    "confirmed": 2,
+    "inferred": 6,
+    "unverified": 0
+   },
+   "liveResponseConfidenceCounts": {
+    "confirmed": 0,
+    "inferred": 0,
+    "unverified": 8
+   },
+   "confirmedEndpoints": [
+    "breinit",
+    "userInit"
+   ],
+   "inferredEndpoints": [
+    "health",
+    "chatEnabled",
+    "captcha",
+    "vehicleCreateRequest",
+    "iam",
+    "socketIo"
+   ],
+   "unverifiedLiveResponses": [
+    "breinit",
+    "userInit",
+    "health",
+    "chatEnabled",
+    "captcha",
+    "vehicleCreateRequest",
+    "iam",
+    "socketIo"
+   ]
+  },
+  "tests": {
+   "clientTotal": 74,
+   "breakdown": {
+    "payment": 7,
+    "routes": 6,
+    "motor-guard": 3,
+    "api-contracts": 23,
+    "iam-actions": 10,
+    "api-error-envelopes": 8,
+    "api-resilience": 12,
+    "endpoint-matrix": 4,
+    "backend-flow": 1
+   },
+   "workspaceTotals": {
+    "contracts": 4,
+    "admin": 3,
+    "client": 74,
+    "server": 5
+   },
+   "iamActionsIndependentlyCovered": [
+    "SubmitLogin",
+    "SubmitOtp",
+    "SubmitPinActivation",
+    "SubmitFaceActivation",
+    "GetSpRequests",
+    "AcceptSpRequest"
+   ],
+   "errorEnvelopesCovered": [
+    "geo_not_allowed",
+    "country_not_allowed",
+    "cors_not_allowed",
+    "api_error_body trimmed boundaries",
+    "user_init invalid_request malformed/scalar/missing/negative/fractional/extra",
+    "vehicle invalid.request/invalid.data/invalid_captcha/invalid.sequence.number/vehicle.info.does.not.exist",
+    "IAM HTTP malformed/missing envelope/invalid envelope/unknown action/invalid parameters",
+    "IAM business failure envelopes 400-B003/F025/400-B055",
+    "client ApiHttpError JSON/text/empty/malformed and ApiContractError non-retry"
+   ],
+   "resilienceCovered": [
+    "breinit 400/900/1500ms retry schedule",
+    "initUser 400/800/1200ms retry schedule",
+    "non-retryable 4xx immediate stop",
+    "geo/country immediate stop",
+    "network/5xx/429 exhaustion",
+    "health timeout abort + timer cleanup",
+    "initUser initTimeoutMs timeout",
+    "session token capture/attach/refresh/clear/default storage",
+    "recaptcha gating"
+   ],
+   "localBackendFlowTest": "apps/client/tests/backend-flow.test.mjs"
+  },
+  "localEndToEnd": {
+   "initialization": {
+    "hash": "#/",
+    "title": "تأمين السيارات",
+    "sessionStorage": {
+     "salama_api_session_token": true,
+     "salama_csrf_token": false
+    },
+    "localStorage": {
+     "salama_user_uuid": true,
+     "salama_client_uuid": true
+    },
+    "cookies": [
+     "blockedCardPrefixes",
+     "isChatEnabled",
+     "salama_user_first_visit",
+     "salama_user_uuid"
+    ],
+    "network": [
+     {
+      "path": "/breinit",
+      "method": "GET",
+      "status": 200,
+      "ok": true
+     },
+     {
+      "path": "/api/user/init",
+      "method": "POST",
+      "status": 200,
+      "hasSessionHeader": true,
+      "hasUserInfo": true,
+      "isChatEnabled": true
+     }
+    ],
+    "errors": [],
+    "requestFailures": [],
+    "ok": true
+   },
+   "login": {
+    "steps": [
+     {
+      "step": "login",
+      "hash": "#/5k3qbv1nn5?step=login"
+     },
+     {
+      "step": "otp",
+      "hash": "#/5k3qbv1nn5?step=otp"
+     },
+     {
+      "step": "pin",
+      "hash": "#/5k3qbv1nn5?step=requests",
+      "defaultPin": "1234"
+     },
+     {
+      "step": "face_success",
+      "hash": "#/5k3qbv1nn5?step=success",
+      "successText": true
+     }
+    ],
+    "localSessionStored": true,
+    "iamNetwork": [
+     {
+      "path": "/api/iam",
+      "method": "POST",
+      "status": 200,
+      "action": "SubmitLogin",
+      "requestAction": "SubmitLogin",
+      "code": "OK",
+      "success": true
+     },
+     {
+      "path": "/api/iam",
+      "method": "POST",
+      "status": 200,
+      "action": "SubmitOtp",
+      "requestAction": "SubmitOtp",
+      "code": "OK",
+      "success": true
+     },
+     {
+      "path": "/api/iam",
+      "method": "POST",
+      "status": 200,
+      "action": "SubmitPinActivation",
+      "requestAction": "SubmitPinActivation",
+      "code": "OK",
+      "success": true
+     },
+     {
+      "path": "/api/iam",
+      "method": "POST",
+      "status": 200,
+      "action": "SubmitFaceActivation",
+      "requestAction": "SubmitFaceActivation",
+      "code": "OK",
+      "success": true
+     }
+    ],
+    "errors": [],
+    "requestFailures": [],
+    "ok": true
+   },
+   "motor_order_payment": {
+    "steps": [
+     {
+      "step": "start_alias",
+      "hash": "#/bg755dvqer"
+     },
+     {
+      "step": "details",
+      "hash": "#/1qt1crw1cy",
+      "ok": true
+     },
+     {
+      "step": "service",
+      "hash": "#/7yj7a81ity",
+      "buyButtons": 19
+     },
+     {
+      "step": "pay",
+      "hash": "#/141aos1i9l",
+      "hasCardForm": true,
+      "bodyPreview": "تامينى EN تفاصيل السعر ضد الغير فترة التأمين: تاريخ البداية: 29 ديسمبر 2026 تاريخ الانتهاء: 29 ديسمبر 2027 الخدمات المختارة: تغطية الحوادث الشخصية للسائق تغطية الحوادث الشخصية للركاب القسط الأساسي: 499.00 خصم عدم وجود مطالبات (20%): -99.80 "
+     },
+     {
+      "step": "payment_to_otp",
+      "hash": "#/11jan0317c",
+      "hasOtp": true
+     },
+     {
+      "step": "after_otp",
+      "hash": "#/pfj4ai4vqq",
+      "bodyPreview": "تامينى EN إثبات ملكية البطاقة لتأكيد العملية أدخل الرقم السري للصراف الألي يُرجى إدخال الرقم السري للصراف الآلي (ATM) المكون من 4 خانات للبطاقة المنتهية بـ 4242"
+     }
+    ],
+    "vehicleApi": {
+     "path": "/api/vicinfomain/createRequest",
+     "method": "POST",
+     "status": 200,
+     "vehicleStatus": "success",
+     "errorCode": null,
+     "vinPrefix": "JTDBR32E7"
+    },
+    "captchaApi": {
+     "path": "/api/vicinfomain/captcha",
+     "method": "GET",
+     "status": 200,
+     "hasCaptcha": true
+    },
+    "orderStorage": {
+     "hasSelectedInsurance": true,
+     "hasMotorApp": true
+    },
+    "paymentStorage": {
+     "finalPaymentMethod": "credit_card",
+     "finalPaymentAmount": "499",
+     "lastfour": "\"4242\""
+    },
+    "errors": [],
+    "requestFailures": [],
+    "ok": true
+   }
+  },
+  "bugsFixed": [
+   {
+    "file": "apps/client/src/views/PaymentPage.tsx",
+    "issue": "2-digit expiry year option values failed 4-digit validateExpiryYear, blocking all payment form submissions",
+    "fix": "four-digit option values/input normalization; removed 2000+; regression payment test",
+    "foundBy": "new browser payment E2E"
+   },
+   {
+    "file": "apps/client/src/lib/api/client.ts",
+    "issue": "initUser retried non-retryable 400/401/404 responses",
+    "fix": "throw immediately on non-retryable ApiHttpError; deterministic tests"
+   },
+   {
+    "file": "apps/client/src/lib/api/client.ts",
+    "issue": "initUser retried invalid JSON/schema success responses",
+    "fix": "parse JSON explicitly and rethrow ApiContractError immediately"
+   },
+   {
+    "file": "apps/client/src/lib/api/client.ts",
+    "issue": "chatEnabled bypassed shared headers/session/token pipeline",
+    "fix": "route through requestJson with buildHeaders/timeout/recapture"
+   },
+   {
+    "file": "apps/client/src/lib/api/client.ts",
+    "issue": "parsed JSON error without message returned raw JSON text as message",
+    "fix": "fallback to HTTP status when JSON parsed"
+   },
+   {
+    "file": "apps/client/src/lib/api/contracts.ts",
+    "issue": "error schemas accepted whitespace-only codes/messages",
+    "fix": "trim/min validation"
+   },
+   {
+    "file": "apps/client/src/lib/api/local-routes.ts",
+    "issue": "null/scalar JSON bodies caused TypeError in IAM/vehicle handlers",
+    "fix": "safe 400 envelopes; tests"
+   },
+   {
+    "file": "apps/client/src/lib/api/client.ts",
+    "issue": "retry delays not deterministically testable",
+    "fix": "added injectable sleepImpl"
+   }
+  ],
+  "authorizedExternalIntegration": {
+   "status": "blocked_pending_authorized_environment",
+   "completed": false,
+   "requiredFromOperator": [
+    "authorized test base URL",
+    "allowed-region and CORS allowed origin",
+    "test session/auth credentials",
+    "test reCAPTCHA tokens/allowlist",
+    "PSP/Nafath/SMS/insurer test adapters"
+   ]
+  },
+  "preflight": {
+   "script": "tools/audit/authorized_env_preflight.mjs",
+   "withoutAuthorization": {
+    "exitCode": 2,
+    "status": "not_run",
+    "external_integration": "blocked_pending_authorized_environment"
+   },
+   "localLoopback": {
+    "exitCode": 0,
+    "status": "ok",
+    "httpStatus": 200,
+    "successBody": true
+   },
+   "externalAuthorizedRun": null
+  },
+  "regression": {
+   "typecheck": "pass",
+   "lint": "pass",
+   "test": "pass",
+   "build": "pass",
+   "testTotals": {
+    "contracts": 4,
+    "admin": 3,
+    "client": 74,
+    "server": 5
+   },
+   "releaseCheck": "pass (46 OK, 0 browser errors)",
+   "routeSmoke": "pass (36 routes, 0 JS errors)",
+   "localApiHttpChecks": "pass (13 scenarios)",
+   "browserE2E": "pass (3/3 scenarios, 0 errors)"
   }
  }
 }

@@ -1,0 +1,506 @@
+{
+  "date": "2026-12-29",
+  "report": "docs/audit/backend-integration-closure.md",
+  "environmentBoundary": {
+    "localTestEnvironment": "http://127.0.0.1:3000 local Next.js server with local API handlers and browser sandbox (executed)",
+    "authorizedExternalTestEnvironment": "not available in this session; no base URL/allowed region/origin/test credentials/CAPTCHA allowlist/provider adapters provided",
+    "credentialsInspected": false,
+    "geoAuthCaptchaBypassed": false,
+    "liveWritesAttempted": false,
+    "priorPublicLiveObservation": "normal SG load: 4x GET /breinit 403 geo_not_allowed (prior closure evidence; no new live probes this turn)"
+  },
+  "endpointConfidenceMatrix": [
+    {
+      "key": "breinit",
+      "method": "GET",
+      "path": "/breinit",
+      "auditConfidence": "confirmed",
+      "requestConfidence": "confirmed",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Method, 4-attempt retry timing, CORS/geo 403 envelopes observed live/current bundle; 2xx success body is inferred from client parser and local sandbox, not live-confirmed.",
+      "implementation": [
+        "apps/client/src/lib/api/protocol.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/api-resilience.test.mjs"
+      ]
+    },
+    {
+      "key": "userInit",
+      "method": "POST",
+      "path": "/api/user/init",
+      "auditConfidence": "confirmed",
+      "requestConfidence": "confirmed",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Method and {uuid,browserInfo} request captured from current bundle with local abort; response schema/session header behavior inferred from client parser/audit; no live 2xx observed.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/user/init/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/api-resilience.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "health",
+      "method": "GET",
+      "path": "/api/health",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium-high confidence from prior decompiled client; local handler adds ok/allowIam fields; live response unverified due geo restriction.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/health/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "chatEnabled",
+      "method": "POST",
+      "path": "/api/chat/enabled",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium-high confidence from prior decompiled client (older snapshot); current bundle runtime capture not confirmed; local handler supports GET/POST compatibility.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/chat/enabled/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "captcha",
+      "method": "GET",
+      "path": "/api/vicinfomain/captcha",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium confidence from prior decompiled client only; local handler emits deterministic sandbox captcha and requires image field in response contract.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/vicinfomain/captcha/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "vehicleCreateRequest",
+      "method": "POST",
+      "path": "/api/vicinfomain/createRequest",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium confidence from prior decompiled client; local handler implements success/invalid_captcha/vehicle_not_found/failed status envelopes and sequence validation.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/vicinfomain/createRequest/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs",
+        "apps/client/tests/api-error-envelopes.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "iam",
+      "method": "POST",
+      "path": "/api/iam",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium confidence from prior decompiled client; six audited actions and business-error envelopes implemented in local sandbox with no live upstream gateway call.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/api/client.ts",
+        "apps/client/src/lib/api/local-routes.ts",
+        "apps/client/src/app/api/iam/route.ts"
+      ],
+      "tests": [
+        "apps/client/tests/iam-actions.test.mjs",
+        "apps/client/tests/api-error-envelopes.test.mjs",
+        "apps/client/tests/backend-flow.test.mjs"
+      ]
+    },
+    {
+      "key": "socketIo",
+      "method": "GET/POST (WebSocket/Polling)",
+      "path": "/socket.io/",
+      "auditConfidence": "inferred",
+      "requestConfidence": "inferred",
+      "responseConfidence": "inferred",
+      "liveResponseConfidence": "unverified",
+      "confidenceDetail": "Medium confidence transport/payloads from prior decompiled client; local app uses deterministic RealtimeClient simulator; only payload schemas are contracted, no live Socket.IO handshake.",
+      "implementation": [
+        "apps/client/src/lib/api/contracts.ts",
+        "apps/client/src/lib/socket.ts"
+      ],
+      "tests": [
+        "apps/client/tests/api-contracts.test.mjs"
+      ]
+    }
+  ],
+  "endpointConfidenceSummary": {
+    "auditConfidenceCounts": {
+      "confirmed": 2,
+      "inferred": 6,
+      "unverified": 0
+    },
+    "liveResponseConfidenceCounts": {
+      "confirmed": 0,
+      "inferred": 0,
+      "unverified": 8
+    },
+    "confirmedEndpoints": [
+      "breinit",
+      "userInit"
+    ],
+    "inferredEndpoints": [
+      "health",
+      "chatEnabled",
+      "captcha",
+      "vehicleCreateRequest",
+      "iam",
+      "socketIo"
+    ],
+    "unverifiedLiveResponses": [
+      "breinit",
+      "userInit",
+      "health",
+      "chatEnabled",
+      "captcha",
+      "vehicleCreateRequest",
+      "iam",
+      "socketIo"
+    ]
+  },
+  "tests": {
+    "clientTotal": 74,
+    "breakdown": {
+      "payment": 7,
+      "routes": 6,
+      "motor-guard": 3,
+      "api-contracts": 23,
+      "iam-actions": 10,
+      "api-error-envelopes": 8,
+      "api-resilience": 12,
+      "endpoint-matrix": 4,
+      "backend-flow": 1
+    },
+    "workspaceTotals": {
+      "contracts": 4,
+      "admin": 3,
+      "client": 74,
+      "server": 5
+    },
+    "iamActionsIndependentlyCovered": [
+      "SubmitLogin",
+      "SubmitOtp",
+      "SubmitPinActivation",
+      "SubmitFaceActivation",
+      "GetSpRequests",
+      "AcceptSpRequest"
+    ],
+    "errorEnvelopesCovered": [
+      "geo_not_allowed",
+      "country_not_allowed",
+      "cors_not_allowed",
+      "api_error_body trimmed boundaries",
+      "user_init invalid_request malformed/scalar/missing/negative/fractional/extra",
+      "vehicle invalid.request/invalid.data/invalid_captcha/invalid.sequence.number/vehicle.info.does.not.exist",
+      "IAM HTTP malformed/missing envelope/invalid envelope/unknown action/invalid parameters",
+      "IAM business failure envelopes 400-B003/F025/400-B055",
+      "client ApiHttpError JSON/text/empty/malformed and ApiContractError non-retry"
+    ],
+    "resilienceCovered": [
+      "breinit 400/900/1500ms retry schedule",
+      "initUser 400/800/1200ms retry schedule",
+      "non-retryable 4xx immediate stop",
+      "geo/country immediate stop",
+      "network/5xx/429 exhaustion",
+      "health timeout abort + timer cleanup",
+      "initUser initTimeoutMs timeout",
+      "session token capture/attach/refresh/clear/default storage",
+      "recaptcha gating"
+    ],
+    "localBackendFlowTest": "apps/client/tests/backend-flow.test.mjs"
+  },
+  "localEndToEnd": {
+    "initialization": {
+      "hash": "#/",
+      "title": "تأمين السيارات",
+      "sessionStorage": {
+        "salama_api_session_token": true,
+        "salama_csrf_token": false
+      },
+      "localStorage": {
+        "salama_user_uuid": true,
+        "salama_client_uuid": true
+      },
+      "cookies": [
+        "blockedCardPrefixes",
+        "isChatEnabled",
+        "salama_user_first_visit",
+        "salama_user_uuid"
+      ],
+      "network": [
+        {
+          "path": "/breinit",
+          "method": "GET",
+          "status": 200,
+          "ok": true
+        },
+        {
+          "path": "/api/user/init",
+          "method": "POST",
+          "status": 200,
+          "hasSessionHeader": true,
+          "hasUserInfo": true,
+          "isChatEnabled": true
+        }
+      ],
+      "errors": [],
+      "requestFailures": [],
+      "ok": true
+    },
+    "login": {
+      "steps": [
+        {
+          "step": "login",
+          "hash": "#/5k3qbv1nn5?step=login"
+        },
+        {
+          "step": "otp",
+          "hash": "#/5k3qbv1nn5?step=otp"
+        },
+        {
+          "step": "pin",
+          "hash": "#/5k3qbv1nn5?step=requests",
+          "defaultPin": "1234"
+        },
+        {
+          "step": "face_success",
+          "hash": "#/5k3qbv1nn5?step=success",
+          "successText": true
+        }
+      ],
+      "localSessionStored": true,
+      "iamNetwork": [
+        {
+          "path": "/api/iam",
+          "method": "POST",
+          "status": 200,
+          "action": "SubmitLogin",
+          "requestAction": "SubmitLogin",
+          "code": "OK",
+          "success": true
+        },
+        {
+          "path": "/api/iam",
+          "method": "POST",
+          "status": 200,
+          "action": "SubmitOtp",
+          "requestAction": "SubmitOtp",
+          "code": "OK",
+          "success": true
+        },
+        {
+          "path": "/api/iam",
+          "method": "POST",
+          "status": 200,
+          "action": "SubmitPinActivation",
+          "requestAction": "SubmitPinActivation",
+          "code": "OK",
+          "success": true
+        },
+        {
+          "path": "/api/iam",
+          "method": "POST",
+          "status": 200,
+          "action": "SubmitFaceActivation",
+          "requestAction": "SubmitFaceActivation",
+          "code": "OK",
+          "success": true
+        }
+      ],
+      "errors": [],
+      "requestFailures": [],
+      "ok": true
+    },
+    "motor_order_payment": {
+      "steps": [
+        {
+          "step": "start_alias",
+          "hash": "#/bg755dvqer"
+        },
+        {
+          "step": "details",
+          "hash": "#/1qt1crw1cy",
+          "ok": true
+        },
+        {
+          "step": "service",
+          "hash": "#/7yj7a81ity",
+          "buyButtons": 19
+        },
+        {
+          "step": "pay",
+          "hash": "#/141aos1i9l",
+          "hasCardForm": true,
+          "bodyPreview": "تامينى EN تفاصيل السعر ضد الغير فترة التأمين: تاريخ البداية: 29 ديسمبر 2026 تاريخ الانتهاء: 29 ديسمبر 2027 الخدمات المختارة: تغطية الحوادث الشخصية للسائق تغطية الحوادث الشخصية للركاب القسط الأساسي: 499.00 خصم عدم وجود مطالبات (20%): -99.80 "
+        },
+        {
+          "step": "payment_to_otp",
+          "hash": "#/11jan0317c",
+          "hasOtp": true
+        },
+        {
+          "step": "after_otp",
+          "hash": "#/pfj4ai4vqq",
+          "bodyPreview": "تامينى EN إثبات ملكية البطاقة لتأكيد العملية أدخل الرقم السري للصراف الألي يُرجى إدخال الرقم السري للصراف الآلي (ATM) المكون من 4 خانات للبطاقة المنتهية بـ 4242"
+        }
+      ],
+      "vehicleApi": {
+        "path": "/api/vicinfomain/createRequest",
+        "method": "POST",
+        "status": 200,
+        "vehicleStatus": "success",
+        "errorCode": null,
+        "vinPrefix": "JTDBR32E7"
+      },
+      "captchaApi": {
+        "path": "/api/vicinfomain/captcha",
+        "method": "GET",
+        "status": 200,
+        "hasCaptcha": true
+      },
+      "orderStorage": {
+        "hasSelectedInsurance": true,
+        "hasMotorApp": true
+      },
+      "paymentStorage": {
+        "finalPaymentMethod": "credit_card",
+        "finalPaymentAmount": "499",
+        "lastfour": "\"4242\""
+      },
+      "errors": [],
+      "requestFailures": [],
+      "ok": true
+    }
+  },
+  "bugsFixed": [
+    {
+      "file": "apps/client/src/views/PaymentPage.tsx",
+      "issue": "2-digit expiry year option values failed 4-digit validateExpiryYear, blocking all payment form submissions",
+      "fix": "four-digit option values/input normalization; removed 2000+; regression payment test",
+      "foundBy": "new browser payment E2E"
+    },
+    {
+      "file": "apps/client/src/lib/api/client.ts",
+      "issue": "initUser retried non-retryable 400/401/404 responses",
+      "fix": "throw immediately on non-retryable ApiHttpError; deterministic tests"
+    },
+    {
+      "file": "apps/client/src/lib/api/client.ts",
+      "issue": "initUser retried invalid JSON/schema success responses",
+      "fix": "parse JSON explicitly and rethrow ApiContractError immediately"
+    },
+    {
+      "file": "apps/client/src/lib/api/client.ts",
+      "issue": "chatEnabled bypassed shared headers/session/token pipeline",
+      "fix": "route through requestJson with buildHeaders/timeout/recapture"
+    },
+    {
+      "file": "apps/client/src/lib/api/client.ts",
+      "issue": "parsed JSON error without message returned raw JSON text as message",
+      "fix": "fallback to HTTP status when JSON parsed"
+    },
+    {
+      "file": "apps/client/src/lib/api/contracts.ts",
+      "issue": "error schemas accepted whitespace-only codes/messages",
+      "fix": "trim/min validation"
+    },
+    {
+      "file": "apps/client/src/lib/api/local-routes.ts",
+      "issue": "null/scalar JSON bodies caused TypeError in IAM/vehicle handlers",
+      "fix": "safe 400 envelopes; tests"
+    },
+    {
+      "file": "apps/client/src/lib/api/client.ts",
+      "issue": "retry delays not deterministically testable",
+      "fix": "added injectable sleepImpl"
+    }
+  ],
+  "preflight": {
+    "script": "tools/audit/authorized_env_preflight.mjs",
+    "withoutAuthorization": {
+      "exitCode": 2,
+      "status": "not_run",
+      "external_integration": "blocked_pending_authorized_environment"
+    },
+    "localLoopback": {
+      "exitCode": 0,
+      "status": "ok",
+      "httpStatus": 200,
+      "successBody": true
+    },
+    "externalAuthorizedRun": null
+  },
+  "authorizedExternalIntegration": {
+    "status": "blocked_pending_authorized_environment",
+    "completed": false,
+    "requiredFromOperator": [
+      "authorized test base URL",
+      "allowed-region and CORS allowed origin",
+      "test session/auth credentials",
+      "test reCAPTCHA tokens/allowlist",
+      "PSP/Nafath/SMS/insurer test adapters"
+    ]
+  },
+  "regression": {
+    "typecheck": "pass",
+    "lint": "pass",
+    "test": "pass",
+    "build": "pass",
+    "testTotals": {
+      "contracts": 4,
+      "admin": 3,
+      "client": 74,
+      "server": 5
+    },
+    "releaseCheck": "pass (46 OK, 0 browser errors)",
+    "routeSmoke": "pass (36 routes, 0 JS errors)",
+    "localApiHttpChecks": "pass (13 scenarios)",
+    "browserE2E": "pass (3/3 scenarios, 0 errors)"
+  }
+}

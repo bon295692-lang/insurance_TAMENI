@@ -47,7 +47,7 @@ function validateAll(values: Record<CardField, string>): Record<CardField, strin
   const monthError = validateExpiryMonth(values.expiryMonth);
   let yearError = validateExpiryYear(values.expiryYear);
   if (!yearError && values.expiryYear && values.expiryMonth) {
-    const y = 2000 + Number.parseInt(values.expiryYear, 10);
+    const y = Number.parseInt(values.expiryYear, 10);
     const m = Number.parseInt(values.expiryMonth, 10);
     const now = new Date();
     if (y < now.getFullYear() || (y === now.getFullYear() && m < now.getMonth() + 1)) {
@@ -222,7 +222,7 @@ export function PaymentPage() {
     const current = new Date().getFullYear();
     return Array.from({ length: 21 }, (_, index) => {
       const year = current + index;
-      return { value: String(year).slice(-2), label: String(year) };
+      return { value: String(year), label: String(year) };
     });
   }, []);
 
@@ -233,7 +233,7 @@ export function PaymentPage() {
     if (field === "caNumb") next = formatCardNumber(raw);
     if (field === "cvs") next = raw.replace(/\D/g, "").slice(0, 4);
     if (field === "expiryMonth") next = raw.replace(/\D/g, "").slice(0, 2);
-    if (field === "expiryYear") next = raw.replace(/\D/g, "").slice(0, 2);
+    if (field === "expiryYear") next = raw.replace(/\D/g, "").slice(0, 4);
     const nextValues = { ...values, [field]: next };
     setValues(nextValues);
     if (showErrors) {

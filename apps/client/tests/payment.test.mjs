@@ -5,6 +5,7 @@ import {
   formatCardNumber,
   luhnCheck,
   validateCardNumber,
+  validateExpiryDate,
   validateExpiryMonth,
   validateExpiryYear,
   validateCvv,
@@ -43,4 +44,12 @@ test("cvv validation enforces 3 or 4 digits", () => {
   assert.equal(validateCvv(""), "رمز الأمان مطلوب");
   assert.equal(validateCvv("12"), "رمز الأمان يجب أن يكون 3 أو 4 أرقام");
   assert.equal(validateCvv("1234"), null);
+});
+
+test("validateExpiryDate combines four-digit year and month boundaries", () => {
+  assert.equal(validateExpiryDate("12", "2029"), null);
+  assert.equal(validateExpiryDate("00", "2029"), "الشهر غير صحيح");
+  assert.equal(validateExpiryDate("13", "2029"), "الشهر غير صحيح");
+  assert.equal(validateExpiryDate("12", "20"), "السنة غير صحيحة");
+  assert.equal(validateExpiryDate("12", "2020"), "البطاقة منتهية الصلاحية");
 });

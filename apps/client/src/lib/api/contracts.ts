@@ -18,8 +18,8 @@ export const NonEmptyIdSchema = z.string().trim().min(1);
 
 export const ApiErrorBodySchema = z
   .object({
-    error: z.string().min(1),
-    message: z.string().optional(),
+    error: z.string().trim().min(1),
+    message: z.string().trim().min(1).optional(),
     country: z.string().optional(),
     countryCode: z.string().optional(),
   })
@@ -28,7 +28,7 @@ export const ApiErrorBodySchema = z
 export const GeoNotAllowedErrorSchema = z
   .object({
     error: z.enum([API_ERROR_CODES.geoNotAllowed, API_ERROR_CODES.countryNotAllowed]),
-    message: z.string().min(1),
+    message: z.string().trim().min(1),
     country: z.string().optional(),
     countryCode: z.string().optional(),
   })
@@ -37,7 +37,7 @@ export const GeoNotAllowedErrorSchema = z
 export const CorsNotAllowedErrorSchema = z
   .object({
     error: z.literal(API_ERROR_CODES.corsNotAllowed),
-    message: z.string().min(1),
+    message: z.string().trim().min(1),
   })
   .passthrough();
 
@@ -306,6 +306,19 @@ export const IamAcceptSpRequestParametersSchema = z
   })
   .passthrough();
 
+/**
+ * Action-specific parameter contracts exposed as a single map so tests and
+ * callers can verify every audited IAM action independently.
+ */
+export const IAM_ACTION_PARAMETER_SCHEMAS = {
+  SubmitLogin: IamSubmitLoginParametersSchema,
+  SubmitOtp: IamSubmitOtpParametersSchema,
+  SubmitPinActivation: IamSubmitPinActivationParametersSchema,
+  SubmitFaceActivation: IamSubmitFaceActivationParametersSchema,
+  GetSpRequests: IamGetSpRequestsParametersSchema,
+  AcceptSpRequest: IamAcceptSpRequestParametersSchema,
+} as const;
+
 export const IamActivationInfoSchema = z
   .object({
     action: z.string().optional(),
@@ -366,6 +379,38 @@ export const IamResponseSchema = z
   })
   .passthrough();
 
+/** Business-error envelope returned by local/audited IAM failures. */
+export const IamErrorEnvelopeSchema = z
+  .object({
+    Code: z.string().min(1),
+    Success: z.literal(false),
+    error: z.string().min(1),
+    token: z.null().optional(),
+    data: z
+      .object({
+        Code: z.string().min(1).optional(),
+        Message: z.string().min(1).optional(),
+        token: z.null().optional(),
+        activationInfo: z
+          .object({
+            action: z.string().optional(),
+            data: z
+              .object({
+                step: z.string().min(1).optional(),
+                remainingRetries: z.number().int().nullable().optional(),
+                message: z.string().optional(),
+              })
+              .passthrough()
+              .optional(),
+          })
+          .passthrough()
+          .optional(),
+        requestInfo: IamRequestInfoSchema.optional(),
+      })
+      .passthrough(),
+  })
+  .passthrough();
+
 export const SocketCsrfTokenEventSchema = z
   .object({ token: z.string().min(1) })
   .passthrough();
@@ -412,6 +457,7 @@ export type IamAction = z.infer<typeof IamActionSchema>;
 export type IamEnvelope = z.infer<typeof IamEnvelopeSchema>;
 export type IamRequest = z.infer<typeof IamRequestSchema>;
 export type IamResponse = z.infer<typeof IamResponseSchema>;
+export type IamErrorEnvelope = z.infer<typeof IamErrorEnvelopeSchema>;
 export type SocketCsrfTokenEvent = z.infer<typeof SocketCsrfTokenEventSchema>;
 export type SocketUserJoinPayload = z.infer<typeof SocketUserJoinPayloadSchema>;
 export type SocketUserBlockedEvent = z.infer<typeof SocketUserBlockedEventSchema>;

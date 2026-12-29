@@ -242,3 +242,40 @@ A fresh extraction pass re-probed the reference from scratch (live desktop/mobil
 2. Original reference source/source maps are unavailable (obfuscated single bundle); local TypeScript/Next.js implementation is a separate reconstruction, not original source.
 3. Six routes are guard-empty and two payment routes show home fallback in seeded capture; full reference UI for these states requires unavailable backend/auth state.
 4. External workers API responses were not live-verified; outbound links (`mojaz.com.sa`, `mui.com`) are not assets; no audio/video/SCSS/PWA manifest/service-worker files exist in the reference.
+
+---
+
+## Backend integration closure & end-to-end parity (2026-12-29)
+
+Detailed report: `docs/audit/backend-integration-closure.md`; evidence: `docs/audit/backend-integration-closure-evidence.json`.
+
+### Endpoint confidence linkage
+- Added machine-readable `apps/client/src/lib/api/endpoint-matrix.ts` mapping every declared API endpoint to audit confidence (`Confirmed` / `Inferred` / `Unverified`), request vs response confidence, live-response status, implementation files, and test files.
+- Coverage: **2 Confirmed** wire rows (`GET /breinit`, `POST /api/user/init` — request/method/edge contracts only), **6 Inferred** rows (`/api/health`, `/api/chat/enabled`, `/api/vicinfomain/captcha`, `/api/vicinfomain/createRequest`, `/api/iam`, `/socket.io/`), and **8/8 Unverified** live/test-environment success responses. `endpoint-matrix.test.mjs` asserts completeness, valid labels, existing file links, and that no live success is claimed.
+
+### Contract, error & resilience coverage added
+- **All six IAM actions independently tested** (`SubmitLogin`, `SubmitOtp`, `SubmitPinActivation`, `SubmitFaceActivation`, `GetSpRequests`, `AcceptSpRequest`) with schema boundaries, success paths, failure envelopes (`400-B003`, `F025`, `400-B055`), malformed/null/scalar/array/unknown-action HTTP error envelopes, and typed client wiring (`iam-actions.test.mjs`, 10 tests).
+- **Every error envelope tested** (`api-error-envelopes.test.mjs`, 8 tests): geo/country/CORS/generic API errors, user-init validation/boundaries, vehicle invalid.data/recaptcha/sequence/not-found envelopes, client JSON/text/empty/malformed HTTP errors and non-retry `ApiContractError`.
+- **Deterministic resilience tests** (`api-resilience.test.mjs`, 12 tests with injected sleep + mocked clock/fetch): exact `breinit` 400/900/1500ms and `initUser` 400/800/1200ms retry schedules, non-retryable 4xx/geo/country stop, retry exhaustion, health/init timeouts using `timeoutMs`/`initTimeoutMs`, timer cleanup, session-token capture/refresh/attach/clear/default storage, reCAPTCHA gating, and IAM lab-session header/body consistency.
+- **Local backend bridge flow** (`backend-flow.test.mjs`, 1 test): real local handlers behind a mock fetch bridge for initialization → session → health/chat/captcha → vehicle invalid captcha + success → all six IAM actions.
+
+### Local test-environment E2E re-test
+- Browser Playwright E2E: **3/3 scenarios pass with 0 browser errors/request failures**:
+  1. **Initialization**: `/breinit` 200 → `/api/user/init` 200, session token captured in sessionStorage, UUID/cookies set.
+  2. **Login / IAM**: LoginFlowPage demo login → OTP → request flow/PIN → synthetic face upload → success (`تم قبول الطلب بنجاح`); IAM `SubmitLogin`, `SubmitOtp`, `SubmitPinActivation`, `SubmitFaceActivation` all 200 OK; `nafath-iam-session-v1` stored.
+  3. **Vehicle + order + payment sandbox**: captcha GET 200 → vehicle POST 200 `status:success` (VIN `JTDBR32E…`) → details → 19 service offers → payment page with order breakdown → synthetic test card accepted → OTP page → OTP `1234` → ATM PIN page; storage records `credit_card` / amount `499` / last four `4242`; no PSP network call or real data.
+
+### Bugs fixed during this closure
+- **Payment expiry year bug**: `PaymentPage` year options used 2-digit values while `validateExpiryYear` requires 4-digit years (and `validateAll` added 2000), so the payment form could never validate. Fixed option/input normalization to four-digit years, removed the extra 2000, and added a `validateExpiryDate` regression test.
+- **`initUser` retry bug**: non-retryable 400/401/404 and `ApiContractError` responses were previously retried up to 4 times; now stop immediately with typed errors.
+- **`chatEnabled` pipeline parity**: now uses shared `requestJson` (session token capture/attach, reCAPTCHA gating, timeout, schema validation).
+- **Error envelope hardening**: `ApiHttpError` JSON fallback message now uses `HTTP <status>`; error schemas trim whitespace-only codes/messages; local IAM/vehicle handlers return 400 envelopes for JSON `null`/scalar/array bodies instead of crashing.
+
+### External authorized environment
+- **Not completed / blocked**: no authorized test base URL, allowed region/origin, test credentials, CAPTCHA allowlist or provider test adapters were available; no credentials/env inspected; no geo/auth/CAPTCHA bypass or live writes attempted.
+- Added safe gated preflight `tools/audit/authorized_env_preflight.mjs` (refuses without explicit flags; loopback smoke passes; restrictions reported as blockers). Live backend integration remains **unverified**.
+
+### Regression after closure
+- `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`: exit 0.
+- Tests: contracts 4, admin 3, **client 74**, server 5. Client breakdown: payment 7, routes 6, motor-guard 3, api-contracts 23, iam-actions 10, api-error-envelopes 8, api-resilience 12, endpoint-matrix 4, backend-flow 1.
+- Playwright `release_check.js`: 46 OK / 0 browser errors; 36-route smoke: 0 JS errors; local HTTP API checks: 13 scenarios pass; browser E2E: 3/3 pass.
