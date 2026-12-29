@@ -119,3 +119,10 @@ Preflight against loopback local env: exit 0 ok
 - Local test-environment E2E: **pass** for initialization, IAM login, vehicle data, order creation, payment sandbox transition to OTP/PIN.
 - Authorized external services integration: **not completed / blocked** pending explicitly authorized environment; no geo/auth/CAPTCHA bypass and no live-response claim.
 - Live backend integration / production readiness: **still not verified / not production-ready**.
+
+## 10. Git checkpoint / remote CI
+
+- Local commit created: `780cb013e989d5d86b16ff9664bbd056795fb70c` — `feat: close backend contracts, resilience, and local E2E parity`.
+- Push attempt: `GIT_TERMINAL_PROMPT=0 git push origin main` exited 128 (`fatal: could not read Username for 'https://github.com': terminal prompts disabled`); no credentials were inspected and no push success is claimed.
+- Verified via `git ls-remote origin`: remote `main`/`HEAD` remains `efa613e4cc82893ed7018deb3868d06a9b412ff6`.
+- Public GitHub API: existing CI run `52209246293` completed `success` on old remote head `efa613e`; no workflow run exists for `780cb01` because it was not pushed. New-commit CI is **not triggered / not verified**.
