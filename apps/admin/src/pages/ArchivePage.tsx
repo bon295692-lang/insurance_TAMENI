@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { AdminModal, Alert, Badge, EmptyState, ui } from "../components/AdminUI";
+import { MoreIcon, UserIcon } from "../components/AdminIcons";
 
 type ArchivedVisitor = {
   id: string;
@@ -24,13 +27,14 @@ export function ArchivePage() {
   const [items, setItems] = useState<ArchivedVisitor[]>([]);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<ArchivedVisitor | null>(null);
+  const [menuId, setMenuId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
   const load = useCallback(() => {
     setError("");
     apiFetch<{ items: ArchivedVisitor[] }>(`/admin/archived-visitors${query.trim() ? `?query=${encodeURIComponent(query.trim())}` : ""}`)
-      .then((result) => setItems(result.items))
+      .then((result) => setItems(result.items ?? []))
       .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل الأرشيف"));
   }, [query]);
 
@@ -38,12 +42,19 @@ export function ArchivePage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    const close = () => setMenuId(null);
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
+
   async function restore(id: string) {
     if (!csrfToken) return;
     try {
       await apiFetch(`/admin/visitors/${id}`, { method: "PATCH", csrfToken, body: JSON.stringify({ action: "unarchive" }) });
       setMessage("تم إلغاء الأرشفة");
       setSelected(null);
+      setMenuId(null);
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إلغاء الأرشفة");
@@ -51,68 +62,120 @@ export function ArchivePage() {
   }
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">الأرشيف</h1>
-          <p className="mt-1 text-sm text-slate-500">المستخدمون المؤرشفون مع إمكانية الاستعادة والاطلاع على التفاصيل.</p>
+    <div className="min-h-screen bg-white" dir="rtl">
+      <header className="ui-archive-header">
+        <div className="flex items-center gap-3">
+          <Link to="/dashboard" className="text-blue-600 hover:text-blue-700 text-sm">رجوع</Link>
+          <span className="text-gray-300">|</span>
+          <span className="font-semibold text-gray-900 text-sm">الأرشيف</span>
         </div>
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="بحث في الأرشيف..." className="field w-64" />
-      </div>
+        <div className="text-xs text-gray-500 whitespace-nowrap">العدد: {items.length}</div>
+      </header>
 
-      {error ? <div className="card mb-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-      {message ? <div className="card mb-4 border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{message}</div> : null}
-
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((visitor) => (
-          <div key={visitor.id} className="card p-4">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <div className="truncate font-semibold text-slate-900">{visitor.name || visitor.id.slice(0, 8)}</div>
-                <div className="mt-0.5 font-mono text-[11px] text-slate-400">{visitor.id}</div>
-              </div>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500">(مؤرشف)</span>
-            </div>
-            <div className="mt-3 space-y-1 text-xs text-slate-600">
-              <div>الهاتف: <span dir="ltr">{visitor.phone || "—"}</span></div>
-              <div>الهوية: <span dir="ltr">{visitor.nationalId || "—"}</span></div>
-              <div>الموقع: {visitor.city ?? "—"} · {visitor.country ?? "—"}</div>
-              <div>آخر ظهور: {formatDateTime(visitor.lastSeenAt)}</div>
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              <button type="button" className="rounded border border-slate-200 px-2 py-1 text-[11px] font-semibold text-slate-600 hover:bg-slate-50" onClick={() => setSelected(visitor)}>تفاصيل المستخدم (الأرشيف)</button>
-              <button type="button" className="rounded border border-brand-200 px-2 py-1 text-[11px] font-semibold text-brand-700 hover:bg-brand-50" onClick={() => void restore(visitor.id)}>إلغاء الأرشفة</button>
-            </div>
+      <main className="p-4">
+        {error ? <Alert tone="error">{error}</Alert> : null}
+        {message ? <Alert tone="success">{message}</Alert> : null}
+        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-gray-200 pb-3 mb-1">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex min-w-[26px] h-[26px] px-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold items-center justify-center">
+              {items.length}
+            </span>
+            <h1 className="text-lg font-semibold text-gray-900">المستخدمون المؤرشفون</h1>
           </div>
-        ))}
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="بحث في الأرشيف..."
+            className="ui-input max-w-[240px] px-3 py-1.5 border border-gray-300 rounded-md text-sm"
+            aria-label="بحث في الأرشيف"
+          />
+        </div>
+
         {items.length === 0 ? (
-          <div className="card col-span-full p-10 text-center text-sm text-slate-400">لا يوجد مستخدمين مؤرشفين</div>
-        ) : null}
-      </div>
+          <EmptyState>لا يوجد مستخدمين مؤرشفين</EmptyState>
+        ) : (
+          <div>
+            {items.map((visitor) => (
+              <div
+                key={visitor.id}
+                className="ui-archive-row cursor-pointer hover:bg-gray-50"
+                onClick={() => setSelected(visitor)}
+              >
+                <div className="relative">
+                  <div className="w-10 h-10 rounded-full border-2 border-red-500 bg-red-50 flex items-center justify-center relative">
+                    <UserIcon className="w-5 h-5 text-gray-700" />
+                    <img src="/assets/sa.svg" alt={visitor.country || "SA"} className="absolute -bottom-1 -left-1 w-4 h-auto rounded" />
+                  </div>
+                </div>
+                <div className="min-w-0">
+                  <div className="font-medium text-gray-900 text-sm truncate">
+                    {visitor.name || visitor.id.slice(0, 8)} <span className="text-gray-500 font-normal">(مؤرشف)</span>
+                  </div>
+                  <div className="text-xs text-gray-500 truncate">
+                    {visitor.phone || "—"} · {visitor.city || "—"} · {formatDateTime(visitor.lastSeenAt)}
+                  </div>
+                </div>
+                <div className="relative" onClick={(event) => event.stopPropagation()}>
+                  <button
+                    type="button"
+                    className="p-1.5 rounded hover:bg-gray-100 text-gray-500"
+                    aria-label={`خيارات ${visitor.name}`}
+                    onClick={() => setMenuId((current) => (current === visitor.id ? null : visitor.id))}
+                  >
+                    <MoreIcon className="w-5 h-5" />
+                  </button>
+                  {menuId === visitor.id ? (
+                    <div className="admin-dropdown admin-dropdown--end !min-w-[10rem]">
+                      <button type="button" className="admin-dropdown-item" onClick={() => setSelected(visitor)}>تفاصيل المستخدم</button>
+                      <button type="button" className="admin-dropdown-item" onClick={() => void restore(visitor.id)}>إلغاء الأرشفة</button>
+                      <button type="button" className="admin-dropdown-item" onClick={() => { void navigator.clipboard?.writeText(visitor.id); setMessage("تم نسخ UUID"); setMenuId(null); }}>نسخ UUID</button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
 
-      {selected ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="card w-full max-w-xl p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="font-bold text-slate-900">تفاصيل المستخدم (الأرشيف)</h2>
-              <button type="button" className="rounded p-1 text-slate-400 hover:bg-slate-100" onClick={() => setSelected(null)}>✕</button>
-            </div>
-            <dl className="grid gap-2 text-sm sm:grid-cols-2">
-              <div><dt className="text-xs text-slate-500">الاسم</dt><dd className="font-semibold">{selected.name || "—"}</dd></div>
-              <div><dt className="text-xs text-slate-500">الجوال</dt><dd>{selected.phone || "—"}</dd></div>
-              <div><dt className="text-xs text-slate-500">الهوية</dt><dd>{selected.nationalId || "—"}</dd></div>
-              <div><dt className="text-xs text-slate-500">النماذج</dt><dd>{selected.formsCount}</dd></div>
-              <div><dt className="text-xs text-slate-500">البطاقة</dt><dd>{selected.card ? `••${selected.card.last4 ?? "----"}` : "—"}</dd></div>
-              <div><dt className="text-xs text-slate-500">الجهاز</dt><dd className="text-xs">{selected.device || "—"}</dd></div>
-            </dl>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button type="button" className="btn-ghost" onClick={() => { void navigator.clipboard?.writeText(selected.id); }}>نسخ UUID</button>
-              <button type="button" className="btn-primary" onClick={() => void restore(selected.id)}>إلغاء الأرشفة</button>
-              <button type="button" className="btn-ghost" onClick={() => setSelected(null)}>إغلاق</button>
+      <AdminModal
+        open={Boolean(selected)}
+        title="تفاصيل المستخدم (الأرشيف)"
+        onClose={() => setSelected(null)}
+        size="max-w-xl"
+        footer={selected ? (
+          <>
+            <button type="button" className={ui.outlineButton} onClick={() => { void navigator.clipboard?.writeText(selected.id); setMessage("تم نسخ UUID"); }}>نسخ UUID</button>
+            <button type="button" className={ui.primaryButton} onClick={() => void restore(selected.id)}>إلغاء الأرشفة</button>
+            <button type="button" className={ui.outlineButton} onClick={() => setSelected(null)}>إغلاق</button>
+          </>
+        ) : null}
+      >
+        {selected ? (
+          <div className="grid gap-2 text-sm sm:grid-cols-2">
+            {[
+              ["الاسم", selected.name || "—"],
+              ["الجوال", selected.phone || "—"],
+              ["الهوية", selected.nationalId || "—"],
+              ["النماذج", String(selected.formsCount)],
+              ["البطاقة", selected.card ? `${selected.card.brand ?? "بطاقة"} ••${selected.card.last4 ?? "----"}` : "—"],
+              ["الجهاز", selected.device || "—"],
+              ["الموقع", `${selected.city ?? "—"} · ${selected.country ?? "—"}`],
+              ["آخر ظهور", formatDateTime(selected.lastSeenAt)],
+              ["UUID", selected.id]
+            ].map(([label, value]) => (
+              <div key={label} className="bg-gray-50 border border-gray-100 rounded-md p-2.5 min-w-0">
+                <div className="text-xs text-gray-500">{label}</div>
+                <div className="mt-1 text-sm text-gray-900 break-words" style={{ overflowWrap: "anywhere" }}>{value}</div>
+              </div>
+            ))}
+            <div className="sm:col-span-2 flex items-center gap-2">
+              <Badge tone="neutral">(مؤرشف)</Badge>
+              <span className="text-xs text-gray-500">يمكن استعادة المستخدم إلى قائمة الزوار.</span>
             </div>
           </div>
-        </div>
-      ) : null}
+        ) : null}
+      </AdminModal>
     </div>
   );
 }

@@ -1,0 +1,512 @@
+[
+  {
+    "label": "desktop",
+    "name": "login",
+    "route": "/login",
+    "errors": [
+      "console:Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "تسجيل دخول المشرف اسم المستخدم كلمة المرور رمز التحقق (TOTP) دخول",
+      "headerBg": null,
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "dashboard",
+    "route": "/dashboard",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف 3 جميع الزوار (2 متصل) اختيار متعدد متصل يكتب غير نشط غير متصل متصل أحمد العتيبي 📞 0551234510•🪪 1087654310 📍 /quote/motor SA, الرياض ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م النماذج: 1 بطاقة ••4242 تفاصيل متصل سارة القحطاني 📞 0551234520•🪪 1087654320 📍 /quote/health SA, جدة ٢٠ رجب ١٤٤٨ هـ، ١١:٢٨ م النماذج: 2 لا توجد بطاقة تفاصيل محظور خالد الشهري (محظور) 📞 0551234530•🪪 1087654330 📍 / SA, الدمام ٢٠ رجب ١٤٤٨ هـ، ١١:٢٧ م محظور يدوياً النماذج: 3 لا توجد بطاقة تفاصيل",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "visitors",
+    "route": "/visitors",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف 3 جميع الزوار (2 متصل) اختيار متعدد متصل يكتب غير نشط غير متصل متصل أحمد العتيبي 📞 0551234510•🪪 1087654310 📍 /quote/motor SA, الرياض ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م النماذج: 1 بطاقة ••4242 تفاصيل متصل سارة القحطاني 📞 0551234520•🪪 1087654320 📍 /quote/health SA, جدة ٢٠ رجب ١٤٤٨ هـ، ١١:٢٨ م النماذج: 2 لا توجد بطاقة تفاصيل محظور خالد الشهري (محظور) 📞 0551234530•🪪 1087654330 📍 / SA, الدمام ٢٠ رجب ١٤٤٨ هـ، ١١:٢٧ م محظور يدوياً النماذج: 3 لا توجد بطاقة تفاصيل",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "forms",
+    "route": "/forms",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف 2 النماذج (2 نموذج) تصفية حسب المستخدم: الكل visitor-1 visitor-2 تأمين المركبات ID: visitor-1 الخطوة: quote تأمين سيارات الرياض · SA Chrome / Android ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م العروض: 6 submitted عرض تأمين صحي ID: visitor-2 الخطوة: details تأمين صحي جدة · SA Safari / iOS ٢٠ رجب ١٤٤٨ هـ، ٧:٣٠ م العروض: 3 submitted عرض",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "leads",
+    "route": "/leads",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف الطلبات طلبات عروض التأمين الواردة من موقع العملاء. 1 طلب lead-1a2 تأمين سيارات تم التسعير الرياض ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م فتح",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "lead_detail",
+    "route": "/leads/lead-1a2b3c4d",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف تفاصيل الطلب lead-1a2b3c4d ← الطلبات تم التسعير بيانات الطلب المنتج تأمين سيارات تاريخ الإنشاء ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م الاسم أحمد العتيبي الجوال 0551234560 المدينة الرياض البريد ahmed@example.com السيارة تويوتا كامري السنة 2022 العروض (1) التعاونية ١٬٨٥٠ SAR ينتهي: ٢١ رجب ١٤٤٨ هـ، ١١:٣٠ م أُنشئ: ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م إضافة عرض أحدث التحديثات جديد قيد المراجعة تم التسعير محوّل مفقود تحديث الزائر المعرف visitor-1 المدينة الرياض الدولة SA الجهاز Chrome / Android آخر ظهور ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "archive",
+    "route": "/archive",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "رجوع | الأرشيف العدد: 1 1 المستخدمون المؤرشفون نورة الحربي (مؤرشف) 0551234520 · جدة · ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "cards_print",
+    "route": "/cards-print",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف طباعة البطاقات بطاقات المستخدمين القابلة للطباعة والتصدير. العودة طباعة الكل مدى فيزا ماستركارد من تاريخ إلى تاريخ مسح الفلتر بطاقة المستخدم CAPTURED البنك / الماركة VISA •••• •••• •••• 4242 الرياض visitor-1 499.00 SAR · ٢٠‏/٧‏/١٤٤٨ هـ",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "sp",
+    "route": "/sp",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف طلبات SP متابعة طلبات مزود الخدمة (نفاذ) ومحاكاة Notice → Random → PIN → Face. SP غير نشط حالة الطلب الخطوة: غير نشط الجهة: — الأرقام: — آخر SP: — Notice → Random → PIN → Face تلقائياً على الخادم. أرسل رقم نفاذ عند Random. بدء طلب SP جاري القبول التلقائي (Random → PIN → Face)… سجل الخطوات 0 لا توجد طلبات بعد.",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "payments",
+    "route": "/payments",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف البطاقات البطاقات المحظورة 1 المستخدمون مع البطاقات (مستخدمين لديهم بطاقات دفع) تصدير CSV طباعة البطاقات متصل يكتب غير نشط غير متصل متصل visitor-1 •••• 4242 · VISA 499.00 SAR ✓ مؤكد الرياض · SA Chrome / Android ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م مرجع: ORD-123456 ✓ مؤكد الطلب",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "verifications",
+    "route": "/verifications",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف التحقق متابعة تحقق الهوية والبيانات للطلبات الواردة. الكل بانتظار التحقق مكتمل lead-1a2 تأمين سيارات الرياض SA ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م بانتظار التحقق تم التسعير",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "chat",
+    "route": "/chat",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف الدردشة محادثات الدعم الفني مع الزوار. تحديث آخر الرسائل الرياض · visito مفتوحة أهلاً بك، تفضل بتعبئة النموذج ٢٠ رجب ١٤٤٨ هـ، ١١:٢٥ م المحادثة visitor- Chrome / Android · SA غلق المحادثة أرشفة حذف المحادثة مرحبا، أريد عرض تأمين لسيارتي ٢٠ رجب ١٤٤٨ هـ، ١١:٢٠ م أهلاً بك، تفضل بتعبئة النموذج ٢٠ رجب ١٤٤٨ هـ، ١١:٢١ م مرحباً بك، كيف يمكنني مساعدتك اليوم؟ تم استلام طلبك وسيتم التواصل معك قريبا… إرسال",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "admins",
+    "route": "/admins",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف إدارة المشرفين الحساب الحالي: admin (مدير رئيسي) إضافة مشرف (Moderator) مدير عمليات (Moderator) دعم فني مدقق قارئ إنشاء تحديث ملاحظة: المشرف (Moderator) لا يمكنه إنشاء مشرفين آخرين. قائمة المشرفين أنت: admin (مدير رئيسي) admin (أنت) الدور: مدير رئيسي · الجلسات: 1 · ١٠ رجب ١٤٤٨ هـ، ١١:٣٠ م محمي moderator الدور: مدير عمليات · الجلسات: 0 · ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م حذف جلسات دخول المشرفين النشطة 1 جلسة admin (أنت) مدير رئيسي اتصال: ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م تنتهي: ٢١ رجب ١٤٤٨ هـ، ١٠:٣٠ م تغيير كلمة المرور تحديث",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "ops",
+    "route": "/ops",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف العمليات حالة المنصة ومفاتيح التشغيل. مفاتيح التشغيل chat_enabled مفعّل payments_enabled مفعّل إجراءات سريعة إعدادات المنصة سجل التدقيق إدارة الطلبات حالة الخدمات واجهة الإدارة جاهزة خدمة الطلبات جاهزة خدمة الجلسات جاهزة",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "audit",
+    "route": "/audit",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف سجل التدقيق العمليات الإدارية الحساسة. admin.login admin admin:1 — ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م lead.update admin lead:lead-1a2 تحديث الحالة ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "settings",
+    "route": "/settings",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "3 اليوم 1 بطاقات 1 OTP 📶 متصل الموقع يعمل ردود سريعة المشرفين الزوار (3) البطاقات (1) الأرشيف الإعدادات إعدادات الموقع، البنك، الحظر، الردود السريعة ومفاتيح الميزات. إعدادات رابط الموقع أدخل رابط الموقع للتحقق من حالته (يمكنك إدخال الرابط مع أو بدون https://) حفظ إعدادات التحويل البنكي اسم البنك اسم صاحب الحساب رقم الحساب الأيبان رمز السويفت حفظ الدول المسموحة أضف رمز الدولة (مثال: SA, US, GB) إضافة SA × AE × KW × عناوين IP المحظورة إضافة 203.0.113.7 إلغاء الحظر الرسائل الجاهزة للدردشة (الردود السريعة) إضافة مرحباً بك، كيف يمكنني مساعدتك اليوم؟ تعديل حذف تم استلام طلبك وسيتم التواصل معك قريباً. تعديل حذف تصدير / استيراد CSV يمكنك تنزيل كل جدول كملف CSV مستقل. تصدير: visitors تصدير: forms تصدير: cards تصدير: admins تصدير: audit استيراد تنبيه: خيار \"استبدال الكل\" يقوم بحذف بيانات الجدول المختار قبل الاستيراد. visitors forms cards admins audit استيراد مفاتيح الميزات chat_enabled مفعّل ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م payments_enabled مفعّل ٢٠ رجب ١٤٤٨ هـ، ١١:٣٠ ص مفعّل حفظ",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "desktop",
+    "name": "not_found",
+    "route": "/unknown-route",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 1440,
+      "scrollW": 1440,
+      "title": "تأمين المركبات",
+      "bodyText": "الصفحة غير موجودة الرابط المطلوب غير متاح في لوحة التحكم. العودة إلى لوحة التحكم",
+      "headerBg": null,
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "login",
+    "route": "/login",
+    "errors": [
+      "console:Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "تسجيل دخول المشرف اسم المستخدم كلمة المرور رمز التحقق (TOTP) دخول",
+      "headerBg": null,
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "dashboard",
+    "route": "/dashboard",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف 3 جميع الزوار (2 متصل) اختيار متعدد متصل يكتب غير نشط غير متصل أحمد العتيبي 📞 0551234510•🪪 1087654310 📍 /quote/motor SA, الرياض ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م النماذج: 1 بطاقة ••4242 تفاصيل سارة القحطاني 📞 0551234520•🪪 1087654320 📍 /quote/health SA, جدة ٢٠ رجب ١٤٤٨ هـ، ١١:٢٨ م النماذج: 2 لا توجد بطاقة تفاصيل خالد الشهري (محظور) 📞 0551234530•🪪 1087654330 📍 / SA, الدمام ٢٠ رجب ١٤٤٨ هـ، ١١:٢٧ م محظور يدوياً النماذج: 3 لا توجد بطاقة تفاصيل",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "visitors",
+    "route": "/visitors",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف 3 جميع الزوار (2 متصل) اختيار متعدد متصل يكتب غير نشط غير متصل أحمد العتيبي 📞 0551234510•🪪 1087654310 📍 /quote/motor SA, الرياض ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م النماذج: 1 بطاقة ••4242 تفاصيل سارة القحطاني 📞 0551234520•🪪 1087654320 📍 /quote/health SA, جدة ٢٠ رجب ١٤٤٨ هـ، ١١:٢٨ م النماذج: 2 لا توجد بطاقة تفاصيل خالد الشهري (محظور) 📞 0551234530•🪪 1087654330 📍 / SA, الدمام ٢٠ رجب ١٤٤٨ هـ، ١١:٢٧ م محظور يدوياً النماذج: 3 لا توجد بطاقة تفاصيل",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "forms",
+    "route": "/forms",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف 2 النماذج (2 نموذج) تصفية حسب المستخدم: الكل visitor-1 visitor-2 تأمين المركبات ID: visitor-1 الخطوة: quote تأمين سيارات الرياض · SA Chrome / Android ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م العروض: 6 submitted عرض تأمين صحي ID: visitor-2 الخطوة: details تأمين صحي جدة · SA Safari / iOS ٢٠ رجب ١٤٤٨ هـ، ٧:٣٠ م العروض: 3 submitted عرض",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "leads",
+    "route": "/leads",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف الطلبات طلبات عروض التأمين الواردة من موقع العملاء. 1 طلب lead-1a2 تأمين سيارات تم التسعير المدينة: الرياض التاريخ: ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م · العروض: فتح",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "lead_detail",
+    "route": "/leads/lead-1a2b3c4d",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف تفاصيل الطلب lead-1a2b3c4d ← الطلبات تم التسعير بيانات الطلب المنتج تأمين سيارات تاريخ الإنشاء ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م الاسم أحمد العتيبي الجوال 0551234560 المدينة الرياض البريد ahmed@example.com السيارة تويوتا كامري السنة 2022 العروض (1) التعاونية ١٬٨٥٠ SAR ينتهي: ٢١ رجب ١٤٤٨ هـ، ١١:٣٠ م أُنشئ: ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م إضافة عرض أحدث التحديثات جديد قيد المراجعة تم التسعير محوّل مفقود تحديث الزائر المعرف visitor-1 المدينة الرياض الدولة SA الجهاز Chrome / Android آخر ظهور ٢٠ رجب ١٤٤٨ هـ، ١١:٢٩ م",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "archive",
+    "route": "/archive",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "رجوع | الأرشيف العدد: 1 1 المستخدمون المؤرشفون نورة الحربي (مؤرشف) 0551234520 · جدة · ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م",
+      "headerH": 48,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "cards_print",
+    "route": "/cards-print",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف طباعة البطاقات بطاقات المستخدمين القابلة للطباعة والتصدير. العودة طباعة الكل مدى فيزا ماستركارد من تاريخ إلى تاريخ مسح الفلتر بطاقة المستخدم CAPTURED البنك / الماركة VISA •••• •••• •••• 4242 الرياض visitor-1 499.00 SAR · ٢٠‏/٧‏/١٤٤٨ هـ",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "sp",
+    "route": "/sp",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف طلبات SP متابعة طلبات مزود الخدمة (نفاذ) ومحاكاة Notice → Random → PIN → Face. SP غير نشط حالة الطلب الخطوة: غير نشط الجهة: — الأرقام: — آخر SP: — Notice → Random → PIN → Face تلقائياً على الخادم. أرسل رقم نفاذ عند Random. بدء طلب SP جاري القبول التلقائي (Random → PIN → Face)… سجل الخطوات 0 لا توجد طلبات بعد.",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "payments",
+    "route": "/payments",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف البطاقات البطاقات المحظورة 1 المستخدمون مع البطاقات (مستخدمين لديهم بطاقات دفع) تصدير CSV طباعة البطاقات متصل يكتب غير نشط غير متصل visitor-1 •••• 4242 · VISA 499.00 SAR ✓ مؤكد الرياض · SA Chrome / Android ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م مرجع: ORD-123456 ✓ مؤكد الطلب",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "verifications",
+    "route": "/verifications",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف التحقق متابعة تحقق الهوية والبيانات للطلبات الواردة. الكل بانتظار التحقق مكتمل lead-1a2 المنتج: تأمين سيارات المدينة: الرياض الدولة: SA ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م بانتظار التحقق تم التسعير",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "chat",
+    "route": "/chat",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف الدردشة محادثات الدعم الفني مع الزوار. تحديث آخر الرسائل الرياض · visito مفتوحة أهلاً بك، تفضل بتعبئة النموذج ٢٠ رجب ١٤٤٨ هـ، ١١:٢٥ م المحادثة visitor- Chrome / Android · SA غلق المحادثة أرشفة حذف المحادثة مرحبا، أريد عرض تأمين لسيارتي ٢٠ رجب ١٤٤٨ هـ، ١١:٢٠ م أهلاً بك، تفضل بتعبئة النموذج ٢٠ رجب ١٤٤٨ هـ، ١١:٢١ م مرحباً بك، كيف يمكنني مساعدتك اليوم؟ تم استلام طلبك وسيتم التواصل معك قريبا… إرسال",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "admins",
+    "route": "/admins",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف إدارة المشرفين الحساب الحالي: admin (مدير رئيسي) إضافة مشرف (Moderator) مدير عمليات (Moderator) دعم فني مدقق قارئ إنشاء تحديث ملاحظة: المشرف (Moderator) لا يمكنه إنشاء مشرفين آخرين. قائمة المشرفين أنت: admin (مدير رئيسي) admin (أنت) الدور: مدير رئيسي · الجلسات: 1 · ١٠ رجب ١٤٤٨ هـ، ١١:٣٠ م محمي moderator الدور: مدير عمليات · الجلسات: 0 · ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م حذف جلسات دخول المشرفين النشطة 1 جلسة admin (أنت) مدير رئيسي اتصال: ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م تنتهي: ٢١ رجب ١٤٤٨ هـ، ١٠:٣٠ م تغيير كلمة المرور تحديث",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "ops",
+    "route": "/ops",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف العمليات حالة المنصة ومفاتيح التشغيل. مفاتيح التشغيل chat_enabled مفعّل payments_enabled مفعّل إجراءات سريعة إعدادات المنصة سجل التدقيق إدارة الطلبات حالة الخدمات واجهة الإدارة جاهزة خدمة الطلبات جاهزة خدمة الجلسات جاهزة",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "audit",
+    "route": "/audit",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف سجل التدقيق العمليات الإدارية الحساسة. admin.login المشرف: admin الهدف: admin:1 — ٢٠ رجب ١٤٤٨ هـ، ١٠:٣٠ م lead.update المشرف: admin الهدف: lead:lead-1a2 تحديث الحالة ٢٠ رجب ١٤٤٨ هـ، ٩:٣٠ م",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "settings",
+    "route": "/settings",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "3 1 1 📶 متصل الزوار (3) البطاقات (1) الأرشيف الإعدادات إعدادات الموقع، البنك، الحظر، الردود السريعة ومفاتيح الميزات. إعدادات رابط الموقع أدخل رابط الموقع للتحقق من حالته (يمكنك إدخال الرابط مع أو بدون https://) حفظ إعدادات التحويل البنكي اسم البنك اسم صاحب الحساب رقم الحساب الأيبان رمز السويفت حفظ الدول المسموحة أضف رمز الدولة (مثال: SA, US, GB) إضافة SA × AE × KW × عناوين IP المحظورة إضافة 203.0.113.7 إلغاء الحظر الرسائل الجاهزة للدردشة (الردود السريعة) إضافة مرحباً بك، كيف يمكنني مساعدتك اليوم؟ تعديل حذف تم استلام طلبك وسيتم التواصل معك قريباً. تعديل حذف تصدير / استيراد CSV يمكنك تنزيل كل جدول كملف CSV مستقل. تصدير: visitors تصدير: forms تصدير: cards تصدير: admins تصدير: audit استيراد تنبيه: خيار \"استبدال الكل\" يقوم بحذف بيانات الجدول المختار قبل الاستيراد. visitors forms cards admins audit استيراد مفاتيح الميزات chat_enabled مفعّل ١٩ رجب ١٤٤٨ هـ، ١١:٣٠ م payments_enabled مفعّل ٢٠ رجب ١٤٤٨ هـ، ١١:٣٠ ص مفعّل حفظ",
+      "headerH": 92.75,
+      "headerBg": "rgb(255, 255, 255)",
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  },
+  {
+    "label": "mobile",
+    "name": "not_found",
+    "route": "/unknown-route",
+    "errors": [],
+    "metrics": {
+      "innerWidth": 390,
+      "scrollW": 390,
+      "title": "تأمين المركبات",
+      "bodyText": "الصفحة غير موجودة الرابط المطلوب غير متاح في لوحة التحكم. العودة إلى لوحة التحكم",
+      "headerBg": null,
+      "bodyFont": "\"Noto Kufi Arabic\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Oxygen, Ubuntu, Cantarell, \"Fira Sans\", \"Droid Sans\", \"Helvetica Neue\", sans-serif"
+    }
+  }
+]

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../lib/api";
-import { formatDateTime, leadStatusClass, leadStatusLabels } from "../lib/format";
+import { formatDateTime, leadStatusLabels } from "../lib/format";
+import { Alert, Badge, EmptyState, PageHeader } from "../components/AdminUI";
 
 type Lead = {
   id: string;
@@ -12,9 +13,16 @@ type Lead = {
   offersCount: number;
   applicationsCount: number;
 };
-
 type LeadsResponse = { items: Lead[]; nextCursor: string | null };
 const productLabels: Record<string, string> = { motor: "تأمين سيارات", health: "تأمين صحي" };
+
+function toneFor(status: string): "green" | "orange" | "red" | "blue" | "neutral" {
+  if (status === "CONVERTED") return "green";
+  if (status === "REVIEWING") return "orange";
+  if (status === "LOST") return "red";
+  if (status === "QUOTED") return "blue";
+  return "neutral";
+}
 
 export function LeadsPage() {
   const [data, setData] = useState<LeadsResponse | null>(null);
@@ -25,61 +33,48 @@ export function LeadsPage() {
     apiFetch<LeadsResponse>("/admin/leads?limit=50")
       .then((result) => active && setData(result))
       .catch((err) => active && setError(err instanceof Error ? err.message : "تعذر تحميل الطلبات"));
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
+  const rows = data?.items ?? [];
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">الطلبات</h1>
-          <p className="mt-1 text-sm text-slate-500">طلبات عروض التأمين الواردة من موقع العملاء.</p>
+    <div className="p-4">
+      <PageHeader
+        title="الطلبات"
+        description="طلبات عروض التأمين الواردة من موقع العملاء."
+        actions={<span className="ui-chip">{rows.length} طلب</span>}
+      />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="border border-gray-200 rounded-md bg-white overflow-hidden">
+        <div className="hidden md:grid grid-cols-[1fr_1.2fr_1fr_1fr_1fr_auto] gap-2 px-4 py-2 bg-gray-50 border-b border-gray-200 text-xs font-semibold text-gray-700">
+          <div>المرجع</div><div>المنتج</div><div>الحالة</div><div>المدينة</div><div>التاريخ</div><div>العروض</div>
         </div>
-        <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">{data?.items.length ?? 0} طلب</span>
-      </div>
-
-      {error ? <div className="card mb-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-sm">
-            <thead className="bg-slate-50 text-right text-xs text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">المرجع</th>
-                <th className="px-4 py-3 font-medium">المنتج</th>
-                <th className="px-4 py-3 font-medium">الحالة</th>
-                <th className="px-4 py-3 font-medium">المدينة</th>
-                <th className="px-4 py-3 font-medium">العروض</th>
-                <th className="px-4 py-3 font-medium">التاريخ</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.items.map((lead) => (
-                <tr key={lead.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{lead.id.slice(0, 8)}</td>
-                  <td className="px-4 py-3">{productLabels[lead.productType] ?? lead.productType}</td>
-                  <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${leadStatusClass(lead.status)}`}>
-                      {leadStatusLabels[lead.status] ?? lead.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-slate-600">{lead.visitor.city ?? "—"}</td>
-                  <td className="px-4 py-3 text-slate-600">{lead.offersCount}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(lead.createdAt)}</td>
-                  <td className="px-4 py-3 text-left">
-                    <Link className="text-xs font-semibold text-brand-600 hover:text-brand-700" to={`/leads/${lead.id}`}>فتح</Link>
-                  </td>
-                </tr>
-              ))}
-              {data && data.items.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">لا توجد طلبات بعد.</td></tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+        {rows.length === 0 ? (
+          <EmptyState>لا توجد طلبات بعد.</EmptyState>
+        ) : (
+          <ul className="ui-row-list">
+            {rows.map((lead) => (
+              <li key={lead.id} className="ui-row !grid-cols-1 md:!grid-cols-[1fr_1.2fr_1fr_1fr_1fr_auto]">
+                <div className="min-w-0">
+                  <div className="ui-row-title font-mono">{lead.id.slice(0, 8)}</div>
+                  <div className="ui-row-sub md:hidden">{productLabels[lead.productType] ?? lead.productType}</div>
+                </div>
+                <div className="ui-row-meta hidden md:block">{productLabels[lead.productType] ?? lead.productType}</div>
+                <div className="ui-row-meta"><Badge tone={toneFor(lead.status)}>{leadStatusLabels[lead.status] ?? lead.status}</Badge></div>
+                <div className="ui-row-meta">
+                  <span className="md:hidden text-gray-500">المدينة: </span>{lead.visitor.city ?? "—"}
+                </div>
+                <div className="ui-row-meta text-xs">
+                  <span className="md:hidden text-gray-500">التاريخ: </span>{formatDateTime(lead.createdAt)}
+                  <span className="md:hidden"> · العروض: {lead.offersCount}</span>
+                </div>
+                <div className="ui-row-actions">
+                  <Link className="px-2 py-1 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700" to={`/leads/${lead.id}`}>فتح</Link>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

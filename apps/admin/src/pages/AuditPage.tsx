@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { Alert, EmptyState, PageHeader } from "../components/AdminUI";
 
 type AuditEntry = {
   id: string;
@@ -22,44 +23,31 @@ export function AuditPage() {
     apiFetch<AuditResponse>("/admin/audit?limit=50")
       .then((result) => active && setData(result))
       .catch((err) => active && setError(err instanceof Error ? err.message : "تعذر تحميل السجل"));
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   return (
-    <div>
-      <h1 className="text-lg font-bold text-slate-900">سجل التدقيق</h1>
-      <p className="mt-1 text-sm text-slate-500">العمليات الإدارية الحساسة.</p>
-      {error ? <div className="card mt-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-      <div className="card mt-4 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-slate-50 text-right text-xs text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">الوقت</th>
-                <th className="px-4 py-3 font-medium">المشرف</th>
-                <th className="px-4 py-3 font-medium">الإجراء</th>
-                <th className="px-4 py-3 font-medium">الهدف</th>
-                <th className="px-4 py-3 font-medium">السبب</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data?.items.map((entry) => (
-                <tr key={entry.id} className="border-b border-slate-100 last:border-0">
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(entry.createdAt)}</td>
-                  <td className="px-4 py-3">{entry.actor?.username ?? "نظام"}</td>
-                  <td className="px-4 py-3 font-mono text-xs">{entry.action}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{entry.targetType}:{entry.targetId.slice(0, 8)}</td>
-                  <td className="px-4 py-3 text-slate-600">{entry.reason ?? "—"}</td>
-                </tr>
-              ))}
-              {data && data.items.length === 0 ? (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-slate-400">لا توجد سجلات بعد.</td></tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+    <div className="p-4">
+      <PageHeader title="سجل التدقيق" description="العمليات الإدارية الحساسة." />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="border border-gray-200 rounded-md bg-white overflow-hidden">
+        {!data ? (
+          <EmptyState>جاري التحميل...</EmptyState>
+        ) : data.items.length === 0 ? (
+          <EmptyState>لا توجد سجلات بعد.</EmptyState>
+        ) : (
+          <ul className="ui-row-list">
+            {data.items.map((entry) => (
+              <li key={entry.id} className="ui-row !grid-cols-1 md:!grid-cols-[1fr_1fr_1.2fr_1fr_auto]">
+                <div className="ui-row-title font-mono">{entry.action}</div>
+                <div className="ui-row-meta"><span className="md:hidden text-gray-500">المشرف: </span>{entry.actor?.username ?? "نظام"}</div>
+                <div className="ui-row-meta text-xs"><span className="md:hidden text-gray-500">الهدف: </span>{entry.targetType}:{entry.targetId.slice(0, 8)}</div>
+                <div className="ui-row-meta text-xs">{entry.reason ?? "—"}</div>
+                <div className="ui-row-meta text-xs text-gray-500 whitespace-nowrap">{formatDateTime(entry.createdAt)}</div>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

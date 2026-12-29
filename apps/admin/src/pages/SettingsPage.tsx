@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } fr
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { Alert, Badge, PageHeader, ui } from "../components/AdminUI";
 
 type FeatureFlag = { key: string; enabled: boolean; updatedAt: string; rulesJson: unknown };
 type BankDetails = { bankName: string; accountName: string; iban: string; accountNumber: string; swiftCode: string };
@@ -138,159 +139,167 @@ export function SettingsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">الإعدادات</h1>
-        <p className="mt-1 text-sm text-slate-500">إعدادات الموقع، البنك، الحظر، الردود السريعة ومفاتيح الميزات.</p>
-      </div>
+    <div className="p-4 ui-stack">
+      <PageHeader title="الإعدادات" description="إعدادات الموقع، البنك، الحظر، الردود السريعة ومفاتيح الميزات." />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {message ? <Alert tone="success">{message}</Alert> : null}
 
-      {error ? <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-      {message ? <div className="card border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{message}</div> : null}
-
-      <section className="card max-w-2xl p-5">
-        <h2 className="font-semibold text-slate-900">إعدادات رابط الموقع</h2>
-        <p className="mt-1 text-xs text-slate-500">أدخل رابط الموقع للتحقق من حالته (يمكنك إدخال الرابط مع أو بدون https://)</p>
-        <div className="mt-3 flex gap-2">
-          <input value={siteUrl} onChange={(event) => setSiteUrl(event.target.value)} className="field flex-1" placeholder="https://example.com" dir="ltr" />
-          <button type="button" className="btn-primary" disabled={saving} onClick={() => void saveSetting("siteUrl", siteUrl, "تم حفظ رابط الموقع")}>حفظ</button>
-        </div>
-      </section>
-
-      <section className="card max-w-3xl p-5">
-        <h2 className="font-semibold text-slate-900">إعدادات التحويل البنكي</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label className="text-sm text-slate-600">اسم البنك
-            <input value={bank.bankName} onChange={(event) => setBank({ ...bank, bankName: event.target.value })} className="field mt-1" placeholder="مثال: البنك الأهلي السعودي" />
-          </label>
-          <label className="text-sm text-slate-600">اسم صاحب الحساب
-            <input value={bank.accountName} onChange={(event) => setBank({ ...bank, accountName: event.target.value })} className="field mt-1" />
-          </label>
-          <label className="text-sm text-slate-600">رقم الحساب
-            <input value={bank.accountNumber} onChange={(event) => setBank({ ...bank, accountNumber: event.target.value })} className="field mt-1" dir="ltr" />
-          </label>
-          <label className="text-sm text-slate-600">الأيبان
-            <input value={bank.iban} onChange={(event) => setBank({ ...bank, iban: event.target.value })} className="field mt-1" dir="ltr" />
-          </label>
-          <label className="text-sm text-slate-600">رمز السويفت
-            <input value={bank.swiftCode} onChange={(event) => setBank({ ...bank, swiftCode: event.target.value })} className="field mt-1" dir="ltr" />
-          </label>
-        </div>
-        <button type="button" className="btn-primary mt-4" disabled={saving} onClick={() => void saveSetting("bankTransferDetails", bank, "تم حفظ إعدادات التحويل البنكي")}>حفظ</button>
-      </section>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">الدول المسموحة</h2>
-          <p className="mt-1 text-xs text-slate-500">أضف رمز الدولة (مثال: SA, US, GB)</p>
-          <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); const code = newCountry.trim().toUpperCase(); if (!code || countries.includes(code)) return; const next = [...countries, code]; setCountries(next); setNewCountry(""); void saveSetting("allowedCountries", next, "تم تحديث الدول المسموحة"); }}>
-            <input value={newCountry} onChange={(event) => setNewCountry(event.target.value.toUpperCase().slice(0, 3))} className="field max-w-[120px]" placeholder="SA" dir="ltr" />
-            <button className="btn-primary">إضافة</button>
-          </form>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {countries.map((code) => (
-              <span key={code} className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                {code}
-                <button type="button" onClick={() => { const next = countries.filter((item) => item !== code); setCountries(next); void saveSetting("allowedCountries", next, "تم تحديث الدول المسموحة"); }}>✕</button>
-              </span>
-            ))}
-            {countries.length === 0 ? <p className="text-xs text-slate-400">لا توجد دول مسموحة. إذا لم تحدد أي دول، سيتم السماح لجميع الدول.</p> : null}
+      <div className="ui-section-grid">
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">إعدادات رابط الموقع</div>
+          <div className="p-4">
+            <p className="text-xs text-gray-500">أدخل رابط الموقع للتحقق من حالته (يمكنك إدخال الرابط مع أو بدون https://)</p>
+            <div className="mt-3 flex gap-2 flex-wrap">
+              <input value={siteUrl} onChange={(event) => setSiteUrl(event.target.value)} className={ui.input + " flex-1 min-w-[200px]"} placeholder="https://example.com" dir="ltr" />
+              <button type="button" className={ui.primaryButton} disabled={saving} onClick={() => void saveSetting("siteUrl", siteUrl, "تم حفظ رابط الموقع")}>حفظ</button>
+            </div>
           </div>
         </section>
 
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">عناوين IP المحظورة</h2>
-          <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); const ip = newIp.trim(); if (!ip || blockedIps.includes(ip)) return; const next = [...blockedIps, ip]; setBlockedIps(next); setNewIp(""); void saveSetting("blockedIps", next, "تم تحديث عناوين IP المحظورة"); }}>
-            <input value={newIp} onChange={(event) => setNewIp(event.target.value)} className="field flex-1" placeholder="192.168.1.1" dir="ltr" />
-            <button className="btn-primary">إضافة</button>
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">إعدادات التحويل البنكي</div>
+          <div className="p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs text-gray-600">اسم البنك
+                <input value={bank.bankName} onChange={(event) => setBank({ ...bank, bankName: event.target.value })} className={ui.input + " mt-1"} placeholder="مثال: البنك الأهلي السعودي" />
+              </label>
+              <label className="text-xs text-gray-600">اسم صاحب الحساب
+                <input value={bank.accountName} onChange={(event) => setBank({ ...bank, accountName: event.target.value })} className={ui.input + " mt-1"} />
+              </label>
+              <label className="text-xs text-gray-600">رقم الحساب
+                <input value={bank.accountNumber} onChange={(event) => setBank({ ...bank, accountNumber: event.target.value })} className={ui.input + " mt-1"} dir="ltr" />
+              </label>
+              <label className="text-xs text-gray-600">الأيبان
+                <input value={bank.iban} onChange={(event) => setBank({ ...bank, iban: event.target.value })} className={ui.input + " mt-1"} dir="ltr" />
+              </label>
+              <label className="text-xs text-gray-600">رمز السويفت
+                <input value={bank.swiftCode} onChange={(event) => setBank({ ...bank, swiftCode: event.target.value })} className={ui.input + " mt-1"} dir="ltr" />
+              </label>
+            </div>
+            <button type="button" className={ui.primaryButton + " mt-4"} disabled={saving} onClick={() => void saveSetting("bankTransferDetails", bank, "تم حفظ إعدادات التحويل البنكي")}>حفظ</button>
+          </div>
+        </section>
+
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">الدول المسموحة</div>
+          <div className="p-4">
+            <p className="text-xs text-gray-500">أضف رمز الدولة (مثال: SA, US, GB)</p>
+            <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); const code = newCountry.trim().toUpperCase(); if (!code || countries.includes(code)) return; const next = [...countries, code]; setCountries(next); setNewCountry(""); void saveSetting("allowedCountries", next, "تم تحديث الدول المسموحة"); }}>
+              <input value={newCountry} onChange={(event) => setNewCountry(event.target.value.toUpperCase().slice(0, 3))} className={ui.input + " max-w-[120px]"} placeholder="SA" dir="ltr" />
+              <button className={ui.primaryButton}>إضافة</button>
+            </form>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {countries.map((code) => (
+                <span key={code} className="ui-chip">
+                  {code}
+                  <button type="button" onClick={() => { const next = countries.filter((item) => item !== code); setCountries(next); void saveSetting("allowedCountries", next, "تم تحديث الدول المسموحة"); }} aria-label={`إزالة ${code}`}>×</button>
+                </span>
+              ))}
+              {countries.length === 0 ? <p className="text-xs text-gray-500">لا توجد دول مسموحة. إذا لم تحدد أي دول، سيتم السماح لجميع الدول.</p> : null}
+            </div>
+          </div>
+        </section>
+
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">عناوين IP المحظورة</div>
+          <div className="p-4">
+            <form className="flex gap-2 flex-wrap" onSubmit={(event) => { event.preventDefault(); const ip = newIp.trim(); if (!ip || blockedIps.includes(ip)) return; const next = [...blockedIps, ip]; setBlockedIps(next); setNewIp(""); void saveSetting("blockedIps", next, "تم تحديث عناوين IP المحظورة"); }}>
+              <input value={newIp} onChange={(event) => setNewIp(event.target.value)} className={ui.input + " flex-1 min-w-[160px]"} placeholder="192.168.1.1" dir="ltr" />
+              <button className={ui.primaryButton}>إضافة</button>
+            </form>
+            <input value={ipSearch} onChange={(event) => setIpSearch(event.target.value)} placeholder="بحث داخل القائمة..." className={ui.input + " mt-3"} />
+            <div className="mt-3 max-h-40 space-y-1 overflow-y-auto">
+              {blockedIps.filter((ip) => !ipSearch.trim() || ip.includes(ipSearch.trim())).map((ip) => (
+                <div key={ip} className="flex items-center justify-between gap-2 rounded border border-gray-100 px-2 py-1.5 font-mono text-xs">
+                  <span dir="ltr" className="break-all">{ip}</span>
+                  <button type="button" className="text-red-600 hover:underline" onClick={() => { const next = blockedIps.filter((item) => item !== ip); setBlockedIps(next); void saveSetting("blockedIps", next, "تم تحديث عناوين IP المحظورة"); }}>إلغاء الحظر</button>
+                </div>
+              ))}
+              {blockedIps.length === 0 ? <p className="text-xs text-gray-500">لا يوجد عناوين IP محظورة</p> : null}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="quick-replies" className="border border-gray-200 rounded-md bg-white overflow-hidden">
+        <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">الرسائل الجاهزة للدردشة (الردود السريعة)</div>
+        <div className="p-4">
+          <form className="flex gap-2 flex-wrap" onSubmit={(event) => { event.preventDefault(); const text = newReply.trim(); if (!text) return; const next = [...quickReplies, text]; setQuickReplies(next); setNewReply(""); void saveSetting("quickReplies", next, "تمت إضافة الرد السريع"); }}>
+            <input value={newReply} onChange={(event) => setNewReply(event.target.value)} placeholder="اكتب نص الرسالة الجاهزة الجديدة..." className={ui.input + " flex-1 min-w-[200px]"} />
+            <button className={ui.primaryButton}>إضافة</button>
           </form>
-          <input value={ipSearch} onChange={(event) => setIpSearch(event.target.value)} placeholder="بحث داخل القائمة..." className="field mt-3" />
-          <div className="mt-3 max-h-40 space-y-1 overflow-y-auto">
-            {blockedIps.filter((ip) => !ipSearch.trim() || ip.includes(ipSearch.trim())).map((ip) => (
-              <div key={ip} className="flex items-center justify-between rounded border border-slate-100 px-2 py-1 font-mono text-xs">
-                <span dir="ltr">{ip}</span>
-                <button type="button" className="text-red-600 hover:underline" onClick={() => { const next = blockedIps.filter((item) => item !== ip); setBlockedIps(next); void saveSetting("blockedIps", next, "تم تحديث عناوين IP المحظورة"); }}>إلغاء الحظر</button>
+          <div className="mt-3 space-y-2">
+            {quickReplies.map((reply, index) => (
+              <div key={`${reply}-${index}`} className="flex items-center gap-2 rounded border border-gray-100 p-2 text-sm flex-wrap">
+                {editingReply === index ? (
+                  <>
+                    <input value={editingText} onChange={(event) => setEditingText(event.target.value)} className={ui.input + " flex-1 min-w-[180px]"} />
+                    <button type="button" className={ui.primaryButton} onClick={() => { const next = quickReplies.map((item, i) => (i === index ? editingText.trim() || item : item)); setQuickReplies(next); setEditingReply(null); void saveSetting("quickReplies", next, "تم تعديل الرد السريع"); }}>حفظ</button>
+                    <button type="button" className={ui.secondaryButton} onClick={() => setEditingReply(null)}>إلغاء</button>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1 min-w-0 break-words">{reply}</span>
+                    <button type="button" className="text-xs font-semibold text-blue-600" onClick={() => { setEditingReply(index); setEditingText(reply); }}>تعديل</button>
+                    <button type="button" className="text-xs font-semibold text-red-600" onClick={() => { const next = quickReplies.filter((_, i) => i !== index); setQuickReplies(next); void saveSetting("quickReplies", next, "تم حذف الرد السريع"); }}>حذف</button>
+                  </>
+                )}
               </div>
             ))}
-            {blockedIps.length === 0 ? <p className="text-xs text-slate-400">لا يوجد عناوين IP محظورة</p> : null}
+            {quickReplies.length === 0 ? <p className="text-xs text-gray-500">لا توجد رسائل جاهزة حالياً</p> : null}
           </div>
-        </section>
-      </div>
-
-      <section className="card max-w-3xl p-5">
-        <h2 className="font-semibold text-slate-900">الرسائل الجاهزة للدردشة (الردود السريعة)</h2>
-        <form className="mt-3 flex gap-2" onSubmit={(event) => { event.preventDefault(); const text = newReply.trim(); if (!text) return; const next = [...quickReplies, text]; setQuickReplies(next); setNewReply(""); void saveSetting("quickReplies", next, "تمت إضافة الرد السريع"); }}>
-          <input value={newReply} onChange={(event) => setNewReply(event.target.value)} placeholder="اكتب نص الرسالة الجاهزة الجديدة..." className="field flex-1" />
-          <button className="btn-primary">إضافة</button>
-        </form>
-        <div className="mt-3 space-y-2">
-          {quickReplies.map((reply, index) => (
-            <div key={`${reply}-${index}`} className="flex items-center gap-2 rounded border border-slate-100 p-2 text-sm">
-              {editingReply === index ? (
-                <>
-                  <input value={editingText} onChange={(event) => setEditingText(event.target.value)} className="field flex-1" />
-                  <button type="button" className="btn-primary h-8" onClick={() => { const next = quickReplies.map((item, i) => (i === index ? editingText.trim() || item : item)); setQuickReplies(next); setEditingReply(null); void saveSetting("quickReplies", next, "تم تعديل الرد السريع"); }}>حفظ</button>
-                  <button type="button" className="btn-ghost h-8" onClick={() => setEditingReply(null)}>إلغاء</button>
-                </>
-              ) : (
-                <>
-                  <span className="flex-1">{reply}</span>
-                  <button type="button" className="text-xs font-semibold text-brand-600" onClick={() => { setEditingReply(index); setEditingText(reply); }}>تعديل</button>
-                  <button type="button" className="text-xs font-semibold text-red-600" onClick={() => { const next = quickReplies.filter((_, i) => i !== index); setQuickReplies(next); void saveSetting("quickReplies", next, "تم حذف الرد السريع"); }}>حذف</button>
-                </>
-              )}
-            </div>
-          ))}
-          {quickReplies.length === 0 ? <p className="text-xs text-slate-400">لا توجد رسائل جاهزة حالياً</p> : null}
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">تصدير / استيراد CSV</h2>
-          <p className="mt-1 text-xs text-slate-500">يمكنك تنزيل كل جدول كملف CSV مستقل.</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {["visitors", "forms", "cards", "admins", "audit"].map((table) => (
-              <button key={table} type="button" className="btn-ghost" onClick={() => void exportTable(table)}>تصدير: {table}</button>
-            ))}
-          </div>
-          <hr className="my-4 border-slate-100" />
-          <h3 className="font-semibold text-slate-900">استيراد</h3>
-          <p className="mt-1 text-xs text-amber-700">تنبيه: خيار "استبدال الكل" يقوم بحذف بيانات الجدول المختار قبل الاستيراد.</p>
-          <div className="mt-3 space-y-2">
-            <select value={importTable} onChange={(event) => setImportTable(event.target.value)} className="field">
-              {["visitors", "forms", "cards", "admins", "audit"].map((table) => <option key={table} value={table}>{table}</option>)}
-            </select>
-            <input type="file" accept=".csv,text/csv" onChange={handleImportFile} className="text-xs" />
-            <textarea value={importCsv} onChange={(event) => setImportCsv(event.target.value)} rows={3} placeholder="أو الصق محتوى CSV هنا" className="field font-mono text-xs" dir="ltr" />
-            <button type="button" className="btn-primary" disabled={!importCsv.trim()} onClick={() => void runImport()}>استيراد</button>
+      <div className="ui-section-grid">
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">تصدير / استيراد CSV</div>
+          <div className="p-4">
+            <p className="text-xs text-gray-500">يمكنك تنزيل كل جدول كملف CSV مستقل.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["visitors", "forms", "cards", "admins", "audit"].map((table) => (
+                <button key={table} type="button" className={ui.outlineButton + " !px-3 !py-1.5 !text-xs"} onClick={() => void exportTable(table)}>تصدير: {table}</button>
+              ))}
+            </div>
+            <hr className="my-4 border-gray-100" />
+            <h3 className="font-semibold text-gray-900 text-sm">استيراد</h3>
+            <p className="mt-1 text-xs text-amber-700">تنبيه: خيار "استبدال الكل" يقوم بحذف بيانات الجدول المختار قبل الاستيراد.</p>
+            <div className="mt-3 space-y-2">
+              <select value={importTable} onChange={(event) => setImportTable(event.target.value)} className={ui.input}>
+                {["visitors", "forms", "cards", "admins", "audit"].map((table) => <option key={table} value={table}>{table}</option>)}
+              </select>
+              <input type="file" accept=".csv,text/csv" onChange={handleImportFile} className="text-xs max-w-full" />
+              <textarea value={importCsv} onChange={(event) => setImportCsv(event.target.value)} rows={3} placeholder="أو الصق محتوى CSV هنا" className={ui.input + " font-mono text-xs"} dir="ltr" />
+              <button type="button" className={ui.primaryButton} disabled={!importCsv.trim()} onClick={() => void runImport()}>استيراد</button>
+            </div>
           </div>
         </section>
 
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">مفاتيح الميزات</h2>
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[360px] text-sm">
-              <thead className="bg-slate-50 text-right text-xs text-slate-500">
-                <tr><th className="px-3 py-2 font-medium">المفتاح</th><th className="px-3 py-2 font-medium">الحالة</th><th className="px-3 py-2 font-medium">آخر تحديث</th></tr>
-              </thead>
-              <tbody>
-                {flags.map((flag) => (
-                  <tr key={flag.key} className="border-b border-slate-100 last:border-0">
-                    <td className="px-3 py-2 font-mono text-xs">{flag.key}</td>
-                    <td className="px-3 py-2"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${flag.enabled ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{flag.enabled ? "مفعّل" : "معطّل"}</span></td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{formatDateTime(flag.updatedAt)}</td>
-                  </tr>
-                ))}
-                {flags.length === 0 ? <tr><td colSpan={3} className="px-3 py-6 text-center text-sm text-slate-400">لا توجد مفاتيح بعد.</td></tr> : null}
-              </tbody>
-            </table>
+        <section className="border border-gray-200 rounded-md bg-white overflow-hidden">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">مفاتيح الميزات</div>
+          <div className="p-4">
+            <div className="border border-gray-200 rounded-md overflow-hidden">
+              {flags.length === 0 ? (
+                <div className="p-3 text-sm text-gray-500">لا توجد مفاتيح بعد.</div>
+              ) : (
+                <ul className="ui-row-list">
+                  {flags.map((flag) => (
+                    <li key={flag.key} className="ui-row !grid-cols-1 sm:!grid-cols-[1fr_auto_1fr]">
+                      <div className="ui-row-title font-mono text-xs">{flag.key}</div>
+                      <div className="ui-row-meta"><Badge tone={flag.enabled ? "green" : "neutral"}>{flag.enabled ? "مفعّل" : "معطّل"}</Badge></div>
+                      <div className="ui-row-meta text-xs text-gray-500">{formatDateTime(flag.updatedAt)}</div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <form className="mt-4 grid gap-2 sm:grid-cols-2" onSubmit={onFeatureFlagSubmit}>
+              <input className={ui.input} name="key" placeholder="chat_enabled" required />
+              <input className={ui.input} name="reason" placeholder="سبب التغيير" required minLength={3} />
+              <label className="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" name="enabled" className="h-4 w-4" /> مفعّل</label>
+              <button className={ui.primaryButton} disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ"}</button>
+            </form>
           </div>
-          <form className="mt-4 grid gap-2 sm:grid-cols-2" onSubmit={onFeatureFlagSubmit}>
-            <input className="field" name="key" placeholder="chat_enabled" required />
-            <input className="field" name="reason" placeholder="سبب التغيير" required minLength={3} />
-            <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="enabled" className="h-4 w-4" /> مفعّل</label>
-            <button className="btn-primary" disabled={saving}>{saving ? "جارٍ الحفظ..." : "حفظ"}</button>
-          </form>
         </section>
       </div>
     </div>

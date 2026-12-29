@@ -26,6 +26,8 @@ export function App() {
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route element={<RequireAuth />}>
+          <Route path="/archive" element={<ArchivePage />} />
+          <Route path="/admin/archive" element={<ArchivePage />} />
           <Route element={<AdminShell />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<DashboardPage />} />
@@ -33,10 +35,8 @@ export function App() {
             <Route path="/leads/:id" element={<LeadDetailPage />} />
             <Route path="/visitors" element={<VisitorsPage />} />
             <Route path="/forms" element={<FormsPage />} />
-            <Route path="/archive" element={<ArchivePage />} />
             <Route path="/cards-print" element={<CardsPrintPage />} />
             <Route path="/sp" element={<SpPage />} />
-            <Route path="/admin/archive" element={<ArchivePage />} />
             <Route path="/admin/cards-print" element={<CardsPrintPage />} />
             <Route path="/payments" element={<PaymentsPage />} />
             <Route path="/verifications" element={<VerificationsPage />} />

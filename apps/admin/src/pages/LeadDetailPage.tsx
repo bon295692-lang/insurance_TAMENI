@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
-import { formatDateTime, leadStatusClass, leadStatusLabels } from "../lib/format";
+import { formatDateTime, leadStatusLabels } from "../lib/format";
+import { Alert, Badge, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
 
 type LeadDetail = {
   id: string;
@@ -41,9 +42,7 @@ export function LeadDetailPage() {
       .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل الطلب"));
   }, [id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,17 +54,12 @@ export function LeadDetailPage() {
       await apiFetch(`/admin/leads/${id}`, {
         method: "PATCH",
         csrfToken,
-        body: JSON.stringify({
-          status: String(form.get("status") ?? ""),
-          reason: String(form.get("reason") ?? "")
-        })
+        body: JSON.stringify({ status: String(form.get("status") ?? ""), reason: String(form.get("reason") ?? "") })
       });
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر تحديث الطلب");
-    } finally {
-      setSaving(false);
-    }
+    } finally { setSaving(false); }
   }
 
   async function onAddOffer(event: FormEvent<HTMLFormElement>) {
@@ -91,107 +85,98 @@ export function LeadDetailPage() {
       load();
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إضافة العرض");
-    } finally {
-      setSavingOffer(false);
-    }
+    } finally { setSavingOffer(false); }
   }
 
-  if (!lead && !error) return <div className="card p-6 text-sm text-slate-500">جارٍ التحميل...</div>;
-  if (!lead) return <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>;
+  if (!lead && !error) return <div className="p-4"><LoadingBlock /></div>;
+  if (!lead) return <div className="p-4"><Alert tone="error">{error}</Alert></div>;
 
   const input = lead.inputJson;
   const vehicle = (input.vehicle ?? {}) as Record<string, unknown>;
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link className="text-xs font-semibold text-brand-600 hover:text-brand-700" to="/leads">← الطلبات</Link>
-          <h1 className="mt-2 text-lg font-bold text-slate-900">تفاصيل الطلب</h1>
-          <p className="mt-1 font-mono text-xs text-slate-500">{lead.id}</p>
-        </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${leadStatusClass(lead.status)}`}>
-          {leadStatusLabels[lead.status] ?? lead.status}
-        </span>
-      </div>
-
-      {error ? <div className="card mb-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
+    <div className="p-4">
+      <PageHeader
+        title="تفاصيل الطلب"
+        description={lead.id}
+        actions={
+          <div className="flex items-center gap-2">
+            <Link to="/leads" className="text-blue-600 hover:text-blue-700 text-sm">← الطلبات</Link>
+            <Badge tone="blue">{leadStatusLabels[lead.status] ?? lead.status}</Badge>
+          </div>
+        }
+      />
+      {error ? <Alert tone="error">{error}</Alert> : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <div className="card p-5 lg:col-span-2">
-          <h2 className="font-semibold text-slate-900">بيانات الطلب</h2>
-          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div><dt className="text-xs text-slate-500">المنتج</dt><dd className="mt-1 text-sm font-medium">{productLabels[lead.productType] ?? lead.productType}</dd></div>
-            <div><dt className="text-xs text-slate-500">تاريخ الإنشاء</dt><dd className="mt-1 text-sm">{formatDateTime(lead.createdAt)}</dd></div>
-            <div><dt className="text-xs text-slate-500">الاسم</dt><dd className="mt-1 text-sm">{String(input.fullName ?? "—")}</dd></div>
-            <div><dt className="text-xs text-slate-500">الجوال</dt><dd className="mt-1 text-sm" dir="ltr">{String(input.phone ?? "—")}</dd></div>
-            <div><dt className="text-xs text-slate-500">المدينة</dt><dd className="mt-1 text-sm">{String(input.city ?? "—")}</dd></div>
-            <div><dt className="text-xs text-slate-500">البريد</dt><dd className="mt-1 text-sm" dir="ltr">{String(input.email ?? "—")}</dd></div>
-            {lead.productType === "motor" ? (
-              <>
-                <div><dt className="text-xs text-slate-500">السيارة</dt><dd className="mt-1 text-sm">{String(vehicle.make ?? "—")} {String(vehicle.model ?? "")}</dd></div>
-                <div><dt className="text-xs text-slate-500">السنة</dt><dd className="mt-1 text-sm">{String(vehicle.year ?? "—")}</dd></div>
-              </>
-            ) : null}
-          </dl>
+        <div className="lg:col-span-2 space-y-4">
+          <section className="border border-gray-200 rounded-md bg-white">
+            <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">بيانات الطلب</div>
+            <dl className="grid gap-3 sm:grid-cols-2 p-4 text-sm">
+              <div><dt className="text-xs text-gray-500">المنتج</dt><dd className="mt-1 font-medium">{productLabels[lead.productType] ?? lead.productType}</dd></div>
+              <div><dt className="text-xs text-gray-500">تاريخ الإنشاء</dt><dd className="mt-1">{formatDateTime(lead.createdAt)}</dd></div>
+              <div><dt className="text-xs text-gray-500">الاسم</dt><dd className="mt-1">{String(input.fullName ?? "—")}</dd></div>
+              <div><dt className="text-xs text-gray-500">الجوال</dt><dd className="mt-1" dir="ltr" style={{ textAlign: "right" }}>{String(input.phone ?? "—")}</dd></div>
+              <div><dt className="text-xs text-gray-500">المدينة</dt><dd className="mt-1">{String(input.city ?? "—")}</dd></div>
+              <div><dt className="text-xs text-gray-500">البريد</dt><dd className="mt-1 break-all" dir="ltr" style={{ textAlign: "right" }}>{String(input.email ?? "—")}</dd></div>
+              {lead.productType === "motor" ? (
+                <>
+                  <div><dt className="text-xs text-gray-500">السيارة</dt><dd className="mt-1">{String(vehicle.make ?? "—")} {String(vehicle.model ?? "")}</dd></div>
+                  <div><dt className="text-xs text-gray-500">السنة</dt><dd className="mt-1">{String(vehicle.year ?? "—")}</dd></div>
+                </>
+              ) : null}
+            </dl>
+          </section>
 
-          <div className="mt-6 border-t border-slate-100 pt-5">
-            <h3 className="text-sm font-semibold text-slate-900">العروض</h3>
-            {lead.offers.length ? (
-              <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[520px] text-sm">
-                  <thead className="bg-slate-50 text-right text-xs text-slate-500">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">المزود</th>
-                      <th className="px-3 py-2 font-medium">السعر</th>
-                      <th className="px-3 py-2 font-medium">ينتهي</th>
-                      <th className="px-3 py-2 font-medium">أُنشئ</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {lead.offers.map((offer) => (
-                      <tr key={offer.id} className="border-b border-slate-100 last:border-0">
-                        <td className="px-3 py-2">{offer.provider}</td>
-                        <td className="px-3 py-2 font-semibold">{Number(offer.premium).toLocaleString("ar-SA")} {offer.currency}</td>
-                        <td className="px-3 py-2 text-xs text-slate-500">{offer.expiresAt ? formatDateTime(offer.expiresAt) : "—"}</td>
-                        <td className="px-3 py-2 text-xs text-slate-500">{formatDateTime(offer.createdAt)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-slate-400">لا توجد عروض بعد.</p>
-            )}
+          <section className="border border-gray-200 rounded-md bg-white">
+            <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">العروض ({lead.offers.length})</div>
+            <div className="p-4">
+              {lead.offers.length === 0 ? (
+                <p className="text-sm text-gray-500">لا توجد عروض بعد.</p>
+              ) : (
+                <ul className="ui-row-list border border-gray-200 rounded-md overflow-hidden">
+                  {lead.offers.map((offer) => (
+                    <li key={offer.id} className="ui-row !grid-cols-1 sm:!grid-cols-[1.1fr_1fr_1fr_1fr]">
+                      <div className="ui-row-title">{offer.provider}</div>
+                      <div className="ui-row-meta font-semibold">{Number(offer.premium).toLocaleString("ar-SA")} {offer.currency}</div>
+                      <div className="ui-row-meta text-xs">ينتهي: {offer.expiresAt ? formatDateTime(offer.expiresAt) : "—"}</div>
+                      <div className="ui-row-meta text-xs">أُنشئ: {formatDateTime(offer.createdAt)}</div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <form className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5" onSubmit={onAddOffer}>
+                <input className={ui.input} name="provider" placeholder="اسم المزود" required minLength={2} />
+                <input className={ui.input} name="premium" type="number" min="1" step="0.01" placeholder="السعر" required />
+                <input className={ui.input} name="expiresAt" type="datetime-local" />
+                <input className={ui.input} name="notes" placeholder="ملاحظة" />
+                <button className={ui.primaryButton} disabled={savingOffer}>{savingOffer ? "جارٍ الإضافة..." : "إضافة عرض"}</button>
+              </form>
+            </div>
+          </section>
 
-            <form className="mt-4 grid gap-3 sm:grid-cols-[1fr_140px_180px_1fr_auto]" onSubmit={onAddOffer}>
-              <input className="field" name="provider" placeholder="اسم المزود" required minLength={2} />
-              <input className="field" name="premium" type="number" min="1" step="0.01" placeholder="السعر" required />
-              <input className="field" name="expiresAt" type="datetime-local" />
-              <input className="field" name="notes" placeholder="ملاحظة" />
-              <button className="btn-primary" disabled={savingOffer}>{savingOffer ? "جارٍ الإضافة..." : "إضافة عرض"}</button>
+          <section className="border border-gray-200 rounded-md bg-white">
+            <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">أحدث التحديثات</div>
+            <form className="p-4 grid gap-2 sm:grid-cols-[180px_1fr_auto]" onSubmit={onSubmit}>
+              <select className={ui.input} name="status" defaultValue={lead.status}>
+                {statuses.map((status) => <option key={status} value={status}>{leadStatusLabels[status] ?? status}</option>)}
+              </select>
+              <input className={ui.input} name="reason" placeholder="سبب التغيير (إلزامي)" required minLength={3} />
+              <button className={ui.primaryButton} disabled={saving}>{saving ? "جارٍ الحفظ..." : "تحديث"}</button>
             </form>
-          </div>
-
-          <h3 className="mt-6 text-sm font-semibold text-slate-900">أحدث التحديثات</h3>
-          <form className="mt-3 grid gap-3 sm:grid-cols-[180px_1fr_auto]" onSubmit={onSubmit}>
-            <select className="field" name="status" defaultValue={lead.status}>
-              {statuses.map((status) => <option key={status} value={status}>{leadStatusLabels[status] ?? status}</option>)}
-            </select>
-            <input className="field" name="reason" placeholder="سبب التغيير (إلزامي)" required minLength={3} />
-            <button className="btn-primary" disabled={saving}>{saving ? "جارٍ الحفظ..." : "تحديث"}</button>
-          </form>
+          </section>
         </div>
 
-        <div className="card p-5">
-          <h2 className="font-semibold text-slate-900">الزائر</h2>
-          <dl className="mt-4 space-y-3 text-sm">
-            <div className="flex justify-between gap-2"><dt className="text-slate-500">المدينة</dt><dd>{lead.visitor.city ?? "—"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-slate-500">الدولة</dt><dd>{lead.visitor.country ?? "—"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-slate-500">الجهاز</dt><dd>{lead.visitor.device ?? "—"}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-slate-500">آخر ظهور</dt><dd className="text-xs">{formatDateTime(lead.visitor.lastSeenAt)}</dd></div>
+        <section className="border border-gray-200 rounded-md bg-white h-fit">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 font-semibold text-sm">الزائر</div>
+          <dl className="p-4 space-y-3 text-sm">
+            <div className="flex justify-between gap-2"><dt className="text-gray-500">المعرف</dt><dd className="font-mono text-xs truncate">{lead.visitor.id}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-gray-500">المدينة</dt><dd>{lead.visitor.city ?? "—"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-gray-500">الدولة</dt><dd>{lead.visitor.country ?? "—"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-gray-500">الجهاز</dt><dd className="text-xs">{lead.visitor.device ?? "—"}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-gray-500">آخر ظهور</dt><dd className="text-xs">{formatDateTime(lead.visitor.lastSeenAt)}</dd></div>
           </dl>
-        </div>
+        </section>
       </div>
     </div>
   );

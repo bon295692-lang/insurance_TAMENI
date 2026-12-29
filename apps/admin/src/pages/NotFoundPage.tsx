@@ -2,11 +2,13 @@ import { Link } from "react-router-dom";
 
 export function NotFoundPage() {
   return (
-    <div className="grid min-h-screen place-items-center bg-slate-50 p-4 text-center" dir="rtl">
-      <div>
-        <div className="text-6xl font-bold text-brand-500">404</div>
-        <h1 className="mt-3 text-xl font-bold text-slate-900">الصفحة غير موجودة</h1>
-        <Link className="btn-primary mt-5" to="/dashboard">العودة للوحة التحكم</Link>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4" dir="rtl">
+      <div className="bg-white border border-gray-200 rounded-md shadow-sm p-6 w-full max-w-sm text-center">
+        <div className="text-lg font-semibold text-gray-900 mb-2">الصفحة غير موجودة</div>
+        <p className="text-sm text-gray-500 mb-4">الرابط المطلوب غير متاح في لوحة التحكم.</p>
+        <Link to="/dashboard" className="inline-flex px-4 py-2 rounded-md bg-blue-600 text-white text-sm hover:bg-blue-700 transition-colors">
+          العودة إلى لوحة التحكم
+        </Link>
       </div>
     </div>
   );

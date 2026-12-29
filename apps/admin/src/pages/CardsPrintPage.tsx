@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../lib/api";
+import { Alert, EmptyState, PageHeader, ui } from "../components/AdminUI";
 
 type CardRow = {
   id: string;
@@ -46,7 +47,7 @@ export function CardsPrintPage() {
   }, [cards, query, from, to, type]);
 
   return (
-    <div className="space-y-4 print:space-y-0">
+    <div className="p-4 ui-stack">
       <style>{`
         @media print {
           body { background: #fff !important; }
@@ -54,57 +55,71 @@ export function CardsPrintPage() {
           .print-card { break-inside: avoid; border: 1px solid #cbd5e1 !important; box-shadow: none !important; }
         }
       `}</style>
-      <div className="no-print flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">طباعة البطاقات</h1>
-          <p className="mt-1 text-sm text-slate-500">بطاقات المستخدمين القابلة للطباعة والتصدير.</p>
-        </div>
-        <div className="flex gap-2">
-          <a href="/payments" className="btn-ghost">العودة</a>
-          <button type="button" className="btn-primary" onClick={() => window.print()}>طباعة</button>
-        </div>
+      <div className="no-print">
+        <PageHeader
+          title="طباعة البطاقات"
+          description="بطاقات المستخدمين القابلة للطباعة والتصدير."
+          actions={
+            <>
+              <a href="/payments" className={ui.outlineButton}>العودة</a>
+              <button type="button" className={ui.primaryButton} onClick={() => window.print()}>طباعة</button>
+            </>
+          }
+        />
       </div>
 
-      {error ? <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
+      {error ? <Alert tone="error">{error}</Alert> : null}
 
-      <div className="no-print card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="بحث: الاسم، الهوية، رقم البطاقة، البنك..." className="field" />
-        <select value={type} onChange={(event) => setType(event.target.value)} className="field">
+      <div className="no-print border border-gray-200 rounded-md bg-white p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="بحث: الاسم، الهوية، رقم البطاقة، البنك..." className={ui.input} />
+        <select value={type} onChange={(event) => setType(event.target.value)} className={ui.input}>
           <option value="all">الكل</option>
           <option value="mada">مدى</option>
           <option value="visa">فيزا</option>
           <option value="mastercard">ماستركارد</option>
         </select>
-        <label className="text-xs text-slate-500">من تاريخ<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className="field mt-1" /></label>
-        <label className="text-xs text-slate-500">إلى تاريخ<input type="date" value={to} onChange={(event) => setTo(event.target.value)} className="field mt-1" /></label>
-        <button type="button" className="btn-ghost self-end" onClick={() => { setQuery(""); setType("all"); setFrom(""); setTo(""); }}>مسح الفلتر</button>
+        <label className="text-xs text-gray-500">من تاريخ<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className={ui.input + " mt-1"} /></label>
+        <label className="text-xs text-gray-500">إلى تاريخ<input type="date" value={to} onChange={(event) => setTo(event.target.value)} className={ui.input + " mt-1"} /></label>
+        <button type="button" className={ui.outlineButton + " self-end"} onClick={() => { setQuery(""); setType("all"); setFrom(""); setTo(""); }}>مسح الفلتر</button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {filtered.map((card) => (
-          <div key={card.id} className="card print-card p-4">
-            <div className="flex items-center justify-between gap-2">
-              <div className="font-semibold text-slate-900">بطاقة المستخدم</div>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">{card.status}</span>
-            </div>
-            <div className="mt-3 rounded-lg bg-slate-900 p-4 text-white">
-              <div className="text-xs text-slate-400">البنك / الماركة</div>
-              <div className="font-semibold">{card.brand ?? "غير متوفر"}</div>
-              <div className="mt-4 font-mono text-lg tracking-widest" dir="ltr">•••• •••• •••• {card.last4 ?? "----"}</div>
-              <div className="mt-2 flex justify-between text-[11px] text-slate-300">
-                <span>{card.visitor.city ?? "—"}</span>
-                <span>{card.visitor.id.slice(0, 8)}</span>
+      {filtered.length === 0 ? (
+        <div className="border border-dashed border-gray-200 rounded-md">
+          <EmptyState>لا توجد بطاقات تطابق الفلتر. غيّر معايير البحث أو امسح الفلتر.</EmptyState>
+        </div>
+      ) : (
+        <div className="ui-card-visual-grid">
+          {filtered.map((card) => (
+            <div key={card.id} className="border border-gray-200 rounded-md bg-white p-4 print-card">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-semibold text-gray-900 text-sm">بطاقة المستخدم</div>
+                <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">{card.status}</span>
+              </div>
+              <div className="ui-visual-card mt-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[11px] opacity-80">البنك / الماركة</div>
+                    <div className="font-semibold">{card.brand ?? "غير متوفر"}</div>
+                  </div>
+                  <img
+                    src={(card.brand ?? "").toLowerCase().includes("visa") ? "/assets/visaa-ChDn8RQp.png" : "/assets/madaa-BuWw8utV.png"}
+                    alt={card.brand || "بطاقة"}
+                    className="h-6 w-auto object-contain bg-white/90 rounded px-1"
+                  />
+                </div>
+                <div className="card-number mt-4 text-lg tracking-widest" dir="ltr">•••• •••• •••• {card.last4 ?? "----"}</div>
+                <div className="mt-2 flex justify-between text-[11px] opacity-90">
+                  <span>{card.visitor.city ?? "—"}</span>
+                  <span dir="ltr">{card.visitor.id.length > 10 ? card.visitor.id.slice(-10) : card.visitor.id}</span>
+                </div>
+              </div>
+              <div className="mt-3 text-xs text-gray-500">
+                {card.amount.toFixed(2)} {card.currency} · {new Date(card.createdAt).toLocaleDateString("ar-SA")}
               </div>
             </div>
-            <div className="mt-3 text-xs text-slate-500">
-              {card.amount.toFixed(2)} {card.currency} · {new Date(card.createdAt).toLocaleDateString("ar-SA")}
-            </div>
-          </div>
-        ))}
-        {filtered.length === 0 ? (
-          <div className="card col-span-full p-10 text-center text-sm text-slate-400">لا توجد بطاقات تطابق الفلتر. غيّر معايير البحث أو امسح الفلتر.</div>
-        ) : null}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

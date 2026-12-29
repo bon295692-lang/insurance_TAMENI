@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { AdminModal, Alert, ui } from "../components/AdminUI";
 
 type AdminAccount = { id: string; username: string; role: string; disabledAt: string | null; createdAt: string; sessionsCount: number };
 type AdminSessionRow = { id: string; admin: { id: string; username: string; role: string }; createdAt: string; expiresAt: string };
 const roleLabels: Record<string, string> = {
-  SUPERADMIN: "مشرف عام",
+  SUPERADMIN: "مدير رئيسي",
   OPS_MANAGER: "مدير عمليات",
   SUPPORT: "دعم فني",
   AUDITOR: "مدقق",
@@ -15,6 +17,7 @@ const roleLabels: Record<string, string> = {
 
 export function AdminsPage() {
   const { admin, csrfToken } = useAuth();
+  const navigate = useNavigate();
   const [admins, setAdmins] = useState<AdminAccount[]>([]);
   const [sessions, setSessions] = useState<AdminSessionRow[]>([]);
   const [error, setError] = useState("");
@@ -35,16 +38,14 @@ export function AdminsPage() {
       apiFetch<{ sessions: AdminSessionRow[] }>("/admin/admin-sessions")
     ])
       .then(([adminsResult, sessionsResult]) => {
-        setAdmins(adminsResult.admins);
-        setSessions(sessionsResult.sessions);
+        setAdmins(adminsResult.admins ?? []);
+        setSessions(sessionsResult.sessions ?? []);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل المشرفين"))
       .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
   async function addAdmin(event: FormEvent) {
     event.preventDefault();
@@ -104,98 +105,95 @@ export function AdminsPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">إدارة المشرفين</h1>
-          <p className="mt-1 text-sm text-slate-500">المشرفون المتصلون والجلسات وصلاحيات الحسابات.</p>
+    <AdminModal open title="إدارة المشرفين" onClose={() => navigate("/dashboard")} size="max-w-2xl">
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      {message ? <Alert tone="success">{message}</Alert> : null}
+      <div className="text-xs text-gray-500 mb-4">الحساب الحالي: {admin?.username ?? "—"} ({roleLabels[admin?.role ?? ""] ?? admin?.role ?? "—"})</div>
+        <div className="border border-gray-200 rounded-md p-4 mb-4">
+          <div className="font-semibold mb-2">إضافة مشرف (Moderator)</div>
+          <form onSubmit={addAdmin}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <input value={newUsername} onChange={(event) => setNewUsername(event.target.value)} placeholder="اسم المستخدم" className={ui.input} required minLength={3} />
+              <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="كلمة المرور" className={ui.input} required minLength={12} />
+              <select value={newRole} onChange={(event) => setNewRole(event.target.value)} className={ui.input}>
+                <option value="OPS_MANAGER">مدير عمليات (Moderator)</option>
+                <option value="SUPPORT">دعم فني</option>
+                <option value="AUDITOR">مدقق</option>
+                <option value="VIEWER">قارئ</option>
+              </select>
+            </div>
+            <div className="flex gap-2 justify-end mt-3">
+              <button className="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 text-sm" type="submit">إنشاء</button>
+              <button type="button" className="px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors disabled:opacity-50 text-sm" onClick={load} disabled={loading}>
+                {loading ? "جاري التحديث..." : "تحديث"}
+              </button>
+            </div>
+          </form>
+          <div className="text-xs text-gray-500 mt-2">ملاحظة: المشرف (Moderator) لا يمكنه إنشاء مشرفين آخرين.</div>
         </div>
-        <span className="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">الحساب الحالي: {admin?.username ?? "—"} ({roleLabels[admin?.role ?? ""] ?? admin?.role ?? "—"})</span>
-      </div>
 
-      {error ? <div className="card border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-      {message ? <div className="card border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-700">{message}</div> : null}
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card overflow-hidden">
-          <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">قائمة المشرفين</div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-right text-xs text-slate-500">
-                <tr><th className="px-3 py-2 font-medium">المستخدم</th><th className="px-3 py-2 font-medium">الدور</th><th className="px-3 py-2 font-medium">الجلسات</th><th className="px-3 py-2 font-medium">تاريخ الإنشاء</th><th className="px-3 py-2 font-medium"></th></tr>
-              </thead>
-              <tbody>
-                {admins.map((item) => (
-                  <tr key={item.id} className="border-b border-slate-100 last:border-0">
-                    <td className="px-3 py-2 font-semibold text-slate-800">{item.username} {item.id === admin?.id ? <span className="text-[10px] text-brand-600">(أنت)</span> : null}</td>
-                    <td className="px-3 py-2 text-xs text-slate-600">{roleLabels[item.role] ?? item.role}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{item.sessionsCount}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{formatDateTime(item.createdAt)}</td>
-                    <td className="px-3 py-2 text-left">
-                      {item.role === "SUPERADMIN" || item.id === admin?.id ? (
-                        <span className="text-[11px] text-slate-400">محمي</span>
-                      ) : (
-                        <button type="button" className="text-xs font-semibold text-red-600 hover:underline" onClick={() => void removeAdmin(item.id)}>حذف</button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-                {!loading && admins.length === 0 ? <tr><td colSpan={5} className="px-3 py-6 text-center text-sm text-slate-400">لا يوجد مشرفون إضافيون</td></tr> : null}
-              </tbody>
-            </table>
+        <div className="border border-gray-200 rounded-md overflow-hidden mb-4">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 flex items-center justify-between gap-2 flex-wrap">
+            <div className="font-semibold text-sm">قائمة المشرفين</div>
+            <div className="text-xs text-gray-600">أنت: {admin?.username ?? "—"} ({roleLabels[admin?.role ?? ""] ?? admin?.role ?? "—"})</div>
           </div>
-        </section>
+          {loading && admins.length === 0 ? (
+            <div className="p-4 text-sm text-gray-600">جاري التحميل...</div>
+          ) : admins.length === 0 ? (
+            <div className="p-4 text-sm text-gray-600">لا يوجد مشرفون إضافيون</div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {admins.map((item) => (
+                <div key={item.id} className="p-4 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="min-w-0">
+                    <div className="font-semibold text-gray-900 truncate">
+                      {item.username} {item.id === admin?.id ? <span className="text-xs text-blue-600">(أنت)</span> : null}
+                    </div>
+                    <div className="text-xs text-gray-600">الدور: {roleLabels[item.role] ?? item.role} · الجلسات: {item.sessionsCount} · {formatDateTime(item.createdAt)}</div>
+                  </div>
+                  {item.role === "SUPERADMIN" || item.id === admin?.id ? (
+                    <span className="text-xs text-gray-500">محمي</span>
+                  ) : (
+                    <button type="button" className="px-3 py-2 rounded border border-red-200 text-red-600 hover:bg-red-50 transition-colors text-sm" onClick={() => void removeAdmin(item.id)}>حذف</button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">إضافة مشرف (Moderator)</h2>
-          <form className="mt-3 space-y-3" onSubmit={addAdmin}>
-            <input value={newUsername} onChange={(event) => setNewUsername(event.target.value)} placeholder="اسم المستخدم" className="field" required minLength={3} />
-            <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="كلمة المرور" className="field" required minLength={12} />
-            <select value={newRole} onChange={(event) => setNewRole(event.target.value)} className="field">
-              <option value="OPS_MANAGER">مدير عمليات (Moderator)</option>
-              <option value="SUPPORT">دعم فني</option>
-              <option value="AUDITOR">مدقق</option>
-              <option value="VIEWER">قارئ</option>
-            </select>
-            <button className="btn-primary" type="submit">إضافة مشرف</button>
-            <p className="text-[11px] text-slate-400">ملاحظة: المشرف (Moderator) لا يمكنه إنشاء مشرفين آخرين.</p>
-          </form>
-        </section>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="card overflow-hidden">
-          <div className="border-b border-slate-100 px-4 py-3 text-sm font-semibold text-slate-800">جلسات دخول المشرفين النشطة</div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-slate-50 text-right text-xs text-slate-500">
-                <tr><th className="px-3 py-2 font-medium">المستخدم</th><th className="px-3 py-2 font-medium">الدور</th><th className="px-3 py-2 font-medium">وقت الاتصال</th><th className="px-3 py-2 font-medium">تنتهي</th></tr>
-              </thead>
-              <tbody>
-                {sessions.map((session) => (
-                  <tr key={session.id} className="border-b border-slate-100 last:border-0">
-                    <td className="px-3 py-2 font-semibold text-slate-800">{session.admin.username} {session.admin.id === admin?.id ? <span className="text-[10px] text-brand-600">(أنت)</span> : null}</td>
-                    <td className="px-3 py-2 text-xs text-slate-600">{roleLabels[session.admin.role] ?? session.admin.role}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{formatDateTime(session.createdAt)}</td>
-                    <td className="px-3 py-2 text-xs text-slate-500">{formatDateTime(session.expiresAt)}</td>
-                  </tr>
-                ))}
-                {sessions.length === 0 ? <tr><td colSpan={4} className="px-3 py-6 text-center text-sm text-slate-400">لا يوجد مشرفون متصلون حالياً</td></tr> : null}
-              </tbody>
-            </table>
+        <div className="border border-gray-200 rounded-md overflow-hidden mb-4">
+          <div className="px-4 py-2 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+            <div className="font-semibold text-sm">جلسات دخول المشرفين النشطة</div>
+            <div className="text-xs text-gray-600">{sessions.length} جلسة</div>
           </div>
-        </section>
+          {sessions.length === 0 ? (
+            <div className="p-4 text-sm text-gray-600">لا يوجد مشرفون متصلون حالياً</div>
+          ) : (
+            <div className="divide-y divide-gray-100">
+              {sessions.map((session) => (
+                <div key={session.id} className="p-3 grid grid-cols-1 sm:grid-cols-[1.2fr_1fr_1fr_1fr] gap-1 sm:gap-3 text-xs">
+                  <div className="font-semibold text-gray-900">{session.admin.username} {session.admin.id === admin?.id ? <span className="text-blue-600">(أنت)</span> : null}</div>
+                  <div className="text-gray-600">{roleLabels[session.admin.role] ?? session.admin.role}</div>
+                  <div className="text-gray-500">اتصال: {formatDateTime(session.createdAt)}</div>
+                  <div className="text-gray-500">تنتهي: {formatDateTime(session.expiresAt)}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-        <section className="card p-5">
-          <h2 className="font-semibold text-slate-900">تغيير كلمة المرور</h2>
-          <form className="mt-3 space-y-3" onSubmit={submitPassword}>
-            <input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="كلمة المرور الحالية" className="field" required />
-            <input type="password" value={changePassword} onChange={(event) => setChangePassword(event.target.value)} placeholder="كلمة المرور الجديدة" className="field" required minLength={12} />
-            <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="تأكيد كلمة المرور الجديدة" className="field" required minLength={12} />
-            <button className="btn-primary" type="submit">تحديث</button>
+        <div className="border border-gray-200 rounded-md p-4">
+          <div className="font-semibold mb-2 text-sm">تغيير كلمة المرور</div>
+          <form onSubmit={submitPassword} className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="كلمة المرور الحالية" className={ui.input + " md:col-span-2"} required />
+            <input type="password" value={changePassword} onChange={(event) => setChangePassword(event.target.value)} placeholder="كلمة المرور الجديدة" className={ui.input} required minLength={12} />
+            <input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="تأكيد كلمة المرور الجديدة" className={ui.input} required minLength={12} />
+            <div className="md:col-span-2 flex justify-end">
+              <button className="px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors text-sm" type="submit">تحديث</button>
+            </div>
           </form>
-        </section>
-      </div>
-    </div>
+        </div>
+    </AdminModal>
   );
 }

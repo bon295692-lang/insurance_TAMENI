@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { AdminModal, Alert, Badge, EmptyState, ui } from "../components/AdminUI";
+import { RefreshIcon, UserIcon } from "../components/AdminIcons";
 
 type FormItem = {
   id: string;
@@ -18,8 +21,9 @@ type FormItem = {
 };
 
 export function FormsPage() {
+  const [searchParams] = useSearchParams();
+  const query = searchParams.get("query") ?? "";
   const [items, setItems] = useState<FormItem[]>([]);
-  const [query, setQuery] = useState("");
   const [activeVisitor, setActiveVisitor] = useState("");
   const [selected, setSelected] = useState<FormItem | null>(null);
   const [error, setError] = useState("");
@@ -32,7 +36,7 @@ export function FormsPage() {
     if (query.trim()) params.set("query", query.trim());
     if (activeVisitor) params.set("visitorId", activeVisitor);
     apiFetch<FormItem[]>(`/admin/forms?${params.toString()}`)
-      .then((result) => setItems(result))
+      .then((result) => setItems(Array.isArray(result) ? result : []))
       .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل النماذج"))
       .finally(() => setLoading(false));
   }, [query, activeVisitor]);
@@ -49,96 +53,114 @@ export function FormsPage() {
   }, [items, query]);
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">النماذج</h1>
-          <p className="mt-1 text-sm text-slate-500">نماذج المستخدمين المرسلة عبر رحلة الموقع.</p>
+    <div className="p-4">
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="inline-flex min-w-[26px] h-[26px] px-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold items-center justify-center">
+            {filtered.length}
+          </span>
+          <h1 className="text-lg font-semibold text-gray-900">النماذج</h1>
+          <span className="text-sm text-gray-500">({filtered.length} نموذج)</span>
         </div>
-        <form
-          className="flex gap-2"
-          onSubmit={(event) => {
-            event.preventDefault();
-            load();
-          }}
-        >
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="بحث في نماذج المستخدمين (أي كلمة)..." className="field w-72" />
-          <button className="btn-primary">بحث</button>
-        </form>
+        <div className="flex items-center gap-2">
+          {activeVisitor ? (
+            <button type="button" className={ui.secondaryButton} onClick={() => setActiveVisitor("")}>إلغاء تصفية المستخدم</button>
+          ) : null}
+          <button type="button" className={ui.outlineButton} onClick={load} title="تحديث" aria-label="تحديث النماذج">
+            <RefreshIcon className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
-      {error ? <div className="card mb-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-
-      <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-slate-500">تصفية حسب المستخدم:</span>
-        <button type="button" onClick={() => setActiveVisitor("")} className={`rounded-full px-3 py-1 font-semibold ${!activeVisitor ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600"}`}>
+      <div className="mb-3 flex flex-wrap items-center gap-1.5 text-xs">
+        <span className="text-gray-500">تصفية حسب المستخدم:</span>
+        <button type="button" onClick={() => setActiveVisitor("")} className={`rounded-full px-3 py-1 font-semibold ${!activeVisitor ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}>
           الكل
         </button>
         {visitorIds.map((id) => (
-          <button key={id} type="button" onClick={() => setActiveVisitor(id)} className={`rounded-full px-3 py-1 font-mono ${activeVisitor === id ? "bg-brand-500 text-white" : "bg-slate-100 text-slate-600"}`}>
-            {id.slice(0, 8)}
+          <button
+            key={id}
+            type="button"
+            onClick={() => setActiveVisitor(id)}
+            className={`rounded-full px-3 py-1 font-mono ${activeVisitor === id ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+          >
+            {id.length > 10 ? id.slice(-10) : id}
           </button>
         ))}
       </div>
 
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-sm">
-            <thead className="bg-slate-50 text-right text-xs text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">النموذج</th>
-                <th className="px-4 py-3 font-medium">المستخدم</th>
-                <th className="px-4 py-3 font-medium">الخطوة</th>
-                <th className="px-4 py-3 font-medium">المنتج</th>
-                <th className="px-4 py-3 font-medium">الحالة</th>
-                <th className="px-4 py-3 font-medium">العروض</th>
-                <th className="px-4 py-3 font-medium">التاريخ</th>
-                <th className="px-4 py-3 font-medium"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((item) => (
-                <tr key={item.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                  <td className="px-4 py-3 font-semibold text-slate-800">{item.title}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-500">{item.visitorId.slice(0, 10)}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{item.step}</td>
-                  <td className="px-4 py-3 text-xs text-slate-600">{item.productType === "health" ? "تأمين صحي" : "تأمين سيارات"}</td>
-                  <td className="px-4 py-3"><span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{item.status}</span></td>
-                  <td className="px-4 py-3 text-slate-600">{item.offersCount}</td>
-                  <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(item.createdAt)}</td>
-                  <td className="px-4 py-3 text-left">
-                    <button type="button" className="text-xs font-semibold text-brand-600 hover:text-brand-700" onClick={() => setSelected(item)}>عرض</button>
-                  </td>
-                </tr>
-              ))}
-              {!loading && filtered.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-sm text-slate-400">لا توجد نتائج</td></tr>
-              ) : null}
-            </tbody>
-          </table>
+      {filtered.length === 0 ? (
+        <div className="border border-dashed border-gray-200 rounded-md bg-white">
+          <EmptyState>{loading ? "جاري تحميل النماذج..." : "لا توجد نتائج"}</EmptyState>
         </div>
-      </div>
-
-      {selected ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-          <div className="card max-h-[90vh] w-full max-w-3xl overflow-y-auto p-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-bold text-slate-900">{selected.title}</h2>
-                <p className="mt-1 text-xs text-slate-500">{formatDateTime(selected.createdAt)} · {selected.visitor.city ?? "—"} · {selected.visitor.device ?? "—"}</p>
+      ) : (
+        <ul className="visitors-list border border-gray-200 rounded-md overflow-hidden bg-white" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+          {filtered.map((item) => (
+            <li key={item.id} className="visitor-item" style={{ height: "auto", minHeight: 88 }} onClick={() => setSelected(item)}>
+              <div className="visitor-profile-icon">
+                <div className={`profile-avatar ${item.visitor.status === "active" ? "status-online" : "status-offline"}`}>
+                  <UserIcon />
+                </div>
               </div>
-              <button type="button" className="rounded p-1 text-slate-400 hover:bg-slate-100" onClick={() => setSelected(null)}>✕</button>
+              <div className="visitor-info">
+                <div className="visitor-row-grid">
+                  <div className="visitor-row-name">
+                    <span className="visitor-name flex flex-col">
+                      <span>{item.title}</span>
+                      <span className="text-[11px] text-gray-500 mt-1 font-mono">ID: {item.visitorId.slice(0, 12)}</span>
+                    </span>
+                  </div>
+                  <div className="ui-row-meta text-xs text-gray-600">
+                    <div>الخطوة: <span className="font-medium text-gray-800">{item.step}</span></div>
+                    <div>{item.productType === "health" ? "تأمين صحي" : "تأمين سيارات"}</div>
+                  </div>
+                  <div className="ui-row-meta text-xs text-gray-600">
+                    <div>{item.visitor.city || "—"} · {item.visitor.country || "SA"}</div>
+                    <div className="truncate">{item.visitor.device || "جهاز غير معروف"}</div>
+                  </div>
+                  <div className="ui-row-meta text-xs text-gray-600">
+                    <div>{formatDateTime(item.createdAt)}</div>
+                    <div>العروض: <span className="font-semibold">{item.offersCount}</span></div>
+                  </div>
+                  <div className="ui-row-actions">
+                    <Badge tone="blue">{item.status}</Badge>
+                    <button
+                      type="button"
+                      className="px-2 py-1 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700"
+                      onClick={(event) => { event.stopPropagation(); setSelected(item); }}
+                    >
+                      عرض
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <AdminModal
+        open={Boolean(selected)}
+        title={selected?.title ?? "تفاصيل النموذج"}
+        onClose={() => setSelected(null)}
+        size="max-w-3xl"
+        footer={selected ? (
+          <>
+            <button type="button" className={ui.outlineButton} onClick={() => window.print()}>تحميل نماذج المستخدم PDF</button>
+            <button type="button" className={ui.primaryButton} onClick={() => setSelected(null)}>إغلاق</button>
+          </>
+        ) : null}
+      >
+        {selected ? (
+          <>
+            <div className="text-xs text-gray-500 mb-3">
+              {formatDateTime(selected.createdAt)} · {selected.visitor.city || "—"} · {selected.visitor.device || "—"}
             </div>
-            <pre className="max-h-[55vh] overflow-auto rounded-lg bg-slate-900 p-4 text-left text-xs leading-6 text-slate-100" dir="ltr">
-              {JSON.stringify(selected.formData, null, 2)}
-            </pre>
-            <div className="mt-4 flex justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => window.print()}>تحميل نماذج المستخدم PDF</button>
-              <button type="button" className="btn-primary" onClick={() => setSelected(null)}>إغلاق</button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+            <pre className="ui-json">{JSON.stringify(selected.formData, null, 2)}</pre>
+          </>
+        ) : null}
+      </AdminModal>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "../lib/api";
-import { formatDateTime, leadStatusClass, leadStatusLabels } from "../lib/format";
+import { formatDateTime, leadStatusLabels } from "../lib/format";
+import { Alert, Badge, EmptyState, PageHeader } from "../components/AdminUI";
 
 type Lead = {
   id: string;
@@ -23,9 +24,7 @@ export function VerificationsPage() {
     apiFetch<LeadsResponse>("/admin/leads?limit=50")
       .then((result) => active && setData(result))
       .catch((err) => active && setError(err instanceof Error ? err.message : "تعذر تحميل التحقق"));
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, []);
 
   const verifiedStatuses = new Set(["PAID", "POLICY_ISSUED", "COMPLETED", "CONFIRMED"]);
@@ -37,79 +36,49 @@ export function VerificationsPage() {
   });
 
   return (
-    <div>
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">التحقق</h1>
-          <p className="mt-1 text-sm text-slate-500">متابعة تحقق الهوية والبيانات للطلبات الواردة.</p>
-        </div>
-        <div className="flex gap-2">
-          {([
-            ["all", "الكل"],
-            ["pending", "بانتظار التحقق"],
-            ["done", "مكتمل"],
-          ] as const).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setFilter(value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                filter === value ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {error ? <div className="card mb-4 border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div> : null}
-
-      <div className="card overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
-            <thead className="bg-slate-50 text-right text-xs text-slate-500">
-              <tr>
-                <th className="px-4 py-3 font-medium">المرجع</th>
-                <th className="px-4 py-3 font-medium">المنتج</th>
-                <th className="px-4 py-3 font-medium">المدينة</th>
-                <th className="px-4 py-3 font-medium">الدولة</th>
-                <th className="px-4 py-3 font-medium">الحالة</th>
-                <th className="px-4 py-3 font-medium">حالة التحقق</th>
-                <th className="px-4 py-3 font-medium">التاريخ</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((lead) => {
-                const done = verifiedStatuses.has(lead.status.toUpperCase());
-                return (
-                  <tr key={lead.id} className="border-b border-slate-100 last:border-0 hover:bg-slate-50">
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500">{lead.id.slice(0, 8)}</td>
-                    <td className="px-4 py-3">{productLabels[lead.productType] ?? lead.productType}</td>
-                    <td className="px-4 py-3 text-slate-600">{lead.visitor.city ?? "—"}</td>
-                    <td className="px-4 py-3 text-slate-600">{lead.visitor.country ?? "—"}</td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${leadStatusClass(lead.status)}`}>
-                        {leadStatusLabels[lead.status] ?? lead.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${done ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
-                        {done ? "مكتمل" : "بانتظار التحقق"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-slate-500">{formatDateTime(lead.createdAt)}</td>
-                  </tr>
-                );
-              })}
-              {data && rows.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-slate-400">لا توجد طلبات تحقق في هذا التصنيف.</td>
-                </tr>
-              ) : null}
-            </tbody>
-          </table>
-        </div>
+    <div className="p-4">
+      <PageHeader
+        title="التحقق"
+        description="متابعة تحقق الهوية والبيانات للطلبات الواردة."
+        actions={
+          <div className="flex gap-1.5">
+            {([["all", "الكل"], ["pending", "بانتظار التحقق"], ["done", "مكتمل"]] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setFilter(value)}
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition ${filter === value ? "bg-blue-600 text-white" : "bg-gray-100 text-gray-600 hover:bg-gray-200"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        }
+      />
+      {error ? <Alert tone="error">{error}</Alert> : null}
+      <div className="border border-gray-200 rounded-md bg-white overflow-hidden">
+        {rows.length === 0 ? (
+          <EmptyState>{data ? "لا توجد طلبات تحقق في هذا التصنيف." : "جاري التحميل..."}</EmptyState>
+        ) : (
+          <ul className="ui-row-list">
+            {rows.map((lead) => {
+              const done = verifiedStatuses.has(lead.status.toUpperCase());
+              return (
+                <li key={lead.id} className="ui-row !grid-cols-1 md:!grid-cols-[1fr_1.2fr_1fr_1fr_1fr_auto]">
+                  <div className="ui-row-title font-mono">{lead.id.slice(0, 8)}</div>
+                  <div className="ui-row-meta"><span className="md:hidden text-gray-500">المنتج: </span>{productLabels[lead.productType] ?? lead.productType}</div>
+                  <div className="ui-row-meta"><span className="md:hidden text-gray-500">المدينة: </span>{lead.visitor.city ?? "—"}</div>
+                  <div className="ui-row-meta"><span className="md:hidden text-gray-500">الدولة: </span>{lead.visitor.country ?? "—"}</div>
+                  <div className="ui-row-meta text-xs">{formatDateTime(lead.createdAt)}</div>
+                  <div className="ui-row-actions">
+                    <Badge tone={done ? "green" : "orange"}>{done ? "مكتمل" : "بانتظار التحقق"}</Badge>
+                    <Badge tone="neutral">{leadStatusLabels[lead.status] ?? lead.status}</Badge>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </div>
     </div>
   );
