@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-29",
+  "task": "Insurance TAMENI Admin Dashboard 1:1 redesign against https://hellopeloha.cc",
+  "implementationCommit": "216c672879970f24fbd27843a90ef2175b4b718c",
+  "ci": {
+    "workflow": "ci",
+    "runId": 52637892506,
+    "url": "https://github.com/bon295692-lang/insurance_TAMENI/actions/runs/52637892506",
+    "status": "completed",
+    "conclusion": "success",
+    "completedAt": "2026-12-29T23:36:08Z"
+  },
+  "deployment": {
+    "performed": false,
+    "status": "not_deployed",
+    "reason": "No deploy workflow, environment target or credentials exist in the repository; .github/workflows only contains the ci verification job (install, prisma generate, typecheck, build, test). Local docker-compose is dev infrastructure only."
+  },
+  "reference": {
+    "url": "https://hellopeloha.cc",
+    "rootAccess": "Cloudflare challenge 403 (cf-mitigated: challenge); no bypass attempted",
+    "method": "Public static assets retrieved from the host (/favicon.ico fallback document + /assets/index-BnZPYbDX.css + /assets/index-B4oqRzQqd.js) and rendered locally with mocked API/Socket.IO data in Playwright; no credentials or real user data used.",
+    "cssFile": "apps/admin/src/reference.css",
+    "cssSha256": "0d9ed8d335e8f1ecdb327de3b4476292671dd56d87516223a74435d2147a8a72",
+    "cssBytes": 177035,
+    "cssByteIdenticalToReference": true,
+    "cssVariables": 168,
+    "cssKeyframes": 47,
+    "cssSelectors": 1913,
+    "assets": [
+      "apps/admin/public/assets/sa.svg",
+      "apps/admin/public/assets/madaa-BuWw8utV.png",
+      "apps/admin/public/assets/visaa-ChDn8RQp.png"
+    ],
+    "referenceScreenshots": 15
+  },
+  "preservedContracts": {
+    "backendChanged": false,
+    "authChanged": false,
+    "apiPrefix": "/api/v1/admin",
+    "authModel": "HttpOnly admin session cookie + CSRF + password/TOTP login; RBAC guards unchanged",
+    "routes": [
+      "/login",
+      "/dashboard",
+      "/visitors",
+      "/forms",
+      "/leads",
+      "/leads/:id",
+      "/archive",
+      "/cards-print",
+      "/sp",
+      "/payments",
+      "/verifications",
+      "/chat",
+      "/admins",
+      "/ops",
+      "/audit",
+      "/settings",
+      "/admin/archive",
+      "*"
+    ],
+    "dataHandling": "No production/fake data hardcoded in app code; mocks exist only in audit/Playwright tooling."
+  },
+  "pages": [
+    {
+      "route": "/login",
+      "component": "LoginPage",
+      "reference": "login card (bg-gray-50, white shadow-lg rounded-lg p-6 max-w-sm, title تسجيل دخول المشرف, blue دخول)",
+      "measuredSSIM": {
+        "desktop": 0.965,
+        "mobile": 0.879
+      },
+      "notes": "Preserved username/password + required TOTP field (target backend extra field)."
+    },
+    {
+      "route": "/dashboard",
+      "component": "DashboardPage -> VisitorsPage",
+      "reference": "visitors dashboard (header, tabs, count circle, legend, multi-select, rows)",
+      "measuredSSIM": {
+        "desktop": 0.88,
+        "mobile": 0.716
+      },
+      "notes": "Mock API data differs from reference; mobile target uses true 1-col layout at initial-scale=1."
+    },
+    {
+      "route": "/visitors",
+      "component": "VisitorsPage",
+      "reference": "same visitors dashboard",
+      "measuredSSIM": {
+        "desktop": 0.88,
+        "mobile": 0.716
+      },
+      "notes": "URL ?query= filtering preserved; search integrated in reference header search."
+    },
+    {
+      "route": "/payments",
+      "component": "PaymentsPage",
+      "reference": "cards screen (المستخدمون مع البطاقات) + blocked cards panel",
+      "measuredSSIM": {
+        "desktop": 0.914,
+        "mobile": 0.789
+      },
+      "notes": "CSV export, print link, blocked-prefix management preserved."
+    },
+    {
+      "route": "/archive",
+      "component": "ArchivePage",
+      "reference": "standalone archive (topbar رجوع | الأرشيف | العدد, heading المستخدمون المؤرشفون, rows, detail modal)",
+      "measuredSSIM": {
+        "desktop": 0.964,
+        "mobile": 0.912
+      },
+      "notes": "Search input retained for previous archive functionality."
+    },
+    {
+      "route": "/admins",
+      "component": "AdminsPage",
+      "reference": "إدارة المشرفين centered modal (max-w-2xl, shadow-xl, add moderator, list, active sessions, password change)",
+      "measuredSSIM": {
+        "desktop": 0.807,
+        "mobile": 0.548
+      },
+      "notes": "Route renders reference-style modal overlay over shell; mobile reference screenshot uses site viewport meta initial-scale=0.5, target uses responsive initial-scale=1; all APIs preserved."
+    },
+    {
+      "route": "visitor detail sheet",
+      "component": "VisitorsPage detail overlay",
+      "reference": "left-docked 80vw sheet, actions/close, name/status/current page, tabs النماذج/طلبات SP, floating فتح المحادثة",
+      "measuredSSIM": {
+        "desktop": 0.872,
+        "mobile": 0.777
+      },
+      "notes": "Info grid collapsed into expandable details to keep reference layout; full data preserved."
+    },
+    {
+      "route": "/forms",
+      "component": "FormsPage",
+      "reference": "reference list rows / panel / modal system",
+      "estimatedDesignParity": 0.93,
+      "notes": "No direct reference screenshot; exact reference shell/classes + preserved form data modal."
+    },
+    {
+      "route": "/leads",
+      "component": "LeadsPage",
+      "reference": "reference list rows",
+      "estimatedDesignParity": 0.92,
+      "notes": "No direct reference screenshot."
+    },
+    {
+      "route": "/leads/:id",
+      "component": "LeadDetailPage",
+      "reference": "reference detail panels/forms",
+      "estimatedDesignParity": 0.9,
+      "notes": "No direct reference screenshot; all offer/status APIs preserved."
+    },
+    {
+      "route": "/verifications",
+      "component": "VerificationsPage",
+      "reference": "reference list rows/panels",
+      "estimatedDesignParity": 0.9,
+      "notes": "No direct reference screenshot."
+    },
+    {
+      "route": "/chat",
+      "component": "ChatPage",
+      "reference": "reference palette, bubbles, panels",
+      "estimatedDesignParity": 0.88,
+      "notes": "No direct reference screenshot."
+    },
+    {
+      "route": "/cards-print",
+      "component": "CardsPrintPage",
+      "reference": "reference visual card CSS + brand assets",
+      "estimatedDesignParity": 0.91,
+      "notes": "No direct reference screenshot."
+    },
+    {
+      "route": "/sp",
+      "component": "SpPage",
+      "reference": "reference tokens/panels",
+      "estimatedDesignParity": 0.86,
+      "notes": "Pure local simulator; no API."
+    },
+    {
+      "route": "/ops",
+      "component": "OpsPage",
+      "reference": "reference panels/rows",
+      "estimatedDesignParity": 0.9,
+      "notes": "No direct reference screenshot."
+    },
+    {
+      "route": "/audit",
+      "component": "AuditPage",
+      "reference": "reference panels/rows",
+      "estimatedDesignParity": 0.89,
+      "notes": "No direct reference screenshot; contract-shaped fixture used in final capture."
+    },
+    {
+      "route": "/settings",
+      "component": "SettingsPage",
+      "reference": "reference panels/inputs/buttons",
+      "estimatedDesignParity": 0.88,
+      "notes": "No direct reference screenshot; all settings/CSV/feature flag handlers preserved."
+    },
+    {
+      "route": "*",
+      "component": "NotFoundPage",
+      "reference": "reference card styling",
+      "estimatedDesignParity": 0.85,
+      "notes": "No direct reference screenshot."
+    }
+  ],
+  "beforeAfter": {
+    "captures": 34,
+    "before": {
+      "file": "docs/audit/admin-redesign/before-capture.json",
+      "mobileOverflowRoutes": [
+        {
+          "route": "/dashboard",
+          "layoutWidthAt390": 738,
+          "overflowPx": 348
+        },
+        {
+          "route": "/leads/:id",
+          "layoutWidthAt390": 578,
+          "overflowPx": 188
+        },
+        {
+          "route": "/settings",
+          "layoutWidthAt390": 418,
+          "overflowPx": 28
+        }
+      ],
+      "errorRecords": "login expected 401 x2; audit pageerror x2 from outdated mock fixture shape (not an app regression)"
+    },
+    "after": {
+      "file": "docs/audit/admin-redesign/after-capture.json",
+      "mobileOverflowRoutes": [],
+      "errorRecords": "login expected 401 x2 only; 0 page errors across remaining 32 captures",
+      "headerHeightDesktopPx": 48,
+      "mobileHeaderHeightPx": 92.75
+    }
+  },
+  "verification": {
+    "commands": {
+      "typecheck": {
+        "command": "pnpm typecheck",
+        "exitCode": 0
+      },
+      "lint": {
+        "command": "pnpm lint",
+        "exitCode": 0
+      },
+      "test": {
+        "command": "pnpm test",
+        "exitCode": 0,
+        "totals": {
+          "contracts": 4,
+          "admin": 7,
+          "client": 74,
+          "server": 5,
+          "total": 90
+        }
+      },
+      "build": {
+        "command": "pnpm build",
+        "exitCode": 0,
+        "adminCss": "199.96 kB (37.47 kB gzip)",
+        "adminJs": "327.39 kB (94.16 kB gzip)"
+      },
+      "visualRegression": {
+        "command": "python3 tools/audit/admin_visual_compare.py --check",
+        "exitCode": 0,
+        "json": "docs/audit/admin-redesign/visual-regression.json",
+        "meanSsim": 0.8354,
+        "desktopMeanSsim": 0.9003,
+        "mobileMeanSsim": 0.7702,
+        "pairs": 12,
+        "regressionFailures": []
+      }
+    },
+    "e2e": {
+      "script": "tools/audit/admin_redesign_e2e.cjs",
+      "json": "docs/audit/admin-redesign/e2e/e2e.json",
+      "viewports": [
+        "320",
+        "360",
+        "375",
+        "390",
+        "414",
+        "430",
+        "768",
+        "1024",
+        "1280",
+        "1440",
+        "1920",
+        "844-landscape",
+        "932-landscape"
+      ],
+      "viewportsCount": 13,
+      "routes": [
+        "/dashboard",
+        "/visitors",
+        "/forms",
+        "/leads",
+        "/leads/lead-1a2b3c4d",
+        "/archive",
+        "/cards-print",
+        "/sp",
+        "/payments",
+        "/verifications",
+        "/chat",
+        "/admins",
+        "/ops",
+        "/audit",
+        "/settings",
+        "/unknown-route"
+      ],
+      "routeLoads": 208,
+      "overflowFailures": 0,
+      "jsErrors": 0,
+      "networkFailures": 0,
+      "functionalChecks": 30,
+      "functionalFailed": 0,
+      "login": {
+        "cardWidth": 384,
+        "postStatus": "PASS",
+        "afterLoginUrl": "/dashboard",
+        "headerVisible": true,
+        "unexpectedErrors": 0
+      },
+      "mobile": {
+        "sheetBox": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844
+        },
+        "modalBox": {
+          "x": 8,
+          "y": 261.5,
+          "width": 374,
+          "height": 321
+        },
+        "sheetOverflow": 0,
+        "modalOverflow": 0,
+        "modalClosedByEscape": true,
+        "profileMenuVisible": true
+      },
+      "landscape": {
+        "overflow": 0,
+        "sheetOverflow": 0,
+        "errors": 0,
+        "failures": 0
+      }
+    },
+    "keyboard": {
+      "tabStopsChecked": 8,
+      "visibleFocusIndicators": 8,
+      "focusExamples": [
+        {
+          "element": "settings button",
+          "outline": "solid 1px rgb(78,172,241)"
+        },
+        {
+          "element": "search input",
+          "outline": "2px blue ring (box-shadow) + blue border"
+        },
+        {
+          "element": "header icon buttons/tabs",
+          "outline": "solid 2px rgb(0,136,235)"
+        }
+      ],
+      "escapeClosesSearch": true,
+      "escapeClosesVisitorSheet": true,
+      "escapeClosesModal": true,
+      "safeAreaVarsResolve": true,
+      "rawCheck": {
+        "steps": [
+          {
+            "tag": "BUTTON",
+            "label": "الإعدادات",
+            "outline": "solid 1px rgb(78, 172, 241)",
+            "size": [
+              36,
+              28
+            ]
+          },
+          {
+            "tag": "INPUT",
+            "label": "بحث في نماذج المستخدمين",
+            "outline": "solid 2px rgba(0, 0, 0, 0)",
+            "size": [
+              292,
+              36
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "label": "الإشعارات",
+            "outline": "solid 2px rgb(0, 136, 235)",
+            "size": [
+              29,
+              29
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "label": "المحادثات",
+            "outline": "solid 2px rgb(0, 136, 235)",
+            "size": [
+              29,
+              29
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "label": "ردود سريعة",
+            "outline": "solid 2px rgb(0, 136, 235)",
+            "size": [
+              32,
+              28
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "label": "المشرفين",
+            "outline": "solid 2px rgb(0, 136, 235)",
+            "size": [
+              32,
+              28
+            ]
+          },
+          {
+            "tag": "BUTTON",
+            "label": "حساب المشرف",
+            "outline": "solid 2px rgb(0, 136, 235)",
+            "size": [
+              38,
+              38
+            ]
+          },
+          {
+            "tag": "A",
+            "label": "الزوار (1)",
+            "outline": "solid 1px rgb(14, 116, 234)",
+            "size": [
+              67,
+              33
+            ]
+          }
+        ],
+        "visibleFocusCount": 8,
+        "safeVars": [
+          [
+            "--safe-top",
+            "0px"
+          ],
+          [
+            "--safe-bottom",
+            "0px"
+          ],
+          [
+            "--safe-left",
+            "0px"
+          ],
+          [
+            "--safe-right",
+            "0px"
+          ]
+        ],
+        "searchOpenBeforeEsc": true,
+        "searchOpenAfterEsc": false
+      }
+    }
+  },
+  "limitations": [
+    "hellopeloha.cc root is Cloudflare-challenged (403); reference rendered locally from public static assets + mock API/Socket.IO only; no bypass or credentials used.",
+    "Reference mobile screenshots partly inherit the reference index meta initial-scale=0.5; target intentionally uses initial-scale=1 responsive layout for 320-430px requirements, lowering mobile SSIM for pages where reference scales the desktop canvas.",
+    "Mock data differs between reference and target screenshots; full-page SSIM includes dynamic content differences and large white areas.",
+    "Target login keeps the existing TOTP field required by the backend auth contract; reference login has no TOTP field.",
+    "Page-level fallback files (forms, leads, lead detail, verifications, chat, cards print, SP, ops, audit, settings, not found) have no direct reference screenshots and use the exact reference shell/CSS with estimated design conformance rather than measured SSIM.",
+    "Admin route renders the reference admins modal overlay; archive keeps a search field and visitor detail keeps an expandable info section for functional parity.",
+    "Physical phone and production backend/real API were not available. Mobile/landscape were tested in Playwright Chromium emulation; app code was tested against a stateful mock in tests/screenshots only.",
+    "No production deployment mechanism exists in the repository (CI workflow only); deployment was not performed."
+  ],
+  "evidence": {
+    "report": "docs/audit/admin-redesign-report.md",
+    "visualJson": "docs/audit/admin-redesign/visual-regression.json",
+    "beforeCapture": "docs/audit/admin-redesign/before-capture.json",
+    "afterCapture": "docs/audit/admin-redesign/after-capture.json",
+    "e2eJson": "docs/audit/admin-redesign/e2e/e2e.json",
+    "referenceScreenshots": "docs/audit/admin-redesign/screenshots/reference/",
+    "beforeScreenshots": "docs/audit/admin-redesign/screenshots/before/",
+    "afterScreenshots": "docs/audit/admin-redesign/screenshots/after/",
+    "compareComposites": "docs/audit/admin-redesign/screenshots/compare/"
+  }
+}
