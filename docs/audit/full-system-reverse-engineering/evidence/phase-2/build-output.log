@@ -1,0 +1,85 @@
+
+> insurance-platform@ build /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI
+> pnpm --filter './packages/*' build && pnpm --filter './apps/*' build
+
+
+> @insurance/contracts@0.1.0 build /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/packages/contracts
+> tsup src/index.ts --format esm,cjs --dts --sourcemap --clean
+
+CLI Building entry: src/index.ts
+CLI Using tsconfig: tsconfig.json
+CLI tsup v8.5.1
+CLI Target: es2022
+CLI Cleaning output folder
+ESM Build start
+CJS Build start
+CJS dist/index.cjs     12.46 KB
+CJS dist/index.cjs.map 17.61 KB
+CJS ⚡️ Build success in 169ms
+ESM dist/index.js     8.26 KB
+ESM dist/index.js.map 17.17 KB
+ESM ⚡️ Build success in 177ms
+DTS Build start
+DTS ⚡️ Build success in 1549ms
+DTS dist/index.d.ts  22.34 KB
+DTS dist/index.d.cts 22.34 KB
+Scope: 3 of 5 workspace projects
+apps/admin build$ tsc -b && vite build
+apps/server build$ nest build
+apps/client build$ next build
+apps/client build:    ▲ Next.js 15.4.6
+apps/admin build: vite v6.4.6 building for production...
+apps/admin build: (node:86624) ExperimentalWarning: CommonJS module /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/admin/vite.config.ts is loading ES Module /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/node_modules/.pnpm/vite@6.4.6_@types+node@22.20.8_jiti@1.21.7_terser@5.51.4_tsx@4.23.16/node_modules/vite/dist/node/index.js using require().
+apps/admin build: Support for loading ES Module in require() is an experimental feature and might change at any time
+apps/admin build: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/admin build: transforming...
+apps/admin build: /assets/motor_bg_ar.png referenced in /assets/motor_bg_ar.png didn't resolve at build time, it will remain unchanged to be resolved at runtime
+apps/admin build: /assets/smecover.png referenced in /assets/smecover.png didn't resolve at build time, it will remain unchanged to be resolved at runtime
+apps/admin build: ✓ 61 modules transformed.
+apps/admin build: rendering chunks...
+apps/admin build: computing gzip size...
+apps/admin build: dist/index.html                   0.87 kB │ gzip:   0.47 kB
+apps/admin build: dist/assets/index-DipIYGji.css  211.41 kB │ gzip:  39.46 kB
+apps/admin build: dist/assets/index-CRw9080m.js   363.19 kB │ gzip: 105.66 kB
+apps/admin build: ✓ built in 2.87s
+apps/admin build: Done
+apps/server build: Done
+apps/client build:    Creating an optimized production build ...
+apps/client build:  ✓ Compiled successfully in 8.0s
+apps/client build:    Linting and checking validity of types ...
+apps/client build:    Collecting page data ...
+apps/client build:    Generating static pages (0/13) ...
+apps/client build:    Generating static pages (3/13) 
+apps/client build:    Generating static pages (6/13) 
+apps/client build:    Generating static pages (9/13) 
+apps/client build:  ✓ Generating static pages (13/13)
+apps/client build:    Finalizing page optimization ...
+apps/client build:    Collecting build traces ...
+apps/client build: Route (app)                                 Size  First Load JS
+apps/client build: ┌ ○ /                                      129 B         237 kB
+apps/client build: ├ ○ /_not-found                            143 B         100 kB
+apps/client build: ├ ƒ /[...slug]                             128 B         237 kB
+apps/client build: ├ ○ /account                               129 B         237 kB
+apps/client build: ├ ƒ /api/chat/enabled                      143 B         100 kB
+apps/client build: ├ ƒ /api/health                            143 B         100 kB
+apps/client build: ├ ƒ /api/iam                               143 B         100 kB
+apps/client build: ├ ƒ /api/user/init                         143 B         100 kB
+apps/client build: ├ ƒ /api/vicinfomain/captcha               143 B         100 kB
+apps/client build: ├ ƒ /api/vicinfomain/createRequest         143 B         100 kB
+apps/client build: ├ ƒ /breinit                               143 B         100 kB
+apps/client build: ├ ○ /checkout                              129 B         237 kB
+apps/client build: ├ ○ /insurance/health                      129 B         237 kB
+apps/client build: ├ ○ /insurance/motor                       129 B         237 kB
+apps/client build: ├ ○ /legal/privacy                         129 B         237 kB
+apps/client build: ├ ○ /payment/return                        129 B         237 kB
+apps/client build: ├ ○ /quote/health                          128 B         237 kB
+apps/client build: ├ ○ /quote/motor                           129 B         237 kB
+apps/client build: ├ ƒ /status/[ref]                          166 B         144 kB
+apps/client build: └ ○ /support                               129 B         237 kB
+apps/client build: + First Load JS shared by all             100 kB
+apps/client build:   ├ chunks/274-afa05ab8e0973f79.js       44.1 kB
+apps/client build:   ├ chunks/fb521855-360f788827d72256.js  54.1 kB
+apps/client build:   └ other shared chunks (total)          1.92 kB
+apps/client build: ○  (Static)   prerendered as static content
+apps/client build: ƒ  (Dynamic)  server-rendered on demand
+apps/client build: Done

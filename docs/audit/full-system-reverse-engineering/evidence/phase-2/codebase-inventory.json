@@ -1,0 +1,612 @@
+{
+  "phase": "Phase 2 — Application Architecture, UI, Performance & Security Gap Analysis",
+  "audit_only": true,
+  "baseline": {
+    "application_baseline_commit": "8a15c9e",
+    "working_tree_scope": "audit docs/evidence/tools only; operational code unchanged"
+  },
+  "workspace": {
+    "source_trees": {
+      "apps/client/src": {
+        "tracked_files": 78,
+        "extensions": {
+          ".css": 1,
+          ".ts": 22,
+          ".tsx": 55
+        },
+        "lines_by_extension": {
+          ".css": 10748,
+          ".ts": 6203,
+          ".tsx": 13569
+        }
+      },
+      "apps/admin/src": {
+        "tracked_files": 33,
+        "extensions": {
+          ".css": 3,
+          ".ts": 5,
+          ".tsx": 25
+        },
+        "lines_by_extension": {
+          ".css": 622,
+          ".ts": 925,
+          ".tsx": 4170
+        }
+      },
+      "apps/server/src": {
+        "tracked_files": 29,
+        "extensions": {
+          ".ts": 29
+        },
+        "lines_by_extension": {
+          ".ts": 2238
+        }
+      },
+      "packages/contracts/src": {
+        "tracked_files": 10,
+        "extensions": {
+          ".ts": 10
+        },
+        "lines_by_extension": {
+          ".ts": 336
+        }
+      }
+    },
+    "root_scripts": {
+      "dev": "pnpm -r --parallel --filter './apps/*' dev",
+      "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build",
+      "typecheck": "pnpm -r typecheck",
+      "lint": "pnpm -r lint",
+      "test": "pnpm -r test",
+      "format": "pnpm -r format"
+    }
+  },
+  "client": {
+    "src_files": 78,
+    "tsx_files": 55,
+    "view_tsx_files": 32,
+    "app_route_files": [
+      "apps/client/src/app/[...slug]/page.tsx",
+      "apps/client/src/app/account/page.tsx",
+      "apps/client/src/app/api/chat/enabled/route.ts",
+      "apps/client/src/app/api/health/route.ts",
+      "apps/client/src/app/api/iam/route.ts",
+      "apps/client/src/app/api/user/init/route.ts",
+      "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+      "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+      "apps/client/src/app/breinit/route.ts",
+      "apps/client/src/app/checkout/page.tsx",
+      "apps/client/src/app/insurance/health/page.tsx",
+      "apps/client/src/app/insurance/motor/page.tsx",
+      "apps/client/src/app/layout.tsx",
+      "apps/client/src/app/legal/privacy/page.tsx",
+      "apps/client/src/app/not-found.tsx",
+      "apps/client/src/app/page.tsx",
+      "apps/client/src/app/payment/return/page.tsx",
+      "apps/client/src/app/quote/health/page.tsx",
+      "apps/client/src/app/quote/motor/page.tsx",
+      "apps/client/src/app/status/[ref]/page.tsx",
+      "apps/client/src/app/support/page.tsx"
+    ],
+    "route_map_entries": 42,
+    "use_client_source_files": 38,
+    "large_files": [
+      {
+        "path": "apps/client/src/app/globals.css",
+        "lines": 10748
+      },
+      {
+        "path": "apps/client/src/lib/mock-data.ts",
+        "lines": 1436
+      },
+      {
+        "path": "apps/client/src/views/NafathPages.tsx",
+        "lines": 1211
+      },
+      {
+        "path": "apps/client/src/views/LoginFlowPage.tsx",
+        "lines": 995
+      },
+      {
+        "path": "apps/client/src/views/PaymentPage.tsx",
+        "lines": 866
+      },
+      {
+        "path": "apps/client/src/views/ServicePage.tsx",
+        "lines": 801
+      },
+      {
+        "path": "apps/client/src/views/PhoneFlowPages.tsx",
+        "lines": 735
+      },
+      {
+        "path": "apps/client/src/views/DetailsStartForm.tsx",
+        "lines": 730
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "lines": 725
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "lines": 638
+      },
+      {
+        "path": "apps/client/src/lib/routes.ts",
+        "lines": 589
+      },
+      {
+        "path": "apps/client/src/views/PlusServicePage.tsx",
+        "lines": 577
+      },
+      {
+        "path": "apps/client/src/lib/api/local-routes.ts",
+        "lines": 547
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "lines": 488
+      },
+      {
+        "path": "apps/client/src/lib/form-submissions.ts",
+        "lines": 471
+      },
+      {
+        "path": "apps/client/src/views/PaymentSuccessPage.tsx",
+        "lines": 470
+      },
+      {
+        "path": "apps/client/src/lib/api/contracts.ts",
+        "lines": 464
+      },
+      {
+        "path": "apps/client/src/views/BankTransferPage.tsx",
+        "lines": 419
+      },
+      {
+        "path": "apps/client/src/lib/app-data.ts",
+        "lines": 400
+      }
+    ],
+    "next_config": "/** @type {import('next').NextConfig} */\nconst nextConfig = {\n  output: \"standalone\",\n  poweredByHeader: false,\n  reactStrictMode: true\n};\n\nexport default nextConfig;\n",
+    "layout_viewport_zoom": [
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 34,
+        "text": "maximumScale: 1,"
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 35,
+        "text": "userScalable: false,"
+      }
+    ]
+  },
+  "admin": {
+    "src_files": 33,
+    "page_components": 17,
+    "route_declarations": [
+      {
+        "path": "/login",
+        "line": 27
+      },
+      {
+        "path": "/archive",
+        "line": 29
+      },
+      {
+        "path": "/admin/archive",
+        "line": 30
+      },
+      {
+        "path": "/",
+        "line": 32
+      },
+      {
+        "path": "/dashboard",
+        "line": 33
+      },
+      {
+        "path": "/leads",
+        "line": 34
+      },
+      {
+        "path": "/leads/:id",
+        "line": 35
+      },
+      {
+        "path": "/visitors",
+        "line": 36
+      },
+      {
+        "path": "/forms",
+        "line": 37
+      },
+      {
+        "path": "/cards-print",
+        "line": 38
+      },
+      {
+        "path": "/sp",
+        "line": 39
+      },
+      {
+        "path": "/admin/cards-print",
+        "line": 40
+      },
+      {
+        "path": "/payments",
+        "line": 41
+      },
+      {
+        "path": "/verifications",
+        "line": 42
+      },
+      {
+        "path": "/chat",
+        "line": 43
+      },
+      {
+        "path": "/audit",
+        "line": 44
+      },
+      {
+        "path": "/settings",
+        "line": 45
+      },
+      {
+        "path": "/admins",
+        "line": 46
+      },
+      {
+        "path": "/ops",
+        "line": 47
+      },
+      {
+        "path": "*",
+        "line": 50
+      }
+    ],
+    "route_declaration_count": 20,
+    "large_files": [
+      {
+        "path": "apps/admin/src/lib/formSchemas.ts",
+        "lines": 771
+      },
+      {
+        "path": "apps/admin/src/admin-theme.css",
+        "lines": 568
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "lines": 546
+      },
+      {
+        "path": "apps/admin/src/pages/VisitorsPage.tsx",
+        "lines": 487
+      },
+      {
+        "path": "apps/admin/src/components/FormDataCard.tsx",
+        "lines": 485
+      }
+    ]
+  },
+  "server": {
+    "src_files": 29,
+    "controllers": [
+      "apps/server/src/admin/admin.controller.ts",
+      "apps/server/src/forms/forms.controller.ts",
+      "apps/server/src/health/health.controller.ts",
+      "apps/server/src/quote/quote.controller.ts",
+      "apps/server/src/session/session.controller.ts"
+    ],
+    "modules": [
+      "apps/server/src/admin/admin.module.ts",
+      "apps/server/src/app.module.ts",
+      "apps/server/src/forms/forms.module.ts",
+      "apps/server/src/health/health.module.ts",
+      "apps/server/src/prisma/prisma.module.ts",
+      "apps/server/src/quote/quote.module.ts",
+      "apps/server/src/session/session.module.ts"
+    ],
+    "services": [
+      "apps/server/src/admin/admin.service.ts",
+      "apps/server/src/forms/forms.service.ts",
+      "apps/server/src/prisma/prisma.service.ts",
+      "apps/server/src/session/session.service.ts"
+    ],
+    "prisma_models": [
+      "Visitor",
+      "FormSubmission",
+      "VisitorSession",
+      "QuoteRequest",
+      "QuoteOffer",
+      "Application",
+      "Policy",
+      "PaymentAttempt",
+      "PaymentEvent",
+      "VerificationRequest",
+      "Document",
+      "ChatThread",
+      "Message",
+      "AdminUser",
+      "AdminSession",
+      "AuditLog",
+      "SiteSetting",
+      "FeatureFlag",
+      "Outbox"
+    ],
+    "prisma_enums": [
+      "QuoteRequestStatus",
+      "ApplicationStatus",
+      "PaymentStatus",
+      "VerificationStatus",
+      "AdminRole"
+    ],
+    "migrations": [
+      "apps/server/prisma/migrations/0001_init/migration.sql",
+      "apps/server/prisma/migrations/0002_form_submissions/migration.sql",
+      "apps/server/prisma/migrations/0003_remove_form_submission_redacted_fields/migration.sql",
+      "apps/server/prisma/migrations/migration_lock.toml"
+    ],
+    "source_lines": 2238
+  },
+  "contracts": {
+    "src_files": 10,
+    "schemas": [
+      "AdminRoleSchema",
+      "AdminLoginSchema",
+      "AdminProfileSchema",
+      "AdminLoginResponseSchema",
+      "AdminLeadStatusSchema",
+      "AdminLeadUpdateSchema",
+      "AdminOfferCreateSchema",
+      "AdminOfferSchema",
+      "FeatureFlagUpdateSchema",
+      "FeatureFlagSchema",
+      "ApplicationStatusSchema",
+      "ApplicationSchema",
+      "PolicySchema",
+      "RealtimeEnvelopeSchema",
+      "FormSubmissionInputSchema",
+      "FormSubmissionResponseSchema",
+      "PaymentStatusSchema",
+      "PaymentAttemptSchema",
+      "CheckoutSessionRequestSchema",
+      "CheckoutSessionResponseSchema",
+      "UuidSchema",
+      "IsoDateTimeSchema",
+      "CurrencySchema",
+      "LocaleSchema",
+      "PaginationQuerySchema",
+      "ProblemDetailsSchema",
+      "QuoteProductSchema",
+      "MotorQuoteInputSchema",
+      "HealthQuoteInputSchema",
+      "QuoteRequestInputSchema",
+      "QuoteRequestSchema",
+      "QuoteOfferSchema",
+      "VisitorSessionSchema",
+      "SessionResponseSchema",
+      "VerificationProviderSchema",
+      "VerificationStatusSchema",
+      "VerificationRequestSchema"
+    ]
+  },
+  "tests": {
+    "files": [
+      {
+        "path": "apps/client/tests/api-contracts.test.mjs",
+        "cases": 23,
+        "lines": 703
+      },
+      {
+        "path": "apps/client/tests/api-error-envelopes.test.mjs",
+        "cases": 8,
+        "lines": 424
+      },
+      {
+        "path": "apps/client/tests/api-resilience.test.mjs",
+        "cases": 12,
+        "lines": 596
+      },
+      {
+        "path": "apps/client/tests/backend-flow.test.mjs",
+        "cases": 1,
+        "lines": 252
+      },
+      {
+        "path": "apps/client/tests/endpoint-matrix.test.mjs",
+        "cases": 4,
+        "lines": 65
+      },
+      {
+        "path": "apps/client/tests/form-submissions.test.mjs",
+        "cases": 6,
+        "lines": 240
+      },
+      {
+        "path": "apps/client/tests/iam-actions.test.mjs",
+        "cases": 10,
+        "lines": 409
+      },
+      {
+        "path": "apps/client/tests/motor-guard.test.mjs",
+        "cases": 3,
+        "lines": 28
+      },
+      {
+        "path": "apps/client/tests/payment.test.mjs",
+        "cases": 7,
+        "lines": 55
+      },
+      {
+        "path": "apps/client/tests/routes.test.mjs",
+        "cases": 6,
+        "lines": 95
+      },
+      {
+        "path": "apps/admin/tests/design-tokens.test.mjs",
+        "cases": 4,
+        "lines": 42
+      },
+      {
+        "path": "apps/admin/tests/form-schemas.test.mjs",
+        "cases": 8,
+        "lines": 183
+      },
+      {
+        "path": "apps/admin/tests/format.test.mjs",
+        "cases": 3,
+        "lines": 23
+      },
+      {
+        "path": "apps/server/test/admin-csv.test.ts",
+        "cases": 2,
+        "lines": 28
+      },
+      {
+        "path": "apps/server/test/admin-security.test.ts",
+        "cases": 3,
+        "lines": 24
+      },
+      {
+        "path": "apps/server/test/forms-intake.integration.test.ts",
+        "cases": 2,
+        "lines": 150
+      },
+      {
+        "path": "apps/server/test/forms-normalization.test.ts",
+        "cases": 2,
+        "lines": 40
+      },
+      {
+        "path": "packages/contracts/test/contracts.test.ts",
+        "cases": 7,
+        "lines": 95
+      }
+    ],
+    "total_cases": 111,
+    "by_surface": {
+      "client": 80,
+      "admin": 15,
+      "server": 9,
+      "contracts": 7
+    }
+  },
+  "documentation": {
+    "readme_claims": [
+      {
+        "path": "README.md",
+        "line": 3,
+        "text": "New insurance platform with three independently deployable surfaces:"
+      },
+      {
+        "path": "README.md",
+        "line": 7,
+        "text": "- `apps/server` — API, WebSocket, webhooks and workers (NestJS + Fastify)"
+      },
+      {
+        "path": "README.md",
+        "line": 31,
+        "text": "P1 foundation plus the first P3 admin slice are implemented: three app shells, shared contracts, Fastify/NestJS API, health, visitor sessions, CSRF validation, quote request persistence, admin login with TOTP, RBAC guards, audit logging, lead list/detail/update, Prisma schema/migration, Docker Compose and CI."
+      }
+    ],
+    "architecture_security_baseline": [
+      {
+        "path": "docs/architecture.md",
+        "line": 11,
+        "text": "└─ PSP / Identity / SMS / Quote providers"
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 23,
+        "text": "- No card PAN/CVV storage."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 24,
+        "text": "- No bank OTP/PIN or Nafath credentials."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 25,
+        "text": "- HttpOnly session cookies, CSRF protection, server-side RBAC, TOTP for admins, step-up and audit for sensitive actions."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 26,
+        "text": "- Hosted PSP checkout; official Nafath/OIDC broker; SMS provider for phone verification."
+      }
+    ],
+    "status_security_claim": [
+      {
+        "path": "docs/status.md",
+        "line": 17,
+        "text": "- [x] Admin login with password + TOTP, HttpOnly admin session, CSRF and RBAC guards."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 23,
+        "text": "- [ ] Admin password/TOTP reset and 4-eyes approval flow."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 55,
+        "text": "- [x] Rebuilt motor, health, booking, payment/OTP, bank/phone/Nafath verification flows as a safe local sandbox (no PAN/CVV/OTP/PIN/identity data leaves the browser)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 63,
+        "text": "- [x] Reverse-engineered the salted hash router exactly (dual 32-bit accumulator token `Ak(salt, key)`, salt persisted in `localStorage[\"bcare_route_salt\"]`), with 36 route keys, 38 static trap paths, four short aliases (`/start`, `/renew`, `/cartobuy`, `/customcard`) and alias tokens for details."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 68,
+        "text": "- [x] Updated storage parity (`invoiceOfferEndsAt:v2`, `salama_network_provider`) and face-verification error copy (`فشل التحقق بالوجه.`)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 85,
+        "text": "- [x] Rebuilt parity markup for details step 2, healthcare step 1/2, phone form/verify/waiting pages, dedicated plus-offers page (`PlusServicePage`), Nafath OTP/face/linking/login, LoginFlow shell, Rajhi login, Alinma, OTP-error, OTP, PIN and birthdate."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 129,
+        "text": "- [x] Added deterministic retry/timeout/session-token lifecycle tests: `apps/client/tests/api-resilience.test.mjs` (12 tests) using injectable `sleepImpl` + mocked clock/fetch for exact `breinit` 400/900/1500ms and `initUser` 400/800/1200ms schedules, non-retryable 4xx/geo/country stop, timeout abort/cleanup and `timeoutMs` vs `initTimeoutMs`, token capture/refresh/attach/clear/storage defaults, reCAPTCHA gating, and IAM lab-session header/body consistency."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 131,
+        "text": "- [x] Re-tested local browser E2E flows (3/3 pass, 0 browser errors/request failures): initialization (`/breinit` 200 + `/api/user/init` 200 + session token captured), LoginFlowPage IAM login → OTP → PIN → synthetic face → success (4 IAM 200 OK), and vehicle captcha/createRequest → details → 19 offers → pay page → synthetic test card → OTP → ATM PIN page (`finalPaymentMethod=credit_card`, amount 499, last four 4242; no PSP network call or real data)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 145,
+        "text": "- [x] Rebuilt every admin page/component on the reference shell and palette while preserving all routes, `/api/v1/admin` calls, cookie session/CSRF, password + TOTP login, RBAC, role management, sessions, quick replies, CSV import/export, settings, feature flags, SP simulator, chat and lead workflows: login, dashboard/visitors dashboard, visitor detail sheet (left-docked 80vw desktop, full-width mobile, tabs النماذج/طلبات SP, floating chat), forms, payments/cards + blocked cards, standalone archive, leads + lead detail, verifications, chat, admins modal, ops, audit, settings, cards print, SP simulator, not-found."
+      }
+    ],
+    "status_test_counts": [
+      {
+        "path": "docs/status.md",
+        "line": 16,
+        "text": "- [x] Contract tests (4 passing), server tests (5 passing), client tests (12 passing: 6 payment + 6 salted-route regression), admin tests (7 passing: 3 format + 4 design/route)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 115,
+        "text": "- [x] Implemented typed backend API contract layer (`apps/client/src/lib/api/*`, thin Next routes, typed client wiring) with direct live-observed vs medium-confidence inferred contracts explicitly separated; 23 API contract/client tests added. Local sandbox HTTP endpoint checks pass; live backend integration remains **unverified** because normal live `/breinit` returns 4× `403 geo_not_allowed` (SG) and no live writes/bypass were attempted."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 146,
+        "text": "- [x] Added admin design/route unit tests (`design-tokens.test.mjs`), total admin tests 7 (3 format + 4 design/route); monorepo tests = contracts 4 + admin 7 + client 74 + server 5 = **90 passing**."
+      }
+    ],
+    "openapi_paths": [
+      "/health",
+      "/session",
+      "/quote-requests"
+    ]
+  }
+}

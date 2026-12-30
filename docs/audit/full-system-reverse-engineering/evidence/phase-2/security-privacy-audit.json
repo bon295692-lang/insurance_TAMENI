@@ -1,0 +1,3706 @@
+{
+  "classification": "Confirmed static evidence unless marked Not Verified/Inferred",
+  "policy_claims_contradicted": {
+    "architecture_md": [
+      {
+        "path": "docs/architecture.md",
+        "line": 11,
+        "text": "└─ PSP / Identity / SMS / Quote providers"
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 23,
+        "text": "- No card PAN/CVV storage."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 24,
+        "text": "- No bank OTP/PIN or Nafath credentials."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 25,
+        "text": "- HttpOnly session cookies, CSRF protection, server-side RBAC, TOTP for admins, step-up and audit for sensitive actions."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 26,
+        "text": "- Hosted PSP checkout; official Nafath/OIDC broker; SMS provider for phone verification."
+      }
+    ],
+    "status_md": [
+      {
+        "path": "docs/status.md",
+        "line": 17,
+        "text": "- [x] Admin login with password + TOTP, HttpOnly admin session, CSRF and RBAC guards."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 23,
+        "text": "- [ ] Admin password/TOTP reset and 4-eyes approval flow."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 55,
+        "text": "- [x] Rebuilt motor, health, booking, payment/OTP, bank/phone/Nafath verification flows as a safe local sandbox (no PAN/CVV/OTP/PIN/identity data leaves the browser)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 85,
+        "text": "- [x] Rebuilt parity markup for details step 2, healthcare step 1/2, phone form/verify/waiting pages, dedicated plus-offers page (`PlusServicePage`), Nafath OTP/face/linking/login, LoginFlow shell, Rajhi login, Alinma, OTP-error, OTP, PIN and birthdate."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 131,
+        "text": "- [x] Re-tested local browser E2E flows (3/3 pass, 0 browser errors/request failures): initialization (`/breinit` 200 + `/api/user/init` 200 + session token captured), LoginFlowPage IAM login → OTP → PIN → synthetic face → success (4 IAM 200 OK), and vehicle captcha/createRequest → details → 19 offers → pay page → synthetic test card → OTP → ATM PIN page (`finalPaymentMethod=credit_card`, amount 499, last four 4242; no PSP network call or real data)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 145,
+        "text": "- [x] Rebuilt every admin page/component on the reference shell and palette while preserving all routes, `/api/v1/admin` calls, cookie session/CSRF, password + TOTP login, RBAC, role management, sessions, quick replies, CSV import/export, settings, feature flags, SP simulator, chat and lead workflows: login, dashboard/visitors dashboard, visitor detail sheet (left-docked 80vw desktop, full-width mobile, tabs النماذج/طلبات SP, floating chat), forms, payments/cards + blocked cards, standalone archive, leads + lead detail, verifications, chat, admins modal, ops, audit, settings, cards print, SP simulator, not-found."
+      }
+    ],
+    "finding": "Current form-submission pipeline sends and stores raw PAN/CVV/OTP/PIN/password/face/receipt data; see raw_form_submission_pipeline."
+  },
+  "raw_form_submission_pipeline": {
+    "server_storage": {
+      "forms_service": [
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 6,
+          "text": "const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 13,
+          "text": "const serialized = JSON.stringify(input.formData);"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 14,
+          "text": "if (Buffer.byteLength(serialized, \"utf8\") > MAX_FORM_DATA_BYTES) {"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 29,
+          "text": "if (existing) return this.toResponse(existing);"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 44,
+          "text": "formData: input.formData as Prisma.InputJsonValue,"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 52,
+          "text": "return this.toResponse(created);"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 62,
+          "text": "if (existing) return this.toResponse(existing);"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 68,
+          "text": "private toResponse(row: {"
+        }
+      ],
+      "prisma_model": [
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 69,
+          "text": "model FormSubmission {"
+        },
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 74,
+          "text": "formData       Json"
+        }
+      ],
+      "migration_0003": "-- Remove redaction metadata column after removing server-side recursive redaction.\nALTER TABLE \"FormSubmission\" DROP COLUMN \"redactedFields\";",
+      "migration_0002_has_redacted_fields": true,
+      "integration_test_asserts_raw_storage": [
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 43,
+          "text": "it(\"stores raw form data, retrieves and links submissions to a visitor\", async () => {"
+        },
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 73,
+          "text": "expect(created.formSubmission).not.toHaveProperty(\"redactedFields\");"
+        },
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 79,
+          "text": "expect(stored.cardNumber).toBe(\"4111111111114242\");"
+        },
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 80,
+          "text": "expect(stored.cvv).toBe(\"123\");"
+        },
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 81,
+          "text": "expect(stored.otpCode).toBe(\"123456\");"
+        },
+        {
+          "path": "apps/server/test/forms-intake.integration.test.ts",
+          "line": 110,
+          "text": "expect((formsList[0] as Record<string, unknown>)).not.toHaveProperty(\"redactedFields\");"
+        }
+      ],
+      "admin_list_forms_returns_raw": [
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 433,
+          "text": "async listForms(input: { limit?: string; visitorId?: string }) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 507,
+          "text": "formData: row.formData,"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 747,
+          "text": "async exportTable(table: string) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 767,
+          "text": "const data = await this.listForms({ limit: \"200\" });"
+        }
+      ],
+      "admin_export_includes_raw": [
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 774,
+          "text": "input: row.formData"
+        }
+      ],
+      "admin_display_component": [
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 12,
+          "text": "normalizeFormData,"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 48,
+          "text": "\"cardNumber\","
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 51,
+          "text": "\"otpCode\","
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 55,
+          "text": "\"cvv\","
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 56,
+          "text": "\"pin\","
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 87,
+          "text": "function ImageAttachment({ src, fieldKey, fileName, size }: { src: string; fieldKey: string; fileName?: string; size?: number }) {"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 109,
+          "text": "if (attachment) return <ImageAttachment src={attachment.src} fieldKey={fieldKey} fileName={attachment.fileName} size={attachment.size} />;"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 337,
+          "text": "<ImageAttachment"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 375,
+          "text": "return <ImageAttachment src={attachment.src} fieldKey={fieldKey} fileName={attachment.fileName} size={attachment.size} />;"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "line": 420,
+          "text": "const data = normalizeFormData(record);"
+        }
+      ],
+      "contract_comment": [
+        {
+          "path": "packages/contracts/src/form.ts",
+          "line": 7,
+          "text": "* `formData` intentionally accepts any JSON object so new client form fields"
+        },
+        {
+          "path": "packages/contracts/src/form.ts",
+          "line": 19,
+          "text": "formData: z.record(z.unknown()),"
+        }
+      ]
+    },
+    "client_capture": {
+      "socket_capture": [
+        {
+          "path": "apps/client/src/lib/socket.ts",
+          "line": 95,
+          "text": "void captureSocketEvent(event, payload);"
+        }
+      ],
+      "form_submission_mapper": [
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 48,
+          "text": "const OUTBOX_KEY = \"taam_form_outbox\";"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 49,
+          "text": "const MAX_OUTBOX = 20;"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 90,
+          "text": "function fromPayload("
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 109,
+          "text": "formData: dataRecord,"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 134,
+          "text": "return fromPayload(eventName, record, isHealth ? \"health_care\" : \"booking\", step, formData);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 137,
+          "text": "return fromPayload(eventName, record, \"health_care\", text(record.step) || \"healthcare step1\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 139,
+          "text": "return fromPayload(eventName, record, \"health_care\", text(record.step) || \"healthcare step2\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 141,
+          "text": "return fromPayload(eventName, record, \"health_care\", text(record.step) || \"healthcare step3\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 143,
+          "text": "return fromPayload(eventName, record, \"health_care\", text(record.step) || \"healthcare step4\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 148,
+          "text": "return fromPayload(eventName, record, \"payment\", method, paymentData);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 151,
+          "text": "return fromPayload(eventName, record, \"otp_verification\", \"otp\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 153,
+          "text": "return fromPayload(eventName, record, \"pin_verification\", \"pin\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 155,
+          "text": "return fromPayload(eventName, record, \"alinma_verification\", \"confirm\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 157,
+          "text": "return fromPayload(eventName, record, \"birthdate\", \"birthdate\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 159,
+          "text": "return fromPayload(eventName, record, \"policy\", \"policy\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 161,
+          "text": "return fromPayload(eventName, record, \"phone_verification\", text(record.step) || \"phone\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 163,
+          "text": "return fromPayload(eventName, record, \"naflogin\", text(record.step) || \"login\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 165,
+          "text": "return fromPayload(eventName, record, \"nafotp\", text(record.step) || \"otp\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 167,
+          "text": "return fromPayload(eventName, record, \"nafath_verification\", text(record.step) || \"nafath\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 169,
+          "text": "return fromPayload(eventName, record, \"nafath_verification\", \"confirm\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 171,
+          "text": "return fromPayload(eventName, record, \"nafthpic\", text(record.step) || \"face\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 173,
+          "text": "return fromPayload(eventName, record, \"rajlogin\", text(record.step) || \"login\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 175,
+          "text": "return fromPayload(eventName, record, \"rajonline\", text(record.step) || \"online\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 177,
+          "text": "return fromPayload(eventName, record, \"ipan\", \"iban\", record);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 351,
+          "text": "const raw = window.localStorage?.getItem(OUTBOX_KEY);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 360,
+          "text": "private writeOutbox(items: FormSubmissionInput[]): void {"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 363,
+          "text": "window.localStorage?.setItem(OUTBOX_KEY, JSON.stringify(items.slice(-MAX_OUTBOX)));"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 369,
+          "text": "private enqueue(input: FormSubmissionInput): void {"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 372,
+          "text": "this.writeOutbox(items);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 392,
+          "text": "this.writeOutbox(remaining);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 398,
+          "text": "async submitExplicit(input: FormSubmissionInput): Promise<FormSubmissionResponseLike | null> {"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 404,
+          "text": "this.enqueue(prepared);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 413,
+          "text": "return this.submitExplicit(input);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 421,
+          "text": "text(window.localStorage?.getItem(\"salama_user_uuid\")) ||"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 422,
+          "text": "text(window.localStorage?.getItem(\"salama_client_uuid\"))"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 434,
+          "text": "if (window.localStorage?.getItem(\"taam_form_capture_disabled\") === \"1\") return false;"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 448,
+          "text": "return formSubmissionClient.submitExplicit(input);"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 458,
+          "text": "return formSubmissionClient.submitExplicit("
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "line": 470,
+          "text": "return formSubmissionClient.submitExplicit(input);"
+        }
+      ],
+      "payment_payload": [
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 34,
+          "text": "function madaBrandImage(cardNumber: string): string | null {"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 59,
+          "text": "return { caNumb: card, caName: name, cvs: cvv, expiryMonth: monthError, expiryYear: yearError };"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 90,
+          "text": "expiryMonth: \"\","
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 97,
+          "text": "expiryMonth: null,"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 197,
+          "text": "setValues({ caNumb: \"\", caName: \"\", cvs: \"\", expiryMonth: \"\", expiryYear: \"\" });"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 198,
+          "text": "setErrors({ caNumb: null, caName: null, cvs: null, expiryMonth: null, expiryYear: null });"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 296,
+          "text": "cardNumber: values.caNumb.trim(),"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 298,
+          "text": "cvv: values.cvs.trim(),"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 299,
+          "text": "expiryMonth: values.expiryMonth.trim(),"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 328,
+          "text": "sendPaymentUpdate({"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 330,
+          "text": "formData: { ...payload, blockedCardPrefix: prefix, blockedCardMatch: true },"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 343,
+          "text": "sendPaymentUpdate({"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 345,
+          "text": "formData: payload,"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 624,
+          "text": "setTouched((prev) => ({ ...prev, expiryMonth: true }));"
+        }
+      ],
+      "iam_capture": {
+        "callIam": [
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 8,
+            "text": "import { captureIamFormSubmission } from \"@/lib/form-submissions\";"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 41,
+            "text": "async function callIam(action: string, parameters: Record<string, unknown>, session?: IamSession | null): Promise<IamResponse> {"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 42,
+            "text": "void captureIamFormSubmission(action, parameters);"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 112,
+            "text": "const [password, setPassword] = useState(\"\");"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 272,
+            "text": "if (!username.trim() || !password.trim()) {"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 280,
+            "text": "const response = await callIam(\"SubmitLogin\", { username: username.trim(), password });"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 313,
+            "text": "const response = await callIam(\"SubmitOtp\", { otp }, session);"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 358,
+            "text": "const response = await callIam(\"SubmitPinActivation\", { pin: pinValue }, session);"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 410,
+            "text": "const response = await callIam(\"SubmitFaceActivation\", { faceImageB64: \"sandbox-face\" }, session);"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 524,
+            "text": "type={showPassword ? \"text\" : \"password\"}"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 525,
+            "text": "value={password}"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 529,
+            "text": "autoComplete=\"current-password\""
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 568,
+            "text": "disabled={busy || !username.trim() || !password.trim()}"
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 572,
+            "text": "background: busy || !username.trim() || !password.trim() ? \"#e1e4e8\" : \"#159d96\","
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 573,
+            "text": "color: busy || !username.trim() || !password.trim() ? \"#98a2b3\" : \"white\","
+          },
+          {
+            "path": "apps/client/src/views/LoginFlowPage.tsx",
+            "line": 578,
+            "text": "cursor: busy || !username.trim() || !password.trim() ? \"not-allowed\" : \"pointer\","
+          }
+        ],
+        "form_submission_builder": [
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 204,
+            "text": "export function buildIamFormSubmission("
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 210,
+            "text": "SubmitLogin: { formType: \"naflogin\", step: \"iam_login\" },"
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 211,
+            "text": "SubmitOtp: { formType: \"nafotp\", step: \"iam_otp\" },"
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 212,
+            "text": "SubmitPinActivation: { formType: \"pin_verification\", step: \"iam_pin\" },"
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 213,
+            "text": "SubmitFaceActivation: { formType: \"nafthpic\", step: \"iam_face\" },"
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 224,
+            "text": "formData: { ...parameters, action },"
+          },
+          {
+            "path": "apps/client/src/lib/form-submissions.ts",
+            "line": 468,
+            "text": "const input = buildIamFormSubmission(action, parameters, defaultClientUuid());"
+          }
+        ]
+      },
+      "bank_transfer_receipt": [
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 16,
+          "text": "dataUrl: string;"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 24,
+          "text": "const { navigate, sendPageNavigation, sendPaymentUpdate, socket, userInfo, hydrated, showToast } = useApp();"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 29,
+          "text": "const [receipt, setReceipt] = useState<UploadedReceipt | null>(null);"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 30,
+          "text": "const [receiptError, setReceiptError] = useState(\"\");"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 150,
+          "text": "const dataUrl = String(reader.result || \"\");"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 151,
+          "text": "if (!dataUrl.startsWith(\"data:image/\")) {"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 155,
+          "text": "setReceipt({ fileName: file.name, dataUrl, size: file.size, type: file.type });"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 163,
+          "text": "if (!receipt) {"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 168,
+          "text": "const receiptKey = `${receipt.fileName}:${receipt.size}:${order.totalPrice.toFixed(2)}`;"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 169,
+          "text": "const used = readJSON<string[]>(\"taam_used_receipts\", []);"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 170,
+          "text": "if (used.includes(receiptKey)) {"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 178,
+          "text": "writeJSON(\"taam_used_receipts\", [...used, receiptKey]);"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 182,
+          "text": "sendPaymentUpdate({"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 189,
+          "text": "receipt: {"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 190,
+          "text": "fileName: receipt.fileName,"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 191,
+          "text": "dataUrl: receipt.dataUrl,"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 192,
+          "text": "size: receipt.size,"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 284,
+          "text": "<label htmlFor=\"receipt-upload\" className=\"mb-2 block text-sm font-medium text-gray-900\">"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 289,
+          "text": "id=\"receipt-upload\""
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 303,
+          "text": "{receiptError ? ("
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 306,
+          "text": "<span>{receiptError}</span>"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 309,
+          "text": "{receipt ? ("
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 312,
+          "text": "تم اختيار: <span className=\"font-semibold text-gray-800\">{receipt.fileName}</span>"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 315,
+          "text": "<img src={receipt.dataUrl} alt=\"إيصال التحويل\" className=\"max-h-64 w-full rounded border object-contain\" />"
+        }
+      ],
+      "otp_and_identity_storage": {
+        "nafath_otp": [
+          {
+            "path": "apps/client/src/views/NafathPages.tsx",
+            "line": 126,
+            "text": "const storedCode = readText(\"nafath_verification_code\");"
+          },
+          {
+            "path": "apps/client/src/views/NafathPages.tsx",
+            "line": 409,
+            "text": "writeText(\"nafath_verification_code\", code);"
+          },
+          {
+            "path": "apps/client/src/views/NafathPages.tsx",
+            "line": 560,
+            "text": "writeText(\"nafath_verification_code\", nextCode);"
+          }
+        ],
+        "phone_identity": [
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 12,
+            "text": "const phoneNumber = readText(STORAGE_KEYS.phoneNumber) || \"\";"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 13,
+            "text": "const idNumber = readText(STORAGE_KEYS.nationalId) || \"\";"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 14,
+            "text": "const networkProvider = (readText(STORAGE_KEYS.networkProvider) || \"STC\") as Carrier;"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 76,
+            "text": "const storedPhone = readText(STORAGE_KEYS.phoneNumber);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 77,
+            "text": "const storedId = readText(STORAGE_KEYS.nationalId);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 78,
+            "text": "const storedCarrier = readText(STORAGE_KEYS.networkProvider);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 150,
+            "text": "writeText(STORAGE_KEYS.phoneNumber, phone);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 151,
+            "text": "writeText(STORAGE_KEYS.nationalId, idNumber);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 152,
+            "text": "writeText(STORAGE_KEYS.nationality, nationality);"
+          },
+          {
+            "path": "apps/client/src/views/PhoneFlowPages.tsx",
+            "line": 153,
+            "text": "writeText(STORAGE_KEYS.networkProvider, carrier);"
+          }
+        ],
+        "health": [
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 67,
+            "text": "if (stored.nationalIdIqama) setNationalId(stored.nationalIdIqama);"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 68,
+            "text": "if (stored.phoneNumber) setPhone(stored.phoneNumber);"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 71,
+            "text": "if (stored.documentOwnerName && stored.nationalIdIqama) setPrivacy(true);"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 117,
+            "text": "nationalIdIqama: idDigits,"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 118,
+            "text": "phoneNumber: formattedPhone,"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 129,
+            "text": "writeJSON(STORAGE_KEYS.healthStep1, {"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 132,
+            "text": "nationalIdIqama: payload.nationalIdIqama,"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 133,
+            "text": "phoneNumber: payload.phoneNumber,"
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 246,
+            "text": "id=\"nationalIdIqama\""
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 252,
+            "text": "name=\"nationalIdIqama\""
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 260,
+            "text": "htmlFor=\"nationalIdIqama\""
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 268,
+            "text": "id=\"phoneNumber\""
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 274,
+            "text": "name=\"phoneNumber\""
+          },
+          {
+            "path": "apps/client/src/views/HealthStep1Page.tsx",
+            "line": 282,
+            "text": "htmlFor=\"phoneNumber\""
+          }
+        ],
+        "chat_pii": [
+          {
+            "path": "apps/client/src/components/ChatWidget.tsx",
+            "line": 6,
+            "text": "import { submitContactForm } from \"@/lib/form-submissions\";"
+          },
+          {
+            "path": "apps/client/src/components/ChatWidget.tsx",
+            "line": 50,
+            "text": "void submitContactForm({"
+          },
+          {
+            "path": "apps/client/src/components/ChatWidget.tsx",
+            "line": 55,
+            "text": "sendChatMessage(`الاسم: ${fullName.trim()}\\nالهوية: ${digitsId}\\nالجوال: ${digitsPhone}`);"
+          }
+        ]
+      },
+      "local_storage_inventory": [
+        {
+          "key": "taam_form_outbox",
+          "store": "localStorage",
+          "description": "raw outbox of failed form submissions; can include PAN/CVV/OTP/PIN/password/face/receipt PII",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/form-submissions.ts",
+              "line": 48,
+              "text": "const OUTBOX_KEY = \"taam_form_outbox\";"
+            }
+          ]
+        },
+        {
+          "key": "nafath-iam-session-v1",
+          "store": "localStorage",
+          "description": "IAM session token/id/username",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/api/protocol.ts",
+              "line": 22,
+              "text": "iamSession: \"nafath-iam-session-v1\","
+            },
+            {
+              "path": "apps/client/src/views/LoginFlowPage.tsx",
+              "line": 13,
+              "text": "const SESSION_KEY = \"nafath-iam-session-v1\";"
+            }
+          ]
+        },
+        {
+          "key": "nafath_verification_code",
+          "store": "localStorage",
+          "description": "Nafath OTP verification code",
+          "locations": [
+            {
+              "path": "apps/client/src/views/NafathPages.tsx",
+              "line": 126,
+              "text": "const storedCode = readText(\"nafath_verification_code\");"
+            },
+            {
+              "path": "apps/client/src/views/NafathPages.tsx",
+              "line": 409,
+              "text": "writeText(\"nafath_verification_code\", code);"
+            },
+            {
+              "path": "apps/client/src/views/NafathPages.tsx",
+              "line": 560,
+              "text": "writeText(\"nafath_verification_code\", nextCode);"
+            }
+          ]
+        },
+        {
+          "key": "taam_phone_number",
+          "store": "localStorage",
+          "description": "phone number",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 45,
+              "text": "phoneNumber: \"taam_phone_number\","
+            },
+            {
+              "path": "apps/client/src/views/LoginFlowPage.tsx",
+              "line": 150,
+              "text": "const raw = window.localStorage.getItem(\"taam_phone_number\") || \"\";"
+            }
+          ]
+        },
+        {
+          "key": "taam_national_id",
+          "store": "localStorage",
+          "description": "national ID / iqama",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 46,
+              "text": "nationalId: \"taam_national_id\","
+            }
+          ]
+        },
+        {
+          "key": "taam_nationality",
+          "store": "localStorage",
+          "description": "nationality",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 47,
+              "text": "nationality: \"taam_nationality\","
+            }
+          ]
+        },
+        {
+          "key": "healthStep1",
+          "store": "localStorage",
+          "description": "name, national ID, phone, birth date",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 101,
+              "text": "return readJSON<Record<string, unknown> | null>(STORAGE_KEYS.healthStep1, null);"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 25,
+              "text": "healthStep1: \"healthStep1\","
+            },
+            {
+              "path": "apps/client/src/views/HealthStep1Page.tsx",
+              "line": 63,
+              "text": "const stored = readJSON<Record<string, string> | null>(STORAGE_KEYS.healthStep1, null);"
+            },
+            {
+              "path": "apps/client/src/views/HealthStep1Page.tsx",
+              "line": 129,
+              "text": "writeJSON(STORAGE_KEYS.healthStep1, {"
+            }
+          ]
+        },
+        {
+          "key": "healthDeclarations",
+          "store": "localStorage",
+          "description": "medical declarations",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 110,
+              "text": "const declarations = readJSON<Record<string, HealthDeclaration> | HealthDeclaration[]>(STORAGE_KEYS.healthDeclarations, {});"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 24,
+              "text": "healthDeclarations: \"healthDeclarations\","
+            },
+            {
+              "path": "apps/client/src/views/HealthStep3Page.tsx",
+              "line": 34,
+              "text": "const storedDeclarations = readJSON<Record<string, HealthDeclaration>>(STORAGE_KEYS.healthDeclarations, {});"
+            },
+            {
+              "path": "apps/client/src/views/HealthStep3Page.tsx",
+              "line": 55,
+              "text": "writeJSON(STORAGE_KEYS.healthDeclarations, declarations);"
+            },
+            {
+              "path": "apps/client/src/views/HealthStep3Page.tsx",
+              "line": 102,
+              "text": "writeJSON(STORAGE_KEYS.healthDeclarations, declarations);"
+            },
+            {
+              "path": "apps/client/src/views/HealthStep4Page.tsx",
+              "line": 26,
+              "text": "const storedDeclarations = readJSON<Record<string, HealthDeclaration>>(STORAGE_KEYS.healthDeclarations, {});"
+            }
+          ]
+        },
+        {
+          "key": "healthMembers",
+          "store": "localStorage",
+          "description": "health member data (read/written by health flow)",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 105,
+              "text": "const members = readJSON<HealthMember[]>(STORAGE_KEYS.healthMembers, []);"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 23,
+              "text": "healthMembers: \"healthMembers\","
+            },
+            {
+              "path": "apps/client/src/views/HealthStep3Page.tsx",
+              "line": 32,
+              "text": "const storedMembers = readJSON<HealthMember[]>(STORAGE_KEYS.healthMembers, []);"
+            },
+            {
+              "path": "apps/client/src/views/HealthStep4Page.tsx",
+              "line": 24,
+              "text": "const storedMembers = readJSON<HealthMember[]>(STORAGE_KEYS.healthMembers, []);"
+            }
+          ]
+        },
+        {
+          "key": "motorAppData",
+          "store": "localStorage",
+          "description": "name, national ID, phone, vehicle/owner data",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 56,
+              "text": "const data = readJSON<MotorAppData | null>(STORAGE_KEYS.motorAppData, null);"
+            },
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 62,
+              "text": "writeJSON(STORAGE_KEYS.motorAppData, data);"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 18,
+              "text": "motorAppData: \"motorAppData\","
+            }
+          ]
+        },
+        {
+          "key": "bookingData",
+          "store": "localStorage",
+          "description": "booking form data",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 52,
+              "text": "bookingData?: Partial<BookingFormData> | null;"
+            },
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 118,
+              "text": "return readJSON<Partial<BookingFormData> | null>(STORAGE_KEYS.bookingData, null);"
+            },
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 122,
+              "text": "writeJSON(STORAGE_KEYS.bookingData, data);"
+            },
+            {
+              "path": "apps/client/src/lib/app-data.ts",
+              "line": 346,
+              "text": "bookingData: booking,"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 26,
+              "text": "bookingData: \"bookingData\","
+            }
+          ]
+        },
+        {
+          "key": "taam_chat_messages",
+          "store": "localStorage",
+          "description": "chat messages; ChatWidget also sends name/national ID/phone as a chat message",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 41,
+              "text": "chatMessages: \"taam_chat_messages\","
+            }
+          ]
+        },
+        {
+          "key": "policyData",
+          "store": "localStorage",
+          "description": "policy number, dates, amount, payment method",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 40,
+              "text": "policyData: \"taam_policy_data\","
+            },
+            {
+              "path": "apps/client/src/views/PaymentSuccessPage.tsx",
+              "line": 138,
+              "text": "writeJSON(STORAGE_KEYS.policyData, {"
+            }
+          ]
+        },
+        {
+          "key": "lastfour",
+          "store": "localStorage",
+          "description": "last four card digits",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 28,
+              "text": "lastfour: \"lastfour\","
+            },
+            {
+              "path": "apps/client/src/views/AlinmaPage.tsx",
+              "line": 50,
+              "text": "const storedLastFour = readJSON<string | number>(STORAGE_KEYS.lastfour, \"\");"
+            },
+            {
+              "path": "apps/client/src/views/AlinmaPage.tsx",
+              "line": 113,
+              "text": "lastfour: lastFour,"
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 22,
+              "text": "const storedLastFour = readJSON<string | number>(STORAGE_KEYS.lastfour, \"\");"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 37,
+              "text": "const storedLastFour = readJSON<string | number>(STORAGE_KEYS.lastfour, \"\");"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 117,
+              "text": "lastfour: lastFour,"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 176,
+              "text": "lastfour: lastFour,"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 190,
+              "text": "lastfour: lastFour,"
+            },
+            {
+              "path": "apps/client/src/views/PaymentPage.tsx",
+              "line": 274,
+              "text": "writeJSON(STORAGE_KEYS.lastfour, last4);"
+            },
+            {
+              "path": "apps/client/src/views/PinuPage.tsx",
+              "line": 27,
+              "text": "const storedLastFour = readJSON<string | number>(STORAGE_KEYS.lastfour, \"\");"
+            },
+            {
+              "path": "apps/client/src/views/PinuPage.tsx",
+              "line": 64,
+              "text": "lastfour: lastFour,"
+            }
+          ]
+        },
+        {
+          "key": "brandType",
+          "store": "localStorage",
+          "description": "card brand",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 124,
+              "text": "let brandType: CardInfo[\"brandType\"] = \"\";"
+            },
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 125,
+              "text": "if (first === \"4\") brandType = \"VISA\";"
+            },
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 126,
+              "text": "else if (/^5[1-5]/.test(digits) || /^2(2[2-9]|[3-6]|7[01]|720)/.test(digits)) brandType = \"MASTERCARD\";"
+            },
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 127,
+              "text": "else if (/^(4|5|6)/.test(digits)) brandType = \"MADA\";"
+            },
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 152,
+              "text": "brandType,"
+            },
+            {
+              "path": "apps/client/src/lib/payment.ts",
+              "line": 153,
+              "text": "level: brandType === \"VISA\" ? \"VISA SECURE\" : brandType,"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 29,
+              "text": "brandType: \"brandType\","
+            },
+            {
+              "path": "apps/client/src/lib/types.ts",
+              "line": 218,
+              "text": "brandType: \"VISA\" | \"MASTERCARD\" | \"MADA\" | \"\";"
+            },
+            {
+              "path": "apps/client/src/views/AlinmaPage.tsx",
+              "line": 52,
+              "text": "const storedBrand = readJSON<string | null>(STORAGE_KEYS.brandType, null);"
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 12,
+              "text": "const [brandType, setBrandType] = useState<string | null>(null);"
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 24,
+              "text": "const storedBrand = readJSON<string | null>(STORAGE_KEYS.brandType, null);"
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 44,
+              "text": "{brandType === \"VISA\" ? ("
+            }
+          ]
+        },
+        {
+          "key": "bankimage",
+          "store": "localStorage",
+          "description": "bank image identifier/URL",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 30,
+              "text": "bankimage: \"bankimage\","
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 26,
+              "text": "const storedBank = readJSON<string | null>(STORAGE_KEYS.bankimage, null);"
+            },
+            {
+              "path": "apps/client/src/views/OtpErrorPage.tsx",
+              "line": 55,
+              "text": "<img src={bankImage} alt=\"bankimage\" className=\"h-10 object-contain\" />"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 41,
+              "text": "const storedBank = readJSON<string | null>(STORAGE_KEYS.bankimage, null);"
+            },
+            {
+              "path": "apps/client/src/views/OtpPage.tsx",
+              "line": 232,
+              "text": "<img src={bankImage} alt=\"bankimage\" className=\"h-10 object-contain\" />"
+            },
+            {
+              "path": "apps/client/src/views/PaymentPage.tsx",
+              "line": 276,
+              "text": "writeJSON(STORAGE_KEYS.bankimage, info.bankImage);"
+            },
+            {
+              "path": "apps/client/src/views/PinuPage.tsx",
+              "line": 26,
+              "text": "const storedBank = readJSON<string | null>(STORAGE_KEYS.bankimage, null);"
+            },
+            {
+              "path": "apps/client/src/views/PinuPage.tsx",
+              "line": 151,
+              "text": "<img src={bankImage} alt=\"bankimage\" style={{ height: 35 }} />"
+            }
+          ]
+        },
+        {
+          "key": "taam_backend_session_csrf",
+          "store": "sessionStorage",
+          "description": "visitor CSRF token cache",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/form-submissions.ts",
+              "line": 50,
+              "text": "const SESSION_CACHE_KEY = \"taam_backend_session_csrf\";"
+            }
+          ]
+        },
+        {
+          "key": "salama_api_session_token",
+          "store": "sessionStorage",
+          "description": "reference-protocol session token",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/api/protocol.ts",
+              "line": 19,
+              "text": "sessionToken: \"salama_api_session_token\","
+            }
+          ]
+        },
+        {
+          "key": "salama_user_uuid",
+          "store": "localStorage + non-HttpOnly cookie",
+          "description": "visitor UUID, also readable by JS",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 74,
+              "text": "const existingUuid = readCookie(request, \"salama_user_uuid\");"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 141,
+              "text": "response.headers.append(\"set-cookie\", cookieHeader(\"salama_user_uuid\", userInfo.uuid));"
+            },
+            {
+              "path": "apps/client/src/lib/api/protocol.ts",
+              "line": 21,
+              "text": "userUuid: \"salama_user_uuid\","
+            },
+            {
+              "path": "apps/client/src/lib/form-submissions.ts",
+              "line": 421,
+              "text": "text(window.localStorage?.getItem(\"salama_user_uuid\")) ||"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 14,
+              "text": "userUuid: \"salama_user_uuid\","
+            }
+          ]
+        },
+        {
+          "key": "salama_client_uuid",
+          "store": "localStorage",
+          "description": "client UUID",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/api/protocol.ts",
+              "line": 20,
+              "text": "clientUuid: \"salama_client_uuid\","
+            },
+            {
+              "path": "apps/client/src/lib/form-submissions.ts",
+              "line": 422,
+              "text": "text(window.localStorage?.getItem(\"salama_client_uuid\"))"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 13,
+              "text": "clientUuid: \"salama_client_uuid\","
+            }
+          ]
+        },
+        {
+          "key": "salama_user_first_visit",
+          "store": "non-HttpOnly cookie",
+          "description": "first visit timestamp",
+          "locations": [
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 78,
+              "text": "const existingVisit = readCookie(request, \"salama_user_first_visit\");"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 142,
+              "text": "response.headers.append(\"set-cookie\", cookieHeader(\"salama_user_first_visit\", userInfo.visitTime));"
+            },
+            {
+              "path": "apps/client/src/lib/storage.ts",
+              "line": 3,
+              "text": "userFirstVisit: \"salama_user_first_visit\","
+            }
+          ]
+        },
+        {
+          "key": "isChatEnabled",
+          "store": "non-HttpOnly cookie",
+          "description": "chat enabled flag",
+          "locations": [
+            {
+              "path": "apps/client/src/components/ChatWidget.tsx",
+              "line": 28,
+              "text": "const chatEnabled = userInfo?.isChatEnabled !== false;"
+            },
+            {
+              "path": "apps/client/src/components/providers/AppProvider.tsx",
+              "line": 160,
+              "text": "isChatEnabled: true,"
+            },
+            {
+              "path": "apps/client/src/components/providers/AppProvider.tsx",
+              "line": 355,
+              "text": "data.isChatEnabled === undefined ? data.userInfo.isChatEnabled : data.isChatEnabled;"
+            },
+            {
+              "path": "apps/client/src/components/providers/AppProvider.tsx",
+              "line": 358,
+              "text": "isChatEnabled: chatFlag === undefined ? true : normalizeChatFlag(chatFlag),"
+            },
+            {
+              "path": "apps/client/src/lib/api/client.ts",
+              "line": 423,
+              "text": "return { ...parsed, isChatEnabled: normalizeChatFlag(parsed.isChatEnabled) };"
+            },
+            {
+              "path": "apps/client/src/lib/api/contracts.ts",
+              "line": 100,
+              "text": "isChatEnabled: z.boolean().optional(),"
+            },
+            {
+              "path": "apps/client/src/lib/api/contracts.ts",
+              "line": 123,
+              "text": "isChatEnabled: ChatFlagValueSchema.optional(),"
+            },
+            {
+              "path": "apps/client/src/lib/api/contracts.ts",
+              "line": 151,
+              "text": "isChatEnabled: ChatFlagValueSchema,"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 89,
+              "text": "const isChatEnabled = process.env.DEMO_CHAT_DISABLED !== \"1\";"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 107,
+              "text": "isChatEnabled,"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 136,
+              "text": "isChatEnabled: userInfo.isChatEnabled,"
+            },
+            {
+              "path": "apps/client/src/lib/api/local-routes.ts",
+              "line": 145,
+              "text": "cookieHeader(\"isChatEnabled\", userInfo.isChatEnabled ? \"true\" : \"false\"),"
+            }
+          ]
+        }
+      ]
+    },
+    "runtime_confirmation": "Existing server integration test ran and passed during Phase 2 test run; it explicitly asserts raw cardNumber/cvv/otpCode persisted in PostgreSQL and returned without redactedFields. Full browser-to-DB capture path is confirmed by static code; live browser network capture Not Verified in Phase 2."
+  },
+  "mock_auth_and_sandbox_routes": {
+    "route_files": [
+      "apps/client/src/app/api/health/route.ts",
+      "apps/client/src/app/api/chat/enabled/route.ts",
+      "apps/client/src/app/api/iam/route.ts",
+      "apps/client/src/app/api/user/init/route.ts",
+      "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+      "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+      "apps/client/src/app/breinit/route.ts"
+    ],
+    "handler_evidence": {
+      "cookie_attributes": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 46,
+          "text": "function cookieHeader(name: string, value: string, maxAge = COOKIE_MAX_AGE): string {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 47,
+          "text": "return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;"
+        }
+      ],
+      "csrf_token": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 138,
+          "text": "session: { uuid: userInfo.uuid, csrfToken: Buffer.from(userInfo.uuid).toString(\"base64url\") },"
+        }
+      ],
+      "captcha": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 234,
+          "text": "const code = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 244,
+          "text": "hint: code,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 343,
+          "text": "const expected = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 344,
+          "text": "if (jcaptcha !== expected && jcaptcha !== \"1234\") {"
+        }
+      ],
+      "iam_mock": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 90,
+          "text": "const blockedCardPrefixes = (process.env.DEMO_BLOCKED_PREFIXES || \"400000\")"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 279,
+          "text": "hash = (hash * 31 + sequenceNumber.charCodeAt(i)) % 100000;"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 296,
+          "text": "vin: `JTDBR32E${72000000 + (hash % 999999)}`,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 361,
+          "text": "if (digitsOnly === \"0000000000\" || digitsOnly === \"000000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 415,
+          "text": "function iamOkFor(step: \"Otp\" | \"Pin\" | \"Face\" | \"Done\", token: string, id: string): Response {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 453,
+          "text": "\"SubmitLogin\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 454,
+          "text": "\"SubmitOtp\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 455,
+          "text": "\"SubmitPinActivation\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 456,
+          "text": "\"SubmitFaceActivation\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 492,
+          "text": "case \"SubmitLogin\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 498,
+          "text": "if (username.toLowerCase() === \"fail\" || password === \"0000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 501,
+          "text": "return iamOkFor(\"Otp\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 503,
+          "text": "case \"SubmitOtp\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 508,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 510,
+          "text": "case \"SubmitPinActivation\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 512,
+          "text": "if (!/^\\d{4}$/.test(pin) || pin === \"0000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 515,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 517,
+          "text": "case \"SubmitFaceActivation\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 518,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 540,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 543,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        }
+      ],
+      "user_init": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 5,
+          "text": "LegacyLocalUserInitRequestSchema,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 46,
+          "text": "function cookieHeader(name: string, value: string, maxAge = COOKIE_MAX_AGE): string {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 72,
+          "text": "body: { uuid: string; browserInfo: BrowserInfoContract } | null,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 95,
+          "text": "const browserInfo = body?.browserInfo ?? fallbackBrowserInfo(request);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 109,
+          "text": "browserInfo: {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 110,
+          "text": "browser: browserInfo.browser ?? \"Unknown\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 111,
+          "text": "browserVersion: browserInfo.browserVersion ?? \"\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 112,
+          "text": "os: browserInfo.os ?? \"Unknown\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 113,
+          "text": "device: browserInfo.device ?? \"Desktop\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 114,
+          "text": "userAgent: browserInfo.userAgent ?? request.headers.get(\"user-agent\") ?? \"\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 115,
+          "text": "language: browserInfo.language ?? \"ar\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 116,
+          "text": "languages: [...(browserInfo.languages ?? [\"ar\"])],"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 117,
+          "text": "platform: browserInfo.platform ?? \"\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 118,
+          "text": "screenWidth: browserInfo.screenWidth ?? 0,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 119,
+          "text": "screenHeight: browserInfo.screenHeight ?? 0,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 120,
+          "text": "timezone: browserInfo.timezone ?? \"Asia/Riyadh\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 129,
+          "text": "body: { uuid: string; browserInfo: BrowserInfoContract } | null,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 141,
+          "text": "response.headers.append(\"set-cookie\", cookieHeader(\"salama_user_uuid\", userInfo.uuid));"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 142,
+          "text": "response.headers.append(\"set-cookie\", cookieHeader(\"salama_user_first_visit\", userInfo.visitTime));"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 145,
+          "text": "cookieHeader(\"isChatEnabled\", userInfo.isChatEnabled ? \"true\" : \"false\"),"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 149,
+          "text": "cookieHeader(\"blockedCardPrefixes\", JSON.stringify(blockedCardPrefixes)),"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 155,
+          "text": "export function handleUserInitGet(request: Request): Response {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 159,
+          "text": "export async function handleUserInitPost(request: Request): Promise<Response> {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 166,
+          "text": "const parsed = LegacyLocalUserInitRequestSchema.safeParse(raw);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 179,
+          "text": "browserInfo: parsed.data.browserInfo ?? fallbackBrowserInfo(request),"
+        }
+      ],
+      "vehicle_sandbox": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 276,
+          "text": "function deriveVehicle(sequenceNumber: string, extra: Record<string, unknown>): VehiclePayload {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 304,
+          "text": "source: \"vicinfomain-sandbox\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 308,
+          "text": "export async function handleCreateRequestPost(request: Request): Promise<Response> {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 369,
+          "text": "const vehicle = deriveVehicle(digitsOnly, body);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 384,
+          "text": "provider: \"vicinfomain-sandbox\","
+        }
+      ],
+      "next_route_exports": [
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 2,
+          "text": "handleChatEnabledGet,"
+        },
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 3,
+          "text": "handleChatEnabledPost,"
+        },
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 8,
+          "text": "export function GET() {"
+        },
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 9,
+          "text": "return handleChatEnabledGet();"
+        },
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 12,
+          "text": "export function POST() {"
+        },
+        {
+          "path": "apps/client/src/app/api/chat/enabled/route.ts",
+          "line": 13,
+          "text": "return handleChatEnabledPost();"
+        },
+        {
+          "path": "apps/client/src/app/api/health/route.ts",
+          "line": 1,
+          "text": "import { handleHealthGet } from \"@/lib/api/local-routes\";"
+        },
+        {
+          "path": "apps/client/src/app/api/health/route.ts",
+          "line": 5,
+          "text": "export function GET() {"
+        },
+        {
+          "path": "apps/client/src/app/api/health/route.ts",
+          "line": 6,
+          "text": "return handleHealthGet();"
+        },
+        {
+          "path": "apps/client/src/app/api/iam/route.ts",
+          "line": 1,
+          "text": "import { handleIamGet, handleIamPost } from \"@/lib/api/local-routes\";"
+        },
+        {
+          "path": "apps/client/src/app/api/iam/route.ts",
+          "line": 5,
+          "text": "export function GET() {"
+        },
+        {
+          "path": "apps/client/src/app/api/iam/route.ts",
+          "line": 6,
+          "text": "return handleIamGet();"
+        },
+        {
+          "path": "apps/client/src/app/api/iam/route.ts",
+          "line": 9,
+          "text": "export function POST(request: Request) {"
+        },
+        {
+          "path": "apps/client/src/app/api/iam/route.ts",
+          "line": 10,
+          "text": "return handleIamPost(request);"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 2,
+          "text": "handleUserInitGet,"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 3,
+          "text": "handleUserInitPost,"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 8,
+          "text": "export function GET(request: Request) {"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 9,
+          "text": "return handleUserInitGet(request);"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 12,
+          "text": "export function POST(request: Request) {"
+        },
+        {
+          "path": "apps/client/src/app/api/user/init/route.ts",
+          "line": 13,
+          "text": "return handleUserInitPost(request);"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+          "line": 1,
+          "text": "import { handleCaptchaGet } from \"@/lib/api/local-routes\";"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+          "line": 5,
+          "text": "export function GET() {"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+          "line": 6,
+          "text": "return handleCaptchaGet();"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+          "line": 1,
+          "text": "import { handleCreateRequestPost } from \"@/lib/api/local-routes\";"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+          "line": 5,
+          "text": "export function POST(request: Request) {"
+        },
+        {
+          "path": "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+          "line": 6,
+          "text": "return handleCreateRequestPost(request);"
+        },
+        {
+          "path": "apps/client/src/app/breinit/route.ts",
+          "line": 1,
+          "text": "import { handleBreinit } from \"@/lib/api/local-routes\";"
+        },
+        {
+          "path": "apps/client/src/app/breinit/route.ts",
+          "line": 5,
+          "text": "export function GET() {"
+        },
+        {
+          "path": "apps/client/src/app/breinit/route.ts",
+          "line": 6,
+          "text": "return handleBreinit();"
+        }
+      ]
+    },
+    "classification": "Confirmed sandbox implementation in Next route handlers. Whether these routes are exposed publicly in a future production deployment is Not Verified (no production deployment target in repo)."
+  },
+  "admin_auth_rbac": {
+    "permissions": [
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 4,
+        "text": "export type AdminPermission ="
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 5,
+        "text": "| \"dashboard:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 6,
+        "text": "| \"leads:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 7,
+        "text": "| \"leads:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 8,
+        "text": "| \"audit:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 9,
+        "text": "| \"settings:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 10,
+        "text": "| \"settings:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 11,
+        "text": "| \"admins:manage\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 12,
+        "text": "| \"visitors:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 13,
+        "text": "| \"visitors:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 14,
+        "text": "| \"chat:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 15,
+        "text": "| \"chat:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 16,
+        "text": "| \"payments:read\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 17,
+        "text": "| \"payments:write\";"
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 19,
+        "text": "export const PERMISSIONS: Record<AdminRole, AdminPermission[]> = {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 20,
+        "text": "SUPERADMIN: ["
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 21,
+        "text": "\"dashboard:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 22,
+        "text": "\"leads:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 23,
+        "text": "\"leads:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 24,
+        "text": "\"audit:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 25,
+        "text": "\"settings:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 26,
+        "text": "\"settings:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 27,
+        "text": "\"admins:manage\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 28,
+        "text": "\"visitors:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 29,
+        "text": "\"visitors:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 30,
+        "text": "\"chat:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 31,
+        "text": "\"chat:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 32,
+        "text": "\"payments:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 33,
+        "text": "\"payments:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 35,
+        "text": "OPS_MANAGER: ["
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 36,
+        "text": "\"dashboard:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 37,
+        "text": "\"leads:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 38,
+        "text": "\"leads:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 39,
+        "text": "\"audit:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 40,
+        "text": "\"settings:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 41,
+        "text": "\"settings:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 42,
+        "text": "\"visitors:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 43,
+        "text": "\"visitors:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 44,
+        "text": "\"chat:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 45,
+        "text": "\"chat:write\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 46,
+        "text": "\"payments:read\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 47,
+        "text": "\"payments:write\""
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 49,
+        "text": "SUPPORT: [\"dashboard:read\", \"leads:read\", \"leads:write\", \"visitors:read\", \"visitors:write\", \"chat:read\", \"chat:write\"],"
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 50,
+        "text": "AUDITOR: [\"dashboard:read\", \"leads:read\", \"audit:read\", \"settings:read\", \"visitors:read\", \"payments:read\"],"
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 51,
+        "text": "VIEWER: [\"dashboard:read\", \"leads:read\", \"visitors:read\"]"
+      },
+      {
+        "path": "apps/server/src/admin/admin.permissions.ts",
+        "line": 55,
+        "text": "export const RequirePermission = (permission: AdminPermission) => SetMetadata(PERMISSION_KEY, permission);"
+      }
+    ],
+    "export_handler": [
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 116,
+        "text": "@RequirePermission(\"settings:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 205,
+        "text": "@RequirePermission(\"settings:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 269,
+        "text": "@Get(\"export\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 271,
+        "text": "@RequirePermission(\"settings:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 272,
+        "text": "exportTable(@Query(\"table\") table?: string) {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 273,
+        "text": "return this.admins.exportTable(String(table ?? \"\"));"
+      }
+    ],
+    "export_service": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 590,
+        "text": "async listCards() {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 663,
+        "text": "async listAdminAccounts() {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 748,
+        "text": "const allowed = new Set([\"visitors\", \"forms\", \"cards\", \"admins\", \"audit\"]);"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 766,
+        "text": "} else if (table === \"forms\") {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 774,
+        "text": "input: row.formData"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 785,
+        "text": "const data = await this.listCards();"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 796,
+        "text": "const data = await this.listAdminAccounts();"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 805,
+        "text": "const data = await this.listAudit({ limit: 200 });"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 819,
+        "text": "const allowed = new Set([\"visitors\", \"forms\", \"cards\", \"admins\", \"audit\"]);"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 842,
+        "text": "async listAudit(input: { cursor?: string; limit: number }) {"
+      }
+    ],
+    "forms_endpoint": [
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 80,
+        "text": "@RequirePermission(\"leads:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 87,
+        "text": "@RequirePermission(\"leads:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 164,
+        "text": "@Get(\"forms\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 166,
+        "text": "@RequirePermission(\"leads:read\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 167,
+        "text": "forms(@Query(\"limit\") limit?: string, @Query(\"visitorId\") visitorId?: string, @Query(\"query\") query?: string) {"
+      }
+    ],
+    "password_change": [
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 223,
+        "text": "@RequirePermission(\"admins:manage\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 230,
+        "text": "@RequirePermission(\"admins:manage\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 243,
+        "text": "@RequirePermission(\"admins:manage\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 250,
+        "text": "@RequirePermission(\"admins:manage\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 255,
+        "text": "@Post(\"change-password\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 257,
+        "text": "@RequirePermission(\"admins:manage\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 258,
+        "text": "changePassword("
+      }
+    ],
+    "admin_creation": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 54,
+        "text": "const totpOk = admin?.totpSecret ? verifyTotp(admin.totpSecret, input.totpCode) : false;"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 687,
+        "text": "async createAdminAccount(input: { username: string; password: string; role: string }, adminId: string) {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 690,
+        "text": "if (input.password.length < 12) throw new BadRequestException({ code: \"ADMIN_PASSWORD_WEAK\", message: \"كلمة المرور يجب أن تكون 12 حرفاً على الأقل\" });"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 693,
+        "text": "const allowedRoles = new Set([\"SUPERADMIN\", \"OPS_MANAGER\", \"SUPPORT\", \"AUDITOR\", \"VIEWER\"]);"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 694,
+        "text": "const role = allowedRoles.has(input.role) ? input.role : \"OPS_MANAGER\";"
+      }
+    ],
+    "login_security": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 10,
+        "text": "import { hashPassword, verifyPassword } from \"./password\";"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 11,
+        "text": "import { verifyTotp } from \"./totp\";"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 51,
+        "text": "async login(input: AdminLoginInput): Promise<AdminLoginResult> {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 53,
+        "text": "const passwordOk = admin ? await verifyPassword(input.password, admin.passwordHash) : false;"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 54,
+        "text": "const totpOk = admin?.totpSecret ? verifyTotp(admin.totpSecret, input.totpCode) : false;"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 61,
+        "text": "action: \"admin.login_failed\","
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 71,
+        "text": "const csrfToken = randomBytes(24).toString(\"hex\");"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 74,
+        "text": "await this.prisma.adminSession.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 101,
+        "text": "const csrfToken = randomBytes(24).toString(\"hex\");"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 720,
+        "text": "const ok = await verifyPassword(currentPassword, admin.passwordHash);"
+      }
+    ],
+    "totp_secret_storage": [
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 94,
+        "text": "tokenHash  String    @unique"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 95,
+        "text": "csrfHash   String"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 97,
+        "text": "revokedAt  DateTime?"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 258,
+        "text": "passwordHash String"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 260,
+        "text": "totpSecret   String?"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 263,
+        "text": "sessions     AdminSession[]"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 268,
+        "text": "model AdminSession {"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 271,
+        "text": "tokenHash String    @unique"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 272,
+        "text": "csrfHash  String"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 274,
+        "text": "revokedAt DateTime?"
+      }
+    ],
+    "create_admin_script_prints_secret": [
+      {
+        "path": "apps/server/src/scripts/create-admin.ts",
+        "line": 32,
+        "text": "console.log(`Admin ready: ${admin.username} (${admin.role})`);"
+      },
+      {
+        "path": "apps/server/src/scripts/create-admin.ts",
+        "line": 33,
+        "text": "console.log(`TOTP secret: ${secret}`);"
+      },
+      {
+        "path": "apps/server/src/scripts/create-admin.ts",
+        "line": 34,
+        "text": "console.log(`TOTP URI: ${totpUri(secret, admin.username)}`);"
+      },
+      {
+        "path": "apps/server/src/scripts/create-admin.ts",
+        "line": 35,
+        "text": "console.log(\"Store the TOTP secret securely and remove it from shell history.\");"
+      }
+    ],
+    "csrf_rotation": [
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 64,
+        "text": "@Get(\"me\")"
+      },
+      {
+        "path": "apps/server/src/admin/admin.controller.ts",
+        "line": 67,
+        "text": "const csrfToken = await this.admins.rotateCsrf(request.adminSession!.sessionId);"
+      }
+    ],
+    "me_rotation_service": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 78,
+        "text": "csrfHash: sha256(csrfToken),"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 100,
+        "text": "async rotateCsrf(sessionId: string): Promise<string> {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 104,
+        "text": "data: { csrfHash: sha256(csrfToken) }"
+      }
+    ],
+    "admin_ui_nav": [
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 26,
+        "text": "const menuLinks = ["
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 36,
+        "text": "[\"/admins\", \"المشرفون\"],"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 39,
+        "text": "[\"/settings\", \"الإعدادات\"]"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 172,
+        "text": "const result = await apiFetch<{ value: unknown }>(\"/admin/settings/quickReplies\");"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 184,
+        "text": "await apiFetch(\"/admin/settings/quickReplies\", {"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 207,
+        "text": "const roleLabel = admin?.role === \"SUPERADMIN\" ? \"مدير رئيسي\" : \"مشرف\";"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 238,
+        "text": "onClick={() => navigate(\"/settings\")}"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 422,
+        "text": "onClick={() => navigate(\"/admins\")}"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 428,
+        "text": "{roleLabel}"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 452,
+        "text": "<div className=\"text-xs text-gray-500\">{roleLabel}</div>"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 538,
+        "text": "<Link to=\"/settings\" className={ui.secondaryButton} onClick={() => setQuickOpen(false)}>"
+      }
+    ],
+    "admin_routes_no_permission_guard": [
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 2,
+        "text": "import { AdminShell } from \"./components/AdminShell\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 3,
+        "text": "import { RequireAuth } from \"./components/RequireAuth\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 26,
+        "text": "<Routes>"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 27,
+        "text": "<Route path=\"/login\" element={<LoginPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 28,
+        "text": "<Route element={<RequireAuth />}>"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 29,
+        "text": "<Route path=\"/archive\" element={<ArchivePage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 30,
+        "text": "<Route path=\"/admin/archive\" element={<ArchivePage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 31,
+        "text": "<Route element={<AdminShell />}>"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 32,
+        "text": "<Route path=\"/\" element={<Navigate to=\"/dashboard\" replace />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 33,
+        "text": "<Route path=\"/dashboard\" element={<DashboardPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 34,
+        "text": "<Route path=\"/leads\" element={<LeadsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 35,
+        "text": "<Route path=\"/leads/:id\" element={<LeadDetailPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 36,
+        "text": "<Route path=\"/visitors\" element={<VisitorsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 37,
+        "text": "<Route path=\"/forms\" element={<FormsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 38,
+        "text": "<Route path=\"/cards-print\" element={<CardsPrintPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 39,
+        "text": "<Route path=\"/sp\" element={<SpPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 40,
+        "text": "<Route path=\"/admin/cards-print\" element={<CardsPrintPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 41,
+        "text": "<Route path=\"/payments\" element={<PaymentsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 42,
+        "text": "<Route path=\"/verifications\" element={<VerificationsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 43,
+        "text": "<Route path=\"/chat\" element={<ChatPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 44,
+        "text": "<Route path=\"/audit\" element={<AuditPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 45,
+        "text": "<Route path=\"/settings\" element={<SettingsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 46,
+        "text": "<Route path=\"/admins\" element={<AdminsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 47,
+        "text": "<Route path=\"/ops\" element={<OpsPage />} />"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 50,
+        "text": "<Route path=\"*\" element={<NotFoundPage />} />"
+      }
+    ],
+    "change_password_no_revocation": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 58,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 83,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 117,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 203,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 242,
+        "text": "await tx.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 294,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 412,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 420,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 650,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 696,
+        "text": "data: { username, passwordHash: await hashPassword(input.password), role: role as never }"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 698,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 710,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 716,
+        "text": "async changeAdminPassword(adminId: string, currentPassword: string, newPassword: string) {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 722,
+        "text": "await this.prisma.adminUser.update({ where: { id: adminId }, data: { passwordHash: await hashPassword(newPassword) } });"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 723,
+        "text": "await this.prisma.auditLog.create({"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 829,
+        "text": "await this.prisma.auditLog.create({"
+      }
+    ],
+    "login_schema_password_min": [
+      {
+        "path": "packages/contracts/src/admin.ts",
+        "line": 9,
+        "text": "password: z.string().min(8).max(200),"
+      },
+      {
+        "path": "packages/contracts/src/admin.ts",
+        "line": 10,
+        "text": "totpCode: z.string().regex(/^\\d{6}$/, \"رمز التحقق يجب أن يكون 6 أرقام\")"
+      }
+    ]
+  },
+  "environment_and_server_hardening": {
+    "env_defaults_and_guard": [
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 9,
+        "text": "NODE_ENV: z.enum([\"development\", \"test\", \"production\"]).default(\"development\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 13,
+        "text": "DATABASE_URL: z.string().min(1).default(\"postgresql://postgres:postgres@localhost:5432/insurance\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 14,
+        "text": "REDIS_URL: z.string().min(1).default(\"redis://localhost:6379\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 15,
+        "text": "SESSION_STORE: z.enum([\"memory\", \"redis\"]).default(\"memory\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 20,
+        "text": "COOKIE_SECRET: z.string().min(32).default(\"dev-only-cookie-secret-change-me-32-bytes\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 21,
+        "text": "CSRF_SECRET: z.string().min(32).default(\"dev-only-csrf-secret-change-me-32-bytes\"),"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 23,
+        "text": "}).superRefine((value, context) => {"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 24,
+        "text": "if (value.NODE_ENV === \"production\" && value.SESSION_STORE === \"memory\") {"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 27,
+        "text": "path: [\"SESSION_STORE\"],"
+      },
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 28,
+        "text": "message: \"SESSION_STORE must be redis in production\""
+      }
+    ],
+    "csrf_secret_usage": [
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 21,
+        "text": "CSRF_SECRET: z.string().min(32).default(\"dev-only-csrf-secret-change-me-32-bytes\"),"
+      }
+    ],
+    "cookie_secret_usage": [
+      {
+        "path": "apps/server/src/config/env.ts",
+        "line": 20,
+        "text": "COOKIE_SECRET: z.string().min(32).default(\"dev-only-cookie-secret-change-me-32-bytes\"),"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 24,
+        "text": "secret: env.COOKIE_SECRET"
+      }
+    ],
+    "main_fastify": [
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 4,
+        "text": "import helmet from \"@fastify/helmet\";"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 13,
+        "text": "trustProxy: true,"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 14,
+        "text": "bodyLimit: 10 * 1024 * 1024,"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 15,
+        "text": "logger: {"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 17,
+        "text": "redact: [\"req.headers.cookie\", \"req.headers.authorization\", \"res.headers['set-cookie']\"]"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 26,
+        "text": "await app.register(helmet, {"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 27,
+        "text": "contentSecurityPolicy: false"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 30,
+        "text": "origin: [env.CLIENT_URL, env.ADMIN_URL],"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 31,
+        "text": "credentials: true,"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 33,
+        "text": "allowedHeaders: [\"content-type\", \"x-csrf-token\", \"idempotency-key\", \"x-request-id\"]"
+      },
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 36,
+        "text": "app.setGlobalPrefix(\"api/v1\");"
+      }
+    ],
+    "helmet_disabled_csp": [
+      {
+        "path": "apps/server/src/main.ts",
+        "line": 27,
+        "text": "contentSecurityPolicy: false"
+      }
+    ],
+    "next_config_headers": [
+      {
+        "path": "apps/client/next.config.mjs",
+        "line": 3,
+        "text": "output: \"standalone\","
+      },
+      {
+        "path": "apps/client/next.config.mjs",
+        "line": 4,
+        "text": "poweredByHeader: false,"
+      },
+      {
+        "path": "apps/client/next.config.mjs",
+        "line": 5,
+        "text": "reactStrictMode: true"
+      }
+    ],
+    "next_config_source": "/** @type {import('next').NextConfig} */\nconst nextConfig = {\n  output: \"standalone\",\n  poweredByHeader: false,\n  reactStrictMode: true\n};\n\nexport default nextConfig;",
+    "admin_nginx": "server {\n  listen 8080;\n  server_name _;\n\n  root /usr/share/nginx/html;\n  index index.html;\n\n  add_header X-Content-Type-Options \"nosniff\" always;\n  add_header X-Frame-Options \"DENY\" always;\n  add_header Referrer-Policy \"strict-origin-when-cross-origin\" always;\n\n  location = /healthz {\n    access_log off;\n    add_header Content-Type text/plain;\n    return 200 \"ok\\n\";\n  }\n\n  location / {\n    try_files $uri $uri/ /index.html;\n  }\n}",
+    "admin_index_html": "<!doctype html>\n<html lang=\"ar\" dir=\"rtl\">\n  <head>\n    <meta charset=\"UTF-8\" />\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, viewport-fit=cover\" />\n    <meta name=\"color-scheme\" content=\"light\" />\n    <meta name=\"theme-color\" content=\"#ffffff\" />\n    <meta name=\"robots\" content=\"noindex,nofollow\" />\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />\n    <link href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap\" rel=\"stylesheet\" />\n    <title>تأمين المركبات</title>\n  </head>\n  <body>\n    <div id=\"root\"></div>\n    <script type=\"module\" src=\"/src/main.tsx\"></script>\n  </body>\n</html>",
+    "admin_api_hardcoded_localhost": [
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 1,
+        "text": "export const API_URL = import.meta.env.VITE_API_URL ?? \"http://localhost:4000\";"
+      }
+    ],
+    "client_form_api_default": [
+      {
+        "path": "apps/client/src/lib/form-submissions.ts",
+        "line": 229,
+        "text": "function defaultBaseUrl(): string {"
+      },
+      {
+        "path": "apps/client/src/lib/form-submissions.ts",
+        "line": 232,
+        "text": "(process.env.NEXT_PUBLIC_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL)) ||"
+      },
+      {
+        "path": "apps/client/src/lib/form-submissions.ts",
+        "line": 234,
+        "text": "return String(configured || \"http://localhost:4000\").replace(/\\/+$/, \"\");"
+      },
+      {
+        "path": "apps/client/src/lib/form-submissions.ts",
+        "line": 252,
+        "text": "this.baseUrl = String(options.baseUrl ?? defaultBaseUrl()).replace(/\\/+$/, \"\");"
+      }
+    ],
+    "body_limits": {
+      "server_fastify_body_limit": [
+        {
+          "path": "apps/server/src/main.ts",
+          "line": 14,
+          "text": "bodyLimit: 10 * 1024 * 1024,"
+        }
+      ],
+      "form_data_limit": [
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 6,
+          "text": "const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;"
+        },
+        {
+          "path": "apps/server/src/forms/forms.service.ts",
+          "line": 14,
+          "text": "if (Buffer.byteLength(serialized, \"utf8\") > MAX_FORM_DATA_BYTES) {"
+        }
+      ]
+    }
+  },
+  "session_management": {
+    "session_service": [
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 2,
+        "text": "import { randomBytes, randomUUID } from \"node:crypto\";"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 12,
+        "text": "async resolve(token?: string): Promise<{ token: string; record: SessionRecord; created: boolean }> {"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 21,
+        "text": "visitorId: randomUUID(),"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 22,
+        "text": "csrfToken: randomBytes(24).toString(\"hex\"),"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 23,
+        "text": "expiresAt: new Date(Date.now() + env.SESSION_TTL_SECONDS * 1000).toISOString()"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 25,
+        "text": "const newToken = randomBytes(32).toString(\"hex\");"
+      },
+      {
+        "path": "apps/server/src/session/session.service.ts",
+        "line": 26,
+        "text": "await this.store.set(newToken, record, env.SESSION_TTL_SECONDS);"
+      }
+    ],
+    "memory_store": [
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 9,
+        "text": "delete(token: string): Promise<void>;"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 12,
+        "text": "export class MemorySessionStore implements SessionStore {"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 13,
+        "text": "private readonly items = new Map<string, { record: SessionRecord; expiresAtMs: number }>();"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 16,
+        "text": "const item = this.items.get(token);"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 18,
+        "text": "if (Date.now() >= item.expiresAtMs) {"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 19,
+        "text": "this.items.delete(token);"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 26,
+        "text": "this.items.set(token, { record, expiresAtMs: Date.now() + ttlSeconds * 1000 });"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 29,
+        "text": "async delete(token: string): Promise<void> {"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 30,
+        "text": "this.items.delete(token);"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 70,
+        "text": "async delete(token: string): Promise<void> {"
+      }
+    ],
+    "redis_store": [
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 34,
+        "text": "export class RedisSessionStore implements SessionStore {"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 40,
+        "text": "lazyConnect: true,"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 42,
+        "text": "enableOfflineQueue: false"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 46,
+        "text": "private async ensureConnected(): Promise<void> {"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 48,
+        "text": "await this.client.connect();"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 49,
+        "text": "this.connected = true;"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 54,
+        "text": "await this.ensureConnected();"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 58,
+        "text": "return JSON.parse(raw) as SessionRecord;"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 66,
+        "text": "await this.ensureConnected();"
+      },
+      {
+        "path": "apps/server/src/session/session.store.ts",
+        "line": 71,
+        "text": "await this.ensureConnected();"
+      }
+    ],
+    "session_controller_cookie": [
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 12,
+        "text": "@Get()"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 17,
+        "text": "@Post()"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 27,
+        "text": "reply.setCookie(env.SESSION_COOKIE_NAME, result.token, {"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 29,
+        "text": "httpOnly: true,"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 30,
+        "text": "secure: env.NODE_ENV === \"production\","
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 31,
+        "text": "sameSite: \"lax\","
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 32,
+        "text": "maxAge: env.SESSION_TTL_SECONDS"
+      }
+    ],
+    "csrf_guard": [
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 2,
+        "text": "import { timingSafeEqual } from \"node:crypto\";"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 10,
+        "text": "visitorSession?: SessionRecord;"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 16,
+        "text": "return left.length === right.length && timingSafeEqual(left, right);"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 25,
+        "text": "const sessionToken = request.cookies?.[env.SESSION_COOKIE_NAME];"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 26,
+        "text": "const csrfHeader = request.headers[\"x-csrf-token\"];"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 28,
+        "text": "if (!sessionToken) {"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 29,
+        "text": "throw new UnauthorizedException({ code: \"SESSION_REQUIRED\", message: \"جلسة الزائر مطلوبة\" });"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 31,
+        "text": "if (typeof csrfHeader !== \"string\" || csrfHeader.length === 0) {"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 32,
+        "text": "throw new ForbiddenException({ code: \"CSRF_REQUIRED\", message: \"رمز CSRF مطلوب\" });"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 35,
+        "text": "const session = await this.sessions.get(sessionToken);"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 39,
+        "text": "if (!equalTokens(session.csrfToken, csrfHeader)) {"
+      },
+      {
+        "path": "apps/server/src/session/csrf.guard.ts",
+        "line": 43,
+        "text": "request.visitorSession = session;"
+      }
+    ],
+    "prisma_visitor_session": [
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 91,
+        "text": "model VisitorSession {"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 94,
+        "text": "tokenHash  String    @unique"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 95,
+        "text": "csrfHash   String"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 97,
+        "text": "revokedAt  DateTime?"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 271,
+        "text": "tokenHash String    @unique"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 272,
+        "text": "csrfHash  String"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 274,
+        "text": "revokedAt DateTime?"
+      }
+    ],
+    "cookie_secret_signing": [
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 27,
+        "text": "reply.setCookie(env.SESSION_COOKIE_NAME, result.token, {"
+      }
+    ],
+    "session_endpoint_limits": [
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 12,
+        "text": "@Get()"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 14,
+        "text": "return this.resolve(request, reply);"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 17,
+        "text": "@Post()"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 19,
+        "text": "return this.resolve(request, reply);"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 22,
+        "text": "private async resolve(request: CookieRequest, reply: FastifyReply) {"
+      },
+      {
+        "path": "apps/server/src/session/session.controller.ts",
+        "line": 24,
+        "text": "const result = await this.sessions.resolve(existingToken);"
+      }
+    ]
+  },
+  "privacy_and_data_lifecycle": {
+    "delete_visitor": [
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 410,
+        "text": "else if (action === \"delete\") {"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 411,
+        "text": "await this.prisma.visitor.delete({ where: { id } });"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 413,
+        "text": "data: { actorAdminId: adminId, action: \"visitor.deleted\", targetType: \"visitor\", targetId: id }"
+      },
+      {
+        "path": "apps/server/src/admin/admin.service.ts",
+        "line": 579,
+        "text": "if (action === \"delete\") {"
+      }
+    ],
+    "fk_delete_restrict": [
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 82,
+        "text": "visitor        Visitor   @relation(fields: [visitorId], references: [id], onDelete: Restrict)"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 113,
+        "text": "visitor     Visitor            @relation(fields: [visitorId], references: [id], onDelete: Restrict)"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 145,
+        "text": "quoteRequest    QuoteRequest    @relation(fields: [quoteRequestId], references: [id], onDelete: Restrict)"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 163,
+        "text": "application   Application @relation(fields: [applicationId], references: [id], onDelete: Restrict)"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 179,
+        "text": "application   Application    @relation(fields: [applicationId], references: [id], onDelete: Restrict)"
+      },
+      {
+        "path": "apps/server/prisma/schema.prisma",
+        "line": 234,
+        "text": "visitor         Visitor     @relation(fields: [visitorId], references: [id], onDelete: Restrict)"
+      }
+    ],
+    "privacy_claims": [
+      {
+        "path": "docs/architecture.md",
+        "line": 23,
+        "text": "- No card PAN/CVV storage."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 24,
+        "text": "- No bank OTP/PIN or Nafath credentials."
+      },
+      {
+        "path": "docs/architecture.md",
+        "line": 25,
+        "text": "- HttpOnly session cookies, CSRF protection, server-side RBAC, TOTP for admins, step-up and audit for sensitive actions."
+      }
+    ],
+    "consent_validation": {
+      "quote": [
+        {
+          "path": "packages/contracts/src/quote.ts",
+          "line": 14,
+          "text": "consent: z.literal(true),"
+        },
+        {
+          "path": "packages/contracts/src/quote.ts",
+          "line": 31,
+          "text": "consent: z.literal(true),"
+        }
+      ],
+      "health_form": [
+        {
+          "path": "apps/client/src/views/HealthStep1Page.tsx",
+          "line": 34,
+          "text": "const [privacy, setPrivacy] = useState(false);"
+        },
+        {
+          "path": "apps/client/src/views/HealthStep1Page.tsx",
+          "line": 101,
+          "text": "privacy &&"
+        },
+        {
+          "path": "apps/client/src/views/HealthStep1Page.tsx",
+          "line": 122,
+          "text": "privacyNotice: true,"
+        },
+        {
+          "path": "apps/client/src/views/HealthStep1Page.tsx",
+          "line": 329,
+          "text": "checked={privacy}"
+        }
+      ],
+      "form_contract_any": [
+        {
+          "path": "packages/contracts/src/form.ts",
+          "line": 19,
+          "text": "formData: z.record(z.unknown()),"
+        }
+      ]
+    },
+    "audit_log_coverage": {
+      "mutation_audit_calls": [
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 58,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 83,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 117,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 203,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 242,
+          "text": "await tx.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 294,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 412,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 420,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 650,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 698,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 710,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 723,
+          "text": "await this.prisma.auditLog.create({"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 829,
+          "text": "await this.prisma.auditLog.create({"
+        }
+      ],
+      "read_or_export_audit": [
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 181,
+          "text": "async getLead(id: string) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 308,
+          "text": "async listVisitors(input: { limit?: string; archived?: boolean; query?: string }) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 433,
+          "text": "async listForms(input: { limit?: string; visitorId?: string }) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 523,
+          "text": "return this.listVisitors({ archived: true, query });"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 747,
+          "text": "async exportTable(table: string) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 753,
+          "text": "const data = await this.listVisitors({ limit: \"200\" });"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 767,
+          "text": "const data = await this.listForms({ limit: \"200\" });"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 805,
+          "text": "const data = await this.listAudit({ limit: 200 });"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 842,
+          "text": "async listAudit(input: { cursor?: string; limit: number }) {"
+        }
+      ],
+      "failed_login_existing_only": [
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 57,
+          "text": "if (admin) {"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "line": 61,
+          "text": "action: \"admin.login_failed\","
+        }
+      ],
+      "audit_ip_field_unused": [
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 58,
+          "text": "ipHash        String?"
+        },
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 265,
+          "text": "auditLogs    AuditLog[]"
+        },
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 281,
+          "text": "model AuditLog {"
+        },
+        {
+          "path": "apps/server/prisma/schema.prisma",
+          "line": 290,
+          "text": "ipHash       String?"
+        }
+      ]
+    },
+    "csv_export_injection": {
+      "escape_cell": [
+        {
+          "path": "apps/server/src/admin/admin-csv.ts",
+          "line": 3,
+          "text": "function escapeCell(value: unknown): string {"
+        },
+        {
+          "path": "apps/server/src/admin/admin-csv.ts",
+          "line": 5,
+          "text": "const text = typeof value === \"object\" ? JSON.stringify(value) : String(value);"
+        },
+        {
+          "path": "apps/server/src/admin/admin-csv.ts",
+          "line": 6,
+          "text": "if (/[\",\\r\\n]/.test(text)) return `\"${text.replace(/\"/g, '\"\"')}\"`;"
+        },
+        {
+          "path": "apps/server/src/admin/admin-csv.ts",
+          "line": 17,
+          "text": "const text = input.replace(/^\\uFEFF/, \"\");"
+        }
+      ],
+      "formula_guard_present": false
+    }
+  },
+  "data_flow_notes": [
+    "Client -> Next local routes: reference-protocol user init/chat/captcha/vehicle/IAM sandbox (no real auth/provider).",
+    "Client -> Nest /api/v1: visitor session + CSRF; form submissions and quote requests; admin surface -> Nest /api/v1 admin endpoints.",
+    "Admin data reads expose raw FormSubmission.formData and QuoteRequest.inputJson; admin FormDataCard renders fields including card/OTP/face values.",
+    "On form-submission failure, FormSubmissionClient stores raw submissions in localStorage outbox (up to 20)."
+  ],
+  "dependency_security": {
+    "advisory_count": 73,
+    "severity_counts": {
+      "moderate": 37,
+      "critical": 8,
+      "high": 24,
+      "low": 4
+    },
+    "affected_roots": {
+      "apps__client>next": 45,
+      "apps__server>vitest": 16,
+      "apps__admin>react-router-dom": 4,
+      "apps__server>@nestjs/cli": 4,
+      "apps__server>prisma": 2,
+      "packages__contracts>tsup": 1,
+      "apps__client>zod": 1
+    },
+    "status": "Confirmed advisory report snapshot; reachability/exploitability Not Verified; no remediation applied in audit.",
+    "remediation_status": "Not applied — audit-only phase; dependency updates require approval and regression testing in a separate remediation phase.",
+    "source_evidence": "evidence/phase-1/dependency-security-audit.json"
+  },
+  "not_verified": [
+    "Runtime exploitability/penetration test of auth, session and RBAC flaws was not performed.",
+    "Dependency advisory reachability/exploitability not analyzed (Not Verified; advisory snapshot only).",
+    "Production deployment target/configuration does not exist in repo; Docker image build/deployment not executed.",
+    "Browser storage/network inspection, CSP behavior under real browser, and privacy-law compliance not executed."
+  ],
+  "positive_controls_observed": [
+    "Admin session tokens stored as SHA-256 hash; admin CSRF hash comparison uses timingSafeEqual.",
+    "Admin session cookie HttpOnly + SameSite=strict + Secure in production; visitor cookie HttpOnly + SameSite=lax + Secure in production.",
+    "CsrfGuard validates server-side session CSRF token with timingSafeEqual for form-submission and quote endpoints.",
+    "Password hashing uses Node scrypt with per-password salt; TOTP implemented and RFC hotp test present.",
+    "CORS allowlist uses CLIENT_URL/ADMIN_URL with credentials, not wildcard.",
+    "Helmet registered (CSP disabled explicitly), Fastify logger redacts cookie/authorization/set-cookie headers.",
+    "Prisma ORM parameterized queries; Zod validation on login/lead update/offer/flag/quote/form input."
+  ]
+}

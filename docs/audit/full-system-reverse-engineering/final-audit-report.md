@@ -211,6 +211,43 @@ These are **initial, evidence-bounded answers**; final answers will be updated a
 | Unknown modules not treated as recovered/understood | **PASS:** 741 defined exports remain explicitly semantic-unknown (313 metadata-only + 428 captured opaque values); 162 confirmed role / 34 inferred / 34 undefined unchanged; docs state they are not claimed as understood/recovered. | `runtime-module-inventory.md` §3, §6; `runtime-module-summary.json` |
 | Re-run validators after closeout edits | **PASS:** `verify_phase1.py` expanded closeout checks and `phase1_consistency_check.py` both exit 0; `verify_reference_archive.py` exit 0 with only the documented `/assets/bks/mada.png` original limitation; typecheck/lint/tests previously unchanged at 111 passed and no operational code changed. | `evidence/phase-1/verification-summary.json`, `evidence/phase-1/phase1-consistency-verification.json` |
 
-## 6. Immediate next step
+## 6. Phase 2 report — Engineering Gap Analysis across 14 areas (completed)
 
-Await acceptance review of the Phase 1 report before starting **Phase 2 — Route & Page Component Inventory**. The Phase 0 and Phase 1 commits are local only and not pushed, per the rule not to push without an approved deployment plan.
+**Status: COMPLETE — audit-only.** Phase 2 analyzed application architecture, separation of concerns, UI/design system, responsive + RTL/LTR, typography/font loading, accessibility, dependency management, performance/bundle, API/shared contracts, authentication/authorization, RBAC/session, security/privacy, code quality/testing and maintainability/scalability. It is committed as a separate local commit (see Git log; **not pushed**). No operational code, database/Prisma schema, API contract, auth/RBAC, dependency manifest/lockfile or reference archive file was changed.
+
+**Deliverables:**
+
+| Deliverable | Path | Contents |
+|---|---|---|
+| Engineering gap analysis report | `phase2-engineering-gap-analysis.md` | Executive summary, methodology, build/test baseline, architecture comparison, findings across all 14 areas, confidence/Not Verified matrix, Phase 3 summary |
+| Canonical gap register | `gap-register.md`, `evidence/phase-2/gap-register.json` | 42 gaps: 4 Critical, 20 High, 16 Medium, 2 Low; each with description, evidence, affected paths, impact, root cause, proposed solution, acceptance criteria, required tests, dependencies and classification |
+| Proposed Phase 3 plan | `phase3-execution-plan.md` | WP0–WP7 prioritized work packages, decisions, dependencies, acceptance criteria, required tests, sequencing gates, traceability matrix; not executed |
+| Static audit tool + evidence | `tools/audit/phase2_static_audit.py`; `evidence/phase-2/*.json`, `build-output.log`, `test-output.log` | Codebase inventory, API contracts, UI/design/accessibility, security/privacy, performance/bundle, testing/quality evidence |
+| Phase 2 validator | `tools/audit/verify_phase2.py`; `evidence/phase-2/phase2-validation.json` | Reproducible consistency/scope/evidence validation |
+
+### 6.1 Key Phase 2 conclusions
+
+1. **Four Critical gaps (P0):** raw PAN/CVV/OTP/PIN/password/face/receipt form data persisted/returned/exported without redaction (GAP-029); sensitive payment/auth/identity/medical data stored in browser localStorage/readable cookies (GAP-030); simulated customer IAM/CAPTCHA/OTP/PIN/face auth in public Next route handlers (GAP-023; production exposure Unknown); RBAC export/forms permission bypass exposing raw forms/admin accounts (GAP-025). These require containment before any production release.
+2. **Architecture split and drift:** customer data plane uses Next local sandbox routes while Nest exposes 33 endpoints (28 admin, 5 controllers); no real WebSocket/webhook/worker/PSP/identity provider exists; fresh-visitor quote likely fails FK (GAP-002, Inferred); admin settings/flags/import do not affect runtime (GAP-004).
+3. **Contracts/validation:** OpenAPI documents 3 of 33 endpoints; client duplicates 38 schemas instead of importing the 37 shared schemas; 7 admin mutations have no runtime Zod body validation; error envelopes and API URL defaults diverge (GAP-020–GAP-022).
+4. **Admin auth/RBAC/session:** login lacks rate limit/lockout, TOTP secrets plaintext/new admins cannot enroll, `change-password` requires `admins:manage` (only SUPERADMIN), invalid role defaults to OPS_MANAGER, `/admin/me` rotates CSRF on GET, password change does not revoke sessions, admin UI is not permission-aware (GAP-024/GAP-026/GAP-027).
+5. **Security/privacy/platform:** CSV formula injection and unlogged sensitive exports/reads; hard-delete visitor fails under FK `Restrict`; default production secrets, CSP disabled, trustProxy true, missing Next/nginx headers; container hardening/image risks; static health endpoint and non-transactional audit writes (GAP-031–GAP-036).
+6. **UI/accessibility/RTL/fonts/performance:** 56 hardcoded `dir="rtl"`, 108 physical vs 9 logical CSS properties, only 3/55 TSX files using `t()` (~671 Arabic literals), zoom disabled, non-focus-managed modals/drawers, 20 client/6 admin clickable `<div>`s, mismatched fonts (client loads Readex Pro+Cairo; Tailwind declares IBM Plex Sans Arabic; admin loads Readex Pro only), 237 kB First Load JS across main client routes with all 32 views statically imported, admin single 363 kB JS/211 kB CSS bundle (GAP-007–GAP-019).
+7. **Dependencies/testing/quality:** 73 advisories (4 low/37 moderate/24 high/8 critical; reachability Not Verified); 2 unused direct dependencies; 111 passing tests are mostly pure/contract with no component/E2E/RBAC/export integration matrix and one test asserts raw sensitive storage; lint is `tsc` only with no ESLint/Prettier; docs contain stale/false security and feature claims (GAP-016/GAP-017/GAP-037/GAP-038).
+8. **Scalability/production readiness:** admin list APIs truncate/unpaginated (chat returns oldest 200 messages; forms merge-slice can omit newer records); missing indexes; placeholder packages; GAP-042 production topology/runtime remains **Unknown** (no production deployment/IaC/telemetry evidence).
+
+### 6.2 Phase 2 evidence baseline and confidence
+
+- **Build:** `NEXT_TELEMETRY_DISABLED=1 pnpm build` exit 0; client CSS 163,370 bytes (33,006 gzip), admin JS 363,188 bytes (104,956 gzip) / CSS 211,407 bytes (39,198 gzip); 2 unresolved admin CSS asset warnings.
+- **Tests:** `SESSION_STORE=memory DATABASE_URL=postgresql://postgres@127.0.0.1:55432/insurance pnpm test` exit 0; **111/111** (client 80, admin 15, server 9, contracts 7); 18 test files.
+- **Counts:** 42 gaps classified **38 Confirmed / 1 Inferred / 1 Unknown / 2 Not Verified** (plus classification notes where static facts are confirmed but runtime impact is not verified).
+- **Not Verified / Inferred / Unknown:** runtime exploitability/penetration, axe/contrast/keyboard behavior, responsive/LTR browser visuals, Core Web Vitals, dependency reachability, Docker image runtime and exact production exposure remain Not Verified/Inferred/Unknown as detailed in `phase2-engineering-gap-analysis.md` §7. No test was treated as proof of runtime behavior not exercised.
+
+### 6.3 Phase 2 validation
+
+- `python3 tools/audit/verify_phase2.py` **PASS: 108/108 checks passed, exit 0**; validates evidence/JSON invariants, gap-register completeness/dependencies, Phase 2 documentation, build/test log hashes and audit-only scope; result is written to `evidence/phase-2/phase2-validation.json`.
+- Phase 1 regressions remain passing unchanged: `phase1_consistency_check.py` **45/45 PASS**; `verify_phase1.py` **83/83 PASS**; `verify_reference_archive.py` **exit 0** with only the documented `/assets/bks/mada.png` original limitation. Phase 1 evidence files were preserved unchanged (timestamp-only rerun changes restored).
+
+## 7. Immediate next step
+
+Phase 2 is complete pending review. Phase 3 execution is **not started**; see `phase3-execution-plan.md` for the proposed prioritized plan requiring separate approval. The Phase 0, Phase 1, Phase 1 closeout and Phase 2 commits are local only and not pushed, per the rule not to push without an approved deployment plan.

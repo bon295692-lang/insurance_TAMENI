@@ -1,0 +1,564 @@
+{
+  "phase": "Phase 2 validation",
+  "generated_at_utc": "2026-12-30T14:31:20.574252+00:00",
+  "audit_only": true,
+  "application_baseline_commit": "8a15c9e",
+  "overall_status": "PASS",
+  "checks_total": 108,
+  "checks_passed": 108,
+  "checks_failed": 0,
+  "errors": [],
+  "evidence_sha256": {
+    "api-contracts-audit.json": "7c46a590758f5f18b3c626cacd27c4c24c5d5f98d7e71e707631bd29e8368776",
+    "build-output.log": "fc1d04194052f7f9ebbc43be2f354863dd305150e17b6a0a35c6119876b588cc",
+    "codebase-inventory.json": "5e0d2776c14acef8ee5639f1e3560fd50c55db87e14dc23265bb4957884d3a15",
+    "gap-register.json": "7592423f11d769d803f038129892098def89c551af6a7a8649f3a8e84fab76d0",
+    "performance-bundle-audit.json": "ea5c1e804ef96a3b320fc59d857f74958e2cdae996f71b1014ba5aff805a2d39",
+    "security-privacy-audit.json": "e825324f823bc68dc9d56f5e9f344708b1cdef8ca473c66b385f383d4095e8b6",
+    "test-output.log": "8b07818479ecbd91494cf2737835cd9457e13a895ed6a8f9ea30cd074067819b",
+    "testing-quality-audit.json": "d4c92a33493cf2283735b14626d6f0895f6ecd5a3c168472756049ec3c315ae2",
+    "ui-design-accessibility-audit.json": "8a65ae482f4b8484fbcfabbd176d0bdaaa436dd9296c73e99ff49428c174a8d7"
+  },
+  "checks": [
+    {
+      "name": "evidence_exists:codebase-inventory.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/codebase-inventory.json"
+    },
+    {
+      "name": "evidence_exists:api-contracts-audit.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/api-contracts-audit.json"
+    },
+    {
+      "name": "evidence_exists:ui-design-accessibility-audit.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/ui-design-accessibility-audit.json"
+    },
+    {
+      "name": "evidence_exists:security-privacy-audit.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/security-privacy-audit.json"
+    },
+    {
+      "name": "evidence_exists:performance-bundle-audit.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/performance-bundle-audit.json"
+    },
+    {
+      "name": "evidence_exists:testing-quality-audit.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/testing-quality-audit.json"
+    },
+    {
+      "name": "evidence_exists:gap-register.json",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/gap-register.json"
+    },
+    {
+      "name": "evidence_exists:build-output.log",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/build-output.log"
+    },
+    {
+      "name": "evidence_exists:test-output.log",
+      "passed": true,
+      "detail": "/mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/docs/audit/full-system-reverse-engineering/evidence/phase-2/test-output.log"
+    },
+    {
+      "name": "baseline_commit",
+      "passed": true,
+      "detail": "{'application_baseline_commit': '8a15c9e', 'working_tree_scope': 'audit docs/evidence/tools only; operational code unchanged'}"
+    },
+    {
+      "name": "audit_only_flag",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inventory_client",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inventory_admin",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inventory_server",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inventory_contracts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "inventory_tests",
+      "passed": true,
+      "detail": "{'client': 80, 'admin': 15, 'server': 9, 'contracts': 7}"
+    },
+    {
+      "name": "inventory_docs_openapi",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_endpoint_counts",
+      "passed": true,
+      "detail": "(33, 28)"
+    },
+    {
+      "name": "api_unvalidated_endpoints",
+      "passed": true,
+      "detail": "['/api/v1/admin/admins', '/api/v1/admin/change-password', '/api/v1/admin/chat/threads/:id', '/api/v1/admin/chat/threads/:id/messages', '/api/v1/admin/import', '/api/v1/admin/settings/:key', '/api/v1/admin/visitors/:id']"
+    },
+    {
+      "name": "api_openapi_coverage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_schema_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_shared_imports",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_admin_client_calls",
+      "passed": true,
+      "detail": "(42, 17)"
+    },
+    {
+      "name": "api_admin_writes_csrf",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "api_admin_guards",
+      "passed": true,
+      "detail": "({'/api/v1/admin/auth/login'}, {'/api/v1/admin/auth/login', '/api/v1/admin/auth/logout', '/api/v1/admin/me'})"
+    },
+    {
+      "name": "api_next_handlers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_local_sandbox_behaviors",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_error_envelope_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "api_login_password_policy_gap",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_client_css_metrics",
+      "passed": true,
+      "detail": "235143"
+    },
+    {
+      "name": "ui_client_css_directional",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_admin_css_metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_reference_hash_mismatch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_design_tokens_provenance",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_fonts_loaded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_fonts_external",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_responsive_metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_rtl_hardcoded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_access_client",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_access_client_controls",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_access_admin",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_viewport_zoom_disabled",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_i18n_metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ui_admin_missing_assets",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_dependency_advisories",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_dependency_roots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_dependency_not_remediated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_raw_form_storage_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_raw_form_contract_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_integration_test_codifies_raw",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_raw_form_admin_paths",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_raw_form_client_paths",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_rbac_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_mock_auth_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_env_hardening_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_privacy_lifecycle_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_positive_controls",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sec_claims_contradicted",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_build_exit_zero",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_build_log_hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_route_sizes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_route_237k",
+      "passed": true,
+      "detail": "{'/payment/return': '237kB', '/[...slug]': '237kB', '/checkout': '237kB', '/legal/privacy': '237kB', '/': '237kB', '/account': '237kB', '/quote/health': '237kB', '/support': '237kB', '/insurance/motor': '237kB', '/insurance/health': '237kB', '/quote/motor': '237kB'}"
+    },
+    {
+      "name": "perf_client_css",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_client_eager_views",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_admin_bundle",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_admin_eager_pages",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_build_warnings",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "perf_not_verified_declared",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_run_results",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_log_hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_log_markers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_declared_coverage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_gaps_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "tooling_gaps_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "maintainability_placeholders",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "testing_workflow_evidence",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_count_and_ids",
+      "passed": true,
+      "detail": "['GAP-001', 'GAP-002', 'GAP-003', 'GAP-004', 'GAP-005', 'GAP-006', 'GAP-007', 'GAP-008', 'GAP-009', 'GAP-010', 'GAP-011', 'GAP-012', 'GAP-013', 'GAP-014', 'GAP-015', 'GAP-016', 'GAP-017', 'GAP-018', 'GAP-019', 'GAP-020', 'GAP-021', 'GAP-022', 'GAP-023', 'GAP-024', 'GAP-025', 'GAP-026', 'GAP-027', 'GAP-028', 'GAP-029', 'GAP-030', 'GAP-031', 'GAP-032', 'GAP-033', 'GAP-034', 'GAP-035', 'GAP-036', 'GAP-037', 'GAP-038', 'GAP-039', 'GAP-040', 'GAP-041', 'GAP-042']"
+    },
+    {
+      "name": "gap_severity_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_classification_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_areas_complete",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_area_coverage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_required_fields",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "gap_critical_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_inferred_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_unknown_id",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_not_verified_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_dependency_validity",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "gap_dependencies_acyclic",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_unknown_explicit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_p0_raw_and_storage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_rbac_export",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_report_sections",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_report_areas",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_report_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_report_criticals",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_report_references",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_plan_status_and_wp",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_plan_gap_traceability",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "docs_plan_decisions_dependencies",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_markdown_complete",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "gap_markdown_fields",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "final_report_phase2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "test_evidence_phase2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "final_report_no_phase2_false_commit_claim",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "scope_only_audit_docs_tools",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "scope_no_operational_or_reference_or_contract_changes",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "scope_remote_baseline_unchanged",
+      "passed": true,
+      "detail": "8a15c9e21729c8059db07da16abd5aa68adfffd5"
+    },
+    {
+      "name": "scope_no_app_reference_updates",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

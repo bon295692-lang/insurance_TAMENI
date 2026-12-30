@@ -157,3 +157,30 @@ Audit-only; no operational code, database, API contracts, auth/RBAC, dependency 
 | No operational-code / archive change | `git status --porcelain=v1` + scope checks (in consistency verifier) | only `docs/audit/full-system-reverse-engineering/` and `tools/audit/` changed; no `apps/`, `packages/`, `reference/`, lockfile or root manifest changes; reference hashes unchanged | Confirmed |
 
 **Closeout note:** unknown runtime modules remain **741 semantic-unknown** (313 metadata-only + 428 captured opaque); no unknown module was reclassified as recovered or functionally understood. The dependency audit advisories are recorded without upgrading or modifying packages because this phase is audit-only.
+
+---
+
+## 10. Phase 2 verification — engineering gap analysis (audit-only)
+
+Phase 2 changed no operational code, API contract, auth/RBAC, database/Prisma schema, dependency manifest/lockfile or reference archive file. Build/test were rerun on the current tree; static audit evidence was generated to `evidence/phase-2/` and validated by `tools/audit/verify_phase2.py`.
+
+| Check | Command / source | Result | Status |
+|---|---|---|---|
+| Static audit evidence generation | `python3 tools/audit/phase2_static_audit.py` | Wrote 6 evidence JSONs plus copied build/test logs into `evidence/phase-2/` | Confirmed |
+| Production build | `NEXT_TELEMETRY_DISABLED=1 pnpm build` | exit **0**; client 11 main routes at 237 kB First Load JS (shared 100 kB), built CSS 163,370 bytes / 33,006 gzip; admin JS 363,188 bytes / 104,956 gzip, CSS 211,407 bytes / 39,198 gzip; 2 unresolved admin CSS asset warnings; log saved to `evidence/phase-2/build-output.log` | Confirmed |
+| Automated tests | `SESSION_STORE=memory DATABASE_URL=postgresql://postgres@127.0.0.1:55432/insurance pnpm test` (real pnpm 10.34.10) | exit **0**; **111 passed** = client 80 + admin 15 + server 9 + contracts 7; 18 test files; log saved to `evidence/phase-2/test-output.log` | Confirmed |
+| Phase 2 evidence/consistency/scope validator | `python3 tools/audit/verify_phase2.py` | exit **0**; **108/108 checks passed**, `overall_status=PASS`; validates inventory/API/UI/security/performance/testing/gap-register invariants, docs, log SHA-256 hashes and audit-only scope; writes `evidence/phase-2/phase2-validation.json` | Confirmed |
+| Phase 1 consistency verifier (regression) | `python3 tools/audit/phase1_consistency_check.py` | exit **0**; **45/45** checks passed, `overall_status=PASS` | Confirmed (rerun after Phase 2) |
+| Phase 1 validator (regression) | `python3 tools/audit/verify_phase1.py` | exit **0**; **83/83** checks passed, `overall_status=PASS` | Confirmed (rerun after Phase 2) |
+| Reference archive verifier | `python3 tools/audit/verify_reference_archive.py` | exit 0; only known `/assets/bks/mada.png` original limitation | Confirmed (unchanged) |
+| No operational-code / archive change | `git status --porcelain=v1 -uall` + validator scope check | only audit docs/evidence/tools under `docs/audit/full-system-reverse-engineering/` and `tools/audit/` changed; no `apps/`, `packages/`, `reference/`, Prisma, manifests or lockfile changes | Confirmed |
+
+### 10.1 Phase 2 tests deliberately not performed
+
+- No runtime exploit/penetration testing of auth, RBAC, session or storage flaws (static evidence only; labeled Not Verified).
+- No axe/Lighthouse/keyboard/screen-reader/contrast, viewport visual regression or Core Web Vitals run (static/accessibility/Lighthouse criteria labeled Not Verified; no browser suite exists in package scripts).
+- No dependency reachability analysis or upgrade (read-only advisory snapshot only; remediation not applied).
+- No Docker image build/run or production/staging environment check (Docker runtime failure labeled Inferred; production topology/exposure labeled Unknown).
+- No database mutation/attack-path execution for fresh-visitor quote FK or visitor delete FK (schema/code evidence only; runtime failure labeled Inferred).
+
+*Note: Phase 1 validators rewrite generated timestamps in their Phase 1 validation JSON files; those timestamp-only changes were reverted so Phase 1 evidence remains byte-for-byte unchanged at the Phase 1 closeout commit.*

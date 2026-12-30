@@ -1,0 +1,1335 @@
+{
+  "design_system": {
+    "css_files": [
+      {
+        "path": "apps/client/src/app/globals.css",
+        "bytes": 235143,
+        "lines": 10748,
+        "sha256": "f75b48c9fbcacbf1ad501eaa4ffc3b7d464a6694c46ff3c579a9ce5277f2adf5",
+        "media_query_blocks": 68,
+        "unique_media_queries": 19,
+        "important_count": 93,
+        "font_face_blocks": 0,
+        "physical_left_right_properties": 108,
+        "logical_direction_properties": 9,
+        "rtl_selector_matches": 14,
+        "font_family_declarations": [
+          "'IBM Plex Sans Arabic', 'Noto Kufi Arabic', Tahoma, Geneva, Verdana, sans-serif",
+          "Arial, Helvetica, \"Readex Pro\", \"Noto Kufi Arabic\", Tahoma, sans-serif",
+          "IBM Plex Sans Arabic,Tahoma,Geneva,Verdana,sans-serif!important",
+          "Noto Kufi Arabic,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif",
+          "Noto Kufi Arabic,ui-sans-serif,system-ui,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\",Segoe UI Symbol,\"Noto Color Emoji\"",
+          "Readex Pro,system-ui,Segoe UI,Noto Sans Arabic,sans-serif",
+          "inherit",
+          "system-ui,Segoe UI,Noto Sans Arabic,IBM Plex Sans Arabic,sans-serif",
+          "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace",
+          "ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace"
+        ],
+        "font_family_family_tokens": [
+          "-apple-system",
+          "Apple Color Emoji",
+          "Arial",
+          "BlinkMacSystemFont",
+          "Cantarell",
+          "Consolas",
+          "Courier New",
+          "Droid Sans",
+          "Fira Sans",
+          "Geneva",
+          "Helvetica",
+          "Helvetica Neue",
+          "IBM Plex Sans Arabic",
+          "Liberation Mono",
+          "Menlo",
+          "Monaco",
+          "Noto Color Emoji",
+          "Noto Kufi Arabic",
+          "Noto Sans Arabic",
+          "Oxygen",
+          "Readex Pro",
+          "Roboto",
+          "SFMono-Regular",
+          "Segoe UI",
+          "Segoe UI Emoji",
+          "Segoe UI Symbol",
+          "Tahoma",
+          "Ubuntu",
+          "Verdana",
+          "monospace",
+          "sans-serif",
+          "sans-serif!important",
+          "system-ui",
+          "ui-monospace",
+          "ui-sans-serif"
+        ]
+      },
+      {
+        "path": "apps/admin/src/reference.css",
+        "bytes": 177035,
+        "lines": 1,
+        "sha256": "0d9ed8d335e8f1ecdb327de3b4476292671dd56d87516223a74435d2147a8a72",
+        "media_query_blocks": 47,
+        "unique_media_queries": 17,
+        "important_count": 128,
+        "font_face_blocks": 0,
+        "physical_left_right_properties": 107,
+        "logical_direction_properties": 13,
+        "rtl_selector_matches": 5,
+        "font_family_declarations": [
+          "Courier New,monospace",
+          "IBM Plex Sans Arabic,Tahoma,Geneva,Verdana,sans-serif!important",
+          "Noto Kufi Arabic,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif",
+          "Noto Kufi Arabic,Tahoma,-apple-system,BlinkMacSystemFont,Segoe UI,Arial,sans-serif",
+          "Noto Kufi Arabic,ui-sans-serif,system-ui,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\",Segoe UI Symbol,\"Noto Color Emoji\"",
+          "inherit",
+          "monospace",
+          "sans-serif",
+          "ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace",
+          "var(--toastify-font-family)"
+        ],
+        "font_family_family_tokens": [
+          "-apple-system",
+          "Apple Color Emoji",
+          "Arial",
+          "BlinkMacSystemFont",
+          "Cantarell",
+          "Consolas",
+          "Courier New",
+          "Droid Sans",
+          "Fira Sans",
+          "Geneva",
+          "Helvetica Neue",
+          "IBM Plex Sans Arabic",
+          "Liberation Mono",
+          "Menlo",
+          "Monaco",
+          "Noto Color Emoji",
+          "Noto Kufi Arabic",
+          "Oxygen",
+          "Roboto",
+          "SFMono-Regular",
+          "Segoe UI",
+          "Segoe UI Emoji",
+          "Segoe UI Symbol",
+          "Tahoma",
+          "Ubuntu",
+          "Verdana",
+          "monospace",
+          "sans-serif",
+          "sans-serif!important",
+          "system-ui",
+          "ui-monospace",
+          "ui-sans-serif",
+          "var(--toastify-font-family)"
+        ]
+      },
+      {
+        "path": "apps/admin/src/admin-theme.css",
+        "bytes": 28931,
+        "lines": 568,
+        "sha256": "d5e86df84db4986411fc67e25fdb8bfae0e6280c6bd35219c757a0cf794701a7",
+        "media_query_blocks": 19,
+        "unique_media_queries": 10,
+        "important_count": 36,
+        "font_face_blocks": 0,
+        "physical_left_right_properties": 9,
+        "logical_direction_properties": 9,
+        "rtl_selector_matches": 0,
+        "font_family_declarations": [
+          "inherit",
+          "ui-monospace, SFMono-Regular, Menlo, monospace"
+        ],
+        "font_family_family_tokens": [
+          "Menlo",
+          "SFMono-Regular",
+          "monospace",
+          "ui-monospace"
+        ]
+      },
+      {
+        "path": "apps/admin/src/styles.css",
+        "bytes": 1393,
+        "lines": 53,
+        "sha256": "4cda4824eaf996637e99dc8c9d52d0d57adf6ec95119618127e11b50c5c704af",
+        "media_query_blocks": 0,
+        "unique_media_queries": 0,
+        "important_count": 0,
+        "font_face_blocks": 0,
+        "physical_left_right_properties": 0,
+        "logical_direction_properties": 0,
+        "rtl_selector_matches": 0,
+        "font_family_declarations": [
+          "\"Noto Kufi Arabic\", \"Segoe UI\", Tahoma, Arial, sans-serif"
+        ],
+        "font_family_family_tokens": [
+          "Arial",
+          "Noto Kufi Arabic",
+          "Segoe UI",
+          "Tahoma",
+          "sans-serif"
+        ]
+      }
+    ],
+    "client_tailwind_font_family": [
+      {
+        "path": "apps/client/tailwind.config.ts",
+        "line": 17,
+        "text": "fontFamily: {"
+      },
+      {
+        "path": "apps/client/tailwind.config.ts",
+        "line": 18,
+        "text": "sans: [\"IBM Plex Sans Arabic\", \"Segoe UI\", \"Tahoma\", \"Arial\", \"sans-serif\"]"
+      }
+    ],
+    "admin_tailwind_font_family": [
+      {
+        "path": "apps/admin/tailwind.config.ts",
+        "line": 16,
+        "text": "fontFamily: {"
+      },
+      {
+        "path": "apps/admin/tailwind.config.ts",
+        "line": 17,
+        "text": "sans: [\"Noto Kufi Arabic\", \"Segoe UI\", \"Tahoma\", \"Arial\", \"sans-serif\"]"
+      }
+    ],
+    "admin_design_tokens_source_and_typography": [
+      {
+        "path": "apps/admin/src/lib/designTokens.ts",
+        "line": 7,
+        "text": "source: \"https://hellopeloha.cc (reference.css)\","
+      },
+      {
+        "path": "apps/admin/src/lib/designTokens.ts",
+        "line": 36,
+        "text": "fontFamily: \"\\\"Noto Kufi Arabic\\\", -apple-system, BlinkMacSystemFont, \\\"Segoe UI\\\", Roboto, Oxygen, Ubuntu, Cantarell, \\\"Fira Sans\\\", \\\"Droid Sans\\\", \\\"Helvetica Neue\\\", sans-serif\","
+      },
+      {
+        "path": "apps/admin/src/lib/designTokens.ts",
+        "line": 37,
+        "text": "htmlFontImport: \"Noto Kufi Arabic (100-900), IBM Plex Sans Arabic (100-700)\","
+      },
+      {
+        "path": "apps/admin/src/lib/designTokens.ts",
+        "line": 38,
+        "text": "indexFontLink: \"Readex Pro (200-700)\","
+      }
+    ],
+    "admin_css_imports": [
+      {
+        "path": "apps/admin/src/main.tsx",
+        "line": 4,
+        "text": "import \"./styles.css\";"
+      },
+      {
+        "path": "apps/admin/src/main.tsx",
+        "line": 5,
+        "text": "import \"./reference.css\";"
+      },
+      {
+        "path": "apps/admin/src/main.tsx",
+        "line": 6,
+        "text": "import \"./admin-theme.css\";"
+      }
+    ],
+    "admin_reference_css_sha256": "0d9ed8d335e8f1ecdb327de3b4476292671dd56d87516223a74435d2147a8a72",
+    "phase1_reference_bundle_css_sha256": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21",
+    "admin_reference_css_matches_tamencar_vipsa2_bundle": false,
+    "design_tokens_duplication_note": "client Tailwind tokens and admin designTokens.ts/admin-theme.css/reference.css are independent; no shared design-token package"
+  },
+  "typography": {
+    "loaded_font_families": {
+      "client": [
+        "Readex Pro",
+        "Cairo"
+      ],
+      "admin": [
+        "Readex Pro"
+      ]
+    },
+    "client_layout_google_font_links": [
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 47,
+        "text": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />"
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 48,
+        "text": "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossOrigin=\"anonymous\" />"
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 50,
+        "text": "href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap\""
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 54,
+        "text": "href=\"https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap\""
+      }
+    ],
+    "admin_index_google_font_links": [
+      {
+        "path": "apps/admin/index.html",
+        "line": 9,
+        "text": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\" />"
+      },
+      {
+        "path": "apps/admin/index.html",
+        "line": 10,
+        "text": "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin />"
+      },
+      {
+        "path": "apps/admin/index.html",
+        "line": 11,
+        "text": "<link href=\"https://fonts.googleapis.com/css2?family=Readex+Pro:wght@200;300;400;500;600;700&display=swap\" rel=\"stylesheet\" />"
+      }
+    ],
+    "client_css_font_families": [
+      "-apple-system",
+      "Apple Color Emoji",
+      "Arial",
+      "BlinkMacSystemFont",
+      "Cantarell",
+      "Consolas",
+      "Courier New",
+      "Droid Sans",
+      "Fira Sans",
+      "Geneva",
+      "Helvetica",
+      "Helvetica Neue",
+      "IBM Plex Sans Arabic",
+      "Liberation Mono",
+      "Menlo",
+      "Monaco",
+      "Noto Color Emoji",
+      "Noto Kufi Arabic",
+      "Noto Sans Arabic",
+      "Oxygen",
+      "Readex Pro",
+      "Roboto",
+      "SFMono-Regular",
+      "Segoe UI",
+      "Segoe UI Emoji",
+      "Segoe UI Symbol",
+      "Tahoma",
+      "Ubuntu",
+      "Verdana",
+      "monospace",
+      "sans-serif",
+      "sans-serif!important",
+      "system-ui",
+      "ui-monospace",
+      "ui-sans-serif"
+    ],
+    "admin_reference_css_font_families": [
+      "-apple-system",
+      "Apple Color Emoji",
+      "Arial",
+      "BlinkMacSystemFont",
+      "Cantarell",
+      "Consolas",
+      "Courier New",
+      "Droid Sans",
+      "Fira Sans",
+      "Geneva",
+      "Helvetica Neue",
+      "IBM Plex Sans Arabic",
+      "Liberation Mono",
+      "Menlo",
+      "Monaco",
+      "Noto Color Emoji",
+      "Noto Kufi Arabic",
+      "Oxygen",
+      "Roboto",
+      "SFMono-Regular",
+      "Segoe UI",
+      "Segoe UI Emoji",
+      "Segoe UI Symbol",
+      "Tahoma",
+      "Ubuntu",
+      "Verdana",
+      "monospace",
+      "sans-serif",
+      "sans-serif!important",
+      "system-ui",
+      "ui-monospace",
+      "ui-sans-serif",
+      "var(--toastify-font-family)"
+    ],
+    "admin_theme_css_font_families": [
+      "Menlo",
+      "SFMono-Regular",
+      "monospace",
+      "ui-monospace"
+    ],
+    "admin_styles_css_font_families": [
+      "Arial",
+      "Noto Kufi Arabic",
+      "Segoe UI",
+      "Tahoma",
+      "sans-serif"
+    ],
+    "client_font_load_method": "external Google Fonts <link> in app/layout.tsx; no next/font or @font-face self-hosting observed",
+    "admin_font_load_method": "external Google Fonts <link> in index.html; no self-hosted @font-face observed",
+    "mismatch_summary": [
+      "client HTML loads Readex Pro + Cairo; Tailwind sans declares IBM Plex Sans Arabic; globals.css also declares Noto Kufi Arabic and IBM Plex Sans Arabic",
+      "admin HTML loads Readex Pro only; Tailwind/styles/admin reference CSS use Noto Kufi Arabic and IBM Plex Sans Arabic"
+    ]
+  },
+  "responsive_rtl": {
+    "client_media_blocks": 68,
+    "client_unique_media": 19,
+    "admin_reference_media_blocks": 47,
+    "admin_theme_media_blocks": 19,
+    "client_physical_directional_properties": 108,
+    "client_logical_directional_properties": 9,
+    "admin_reference_physical_directional_properties": 107,
+    "admin_reference_logical_directional_properties": 13,
+    "client_html_lang_dir": [
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 40,
+        "text": "<html lang=\"ar\" dir=\"rtl\">"
+      }
+    ],
+    "admin_html_lang_dir": [
+      {
+        "path": "apps/admin/index.html",
+        "line": 2,
+        "text": "<html lang=\"ar\" dir=\"rtl\">"
+      }
+    ],
+    "client_language_toggle": [
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 54,
+        "text": "toggleLanguage: () => void;"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 327,
+        "text": "const storedLanguage = (readText(\"appLanguage\") as Language | null) ?? \"ar\";"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 430,
+        "text": "const toggleLanguage = useCallback(() => {"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 433,
+        "text": "writeText(\"appLanguage\", next);"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 435,
+        "text": "document.documentElement.lang = next;"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 436,
+        "text": "document.documentElement.dir = next === \"en\" ? \"ltr\" : \"rtl\";"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 445,
+        "text": "document.documentElement.lang = language;"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 446,
+        "text": "document.documentElement.dir = language === \"en\" ? \"ltr\" : \"rtl\";"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 664,
+        "text": "toggleLanguage,"
+      },
+      {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "line": 702,
+        "text": "hydrated, language, toggleLanguage, t, userInfo, initReady, isBlocked, blockedMessage, addBlocked,"
+      }
+    ],
+    "client_hardcoded_rtl_files": [
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 40,
+        "text": "<html lang=\"ar\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 228,
+        "text": "dir=\"rtl\""
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 47,
+        "text": "<nav dir=\"rtl\" className=\"bg-white shadow-sm border-b border-slate-100\">"
+      },
+      {
+        "path": "apps/client/src/views/AccountPage.tsx",
+        "line": 93,
+        "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/AlinmaPage.tsx",
+        "line": 127,
+        "text": "<div className=\"alinma-page\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/BankTransferPage.tsx",
+        "line": 219,
+        "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/BirthdatePage.tsx",
+        "line": 103,
+        "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/CardBlockedPage.tsx",
+        "line": 14,
+        "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/CheckoutPage.tsx",
+        "line": 51,
+        "text": "<div className=\"min-h-screen bg-primary-800 text-primary-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 254,
+        "text": "<div className=\"min-h-screen bg-white text-primary-50\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 266,
+        "text": "<form className=\"mx-auto flex w-full max-w-md flex-col gap-y-3 pb-28 md:pb-2\" onSubmit={handleSubmit} dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 272,
+        "text": "<div className=\"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 310,
+        "text": "<div className=\"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 348,
+        "text": "<div className=\"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsPage.tsx",
+        "line": 393,
+        "text": "<div className=\"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/DetailsStartForm.tsx",
+        "line": 461,
+        "text": "<main className=\"flex-1 bg-white\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/EditBookingPage.tsx",
+        "line": 122,
+        "text": "<div className=\"min-h-screen bg-white\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/HealthStep1Page.tsx",
+        "line": 145,
+        "text": "<div className=\"min-h-screen bg-white text-gray-900\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/client/src/views/HealthStep1Page.tsx",
+        "line": 208,
+        "text": "dir=\"rtl\""
+      },
+      {
+        "path": "apps/client/src/views/HealthStep1Page.tsx",
+        "line": 230,
+        "text": "dir=\"rtl\""
+      }
+    ],
+    "admin_hardcoded_rtl": [
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 213,
+        "text": "<div className=\"admin-panel nexa-style\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/admin/src/components/AdminShell.tsx",
+        "line": 259,
+        "text": "dir=\"rtl\""
+      },
+      {
+        "path": "apps/admin/src/components/AdminUI.tsx",
+        "line": 119,
+        "text": "dir=\"rtl\""
+      },
+      {
+        "path": "apps/admin/src/pages/ArchivePage.tsx",
+        "line": 66,
+        "text": "<div className=\"min-h-screen bg-white\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/admin/src/pages/LoginPage.tsx",
+        "line": 33,
+        "text": "<div className=\"min-h-screen flex items-center justify-center bg-gray-50 ui-login-page\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/admin/src/pages/NotFoundPage.tsx",
+        "line": 5,
+        "text": "<div className=\"min-h-screen flex items-center justify-center bg-gray-50 p-4\" dir=\"rtl\">"
+      },
+      {
+        "path": "apps/admin/src/pages/VisitorsPage.tsx",
+        "line": 369,
+        "text": "<aside className=\"relative bg-white h-full w-full sm:w-[80vw] sm:max-w-[80vw] shadow-2xl overflow-y-auto ui-sheet-panel\" dir=\"rtl\">"
+      }
+    ],
+    "client_header_forced_dir": [
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 30,
+        "text": "const [menuOpen, setMenuOpen] = useState(false);"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 47,
+        "text": "<nav dir=\"rtl\" className=\"bg-white shadow-sm border-b border-slate-100\">"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 58,
+        "text": "{menuOpen ? <CloseIcon className=\"lucide lucide-x h-6 w-6\" /> : <MenuIcon className=\"lucide lucide-menu h-6 w-6\" />}"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 93,
+        "text": "{menuOpen && ("
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 95,
+        "text": "role=\"dialog\""
+      }
+    ],
+    "admin_no_language_switch": true,
+    "runtime_viewport_checks": "Not Verified — no Phase 2 browser viewport/visual regression run"
+  },
+  "accessibility": {
+    "client": {
+      "files_scanned": 77,
+      "img_tags": 65,
+      "img_tags_missing_alt": 0,
+      "button_tags": 189,
+      "button_tags_without_type": 0,
+      "button_without_type_examples": [],
+      "inputs_select_textareas": 69,
+      "labels": 58,
+      "aria_attribute_mentions": 139,
+      "role_attribute_mentions": 37,
+      "tabindex_mentions": 0,
+      "keyboard_handler_mentions": 2,
+      "clickable_div_count": 20,
+      "clickable_div_locations": [
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 350,
+          "text": "<div onClick={() => setShowNotice(false)} className=\"fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4\">"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 351,
+          "text": "<div className=\"mx-4 w-full max-w-md rounded-lg bg-white shadow-xl\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 390,
+          "text": "<div onClick={() => setShowFailure(false)} className=\"fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4\">"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 391,
+          "text": "<div className=\"mx-4 w-full max-w-md rounded-lg bg-white shadow-xl\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/client/src/views/DetailsStartForm.tsx",
+          "line": 648,
+          "text": "<div role=\"dialog\" aria-modal=\"true\" className=\"fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4\" onClick={() => setSerialHelpOpen(false)} >"
+        },
+        {
+          "path": "apps/client/src/views/DetailsStartForm.tsx",
+          "line": 654,
+          "text": "<div className=\"w-full max-w-md rounded-xl bg-white p-5 text-center shadow-xl\" onClick={(event) => event.stopPropagation()} >"
+        },
+        {
+          "path": "apps/client/src/views/IpanPage.tsx",
+          "line": 124,
+          "text": "<div role=\"dialog\" aria-modal=\"true\" className=\"fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4\" onClick={() => setInfoOpen(false)} >"
+        },
+        {
+          "path": "apps/client/src/views/IpanPage.tsx",
+          "line": 130,
+          "text": "<div className=\"w-full max-w-sm rounded-xl bg-white p-5 text-right shadow-xl\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/client/src/views/LoginFlowPage.tsx",
+          "line": 643,
+          "text": "<div className=\"nf-otp-native-wrap\" role=\"group\" aria-label=\"أرقام رمز التحقق\" dir=\"ltr\" onClick={() => otpInputRef.current?.focus()} >"
+        },
+        {
+          "path": "apps/client/src/views/NafathPages.tsx",
+          "line": 765,
+          "text": "<div onClick={() => setDownloadOpen(false)} style={{ position: \"fixed\", inset: 0, zIndex: 60, background: \"rgba(0,0,0,0.5)\", display: \"flex\", alignItems: \"center\", justifyContent: "
+        },
+        {
+          "path": "apps/client/src/views/NafathPages.tsx",
+          "line": 769,
+          "text": "<div onClick={(event) => event.stopPropagation()} style={{ background: \"#fff\", borderRadius: 10, maxWidth: 420, width: \"100%\", padding: 24, direction: \"rtl\" }}>"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 499,
+          "text": "<div onClick={() => handleMethodSelect(\"credit_card\")} className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${ method === \"credit_card\" ? \"border-blue-500 b"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 511,
+          "text": "<div onClick={() => handleMethodSelect(\"apple_pay\")} className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${ method === \"apple_pay\" ? \"border-blue-500 bg-bl"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 522,
+          "text": "<div onClick={() => handleMethodSelect(\"tamara\")} className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${ method === \"tamara\" ? \"border-blue-500 bg-blue-50\""
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 741,
+          "text": "<div onClick={() => setShowRejected(false)} className=\"fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"payment"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 748,
+          "text": "<div className=\"mx-4 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 835,
+          "text": "<div onClick={() => setShowOffer(false)} className=\"payment-loading-modal fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8\" role=\"dialog\" aria-modal=\"true\" >"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "line": 841,
+          "text": "<div className=\"mx-auto w-full max-w-sm overflow-hidden rounded-lg bg-white shadow-xl md:max-w-md\" onClick={(event) => event.stopPropagation()} >"
+        },
+        {
+          "path": "apps/client/src/views/ServicePage.tsx",
+          "line": 502,
+          "text": "<div className=\"fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4\" role=\"dialog\" aria-modal=\"true\" onClick={() => setDetailOffer(null)}>"
+        },
+        {
+          "path": "apps/client/src/views/ServicePage.tsx",
+          "line": 503,
+          "text": "<div className=\"flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl\" onClick={(event) => event.stopPropagation()}>"
+        }
+      ],
+      "target_blank_mentions": 5,
+      "hardcoded_dir_rtl_mentions": 56,
+      "dir_rtl_locations": [
+        {
+          "path": "apps/client/src/app/layout.tsx",
+          "line": 40,
+          "text": "<html lang=\"ar\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/components/ChatWidget.tsx",
+          "line": 228,
+          "text": "dir=\"rtl\""
+        },
+        {
+          "path": "apps/client/src/components/layout/Header.tsx",
+          "line": 47,
+          "text": "<nav dir=\"rtl\" className=\"bg-white shadow-sm border-b border-slate-100\">"
+        },
+        {
+          "path": "apps/client/src/views/AccountPage.tsx",
+          "line": 93,
+          "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/AlinmaPage.tsx",
+          "line": 127,
+          "text": "<div className=\"alinma-page\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "line": 219,
+          "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/BirthdatePage.tsx",
+          "line": 103,
+          "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/CardBlockedPage.tsx",
+          "line": 14,
+          "text": "<div className=\"min-h-screen bg-gray-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/CheckoutPage.tsx",
+          "line": 51,
+          "text": "<div className=\"min-h-screen bg-primary-800 text-primary-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/DetailsPage.tsx",
+          "line": 254,
+          "text": "<div className=\"min-h-screen bg-white text-primary-50\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/DetailsPage.tsx",
+          "line": 266,
+          "text": "<form className=\"mx-auto flex w-full max-w-md flex-col gap-y-3 pb-28 md:pb-2\" onSubmit={handleSubmit} dir=\"rtl\">"
+        },
+        {
+          "path": "apps/client/src/views/DetailsPage.tsx",
+          "line": 272,
+          "text": "<div className=\"MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative\" dir=\"rtl\">"
+        }
+      ],
+      "viewport_zoom_disable_mentions": [
+        {
+          "path": "apps/client/src/app/layout.tsx",
+          "line": 34,
+          "text": "maximumScale: 1,"
+        },
+        {
+          "path": "apps/client/src/app/layout.tsx",
+          "line": 35,
+          "text": "userScalable: false,"
+        }
+      ]
+    },
+    "admin": {
+      "files_scanned": 30,
+      "img_tags": 8,
+      "img_tags_missing_alt": 0,
+      "button_tags": 89,
+      "button_tags_without_type": 7,
+      "button_without_type_examples": [
+        "<button className={ui.primaryButton} disabled={savingOffer}>",
+        "<button className={ui.primaryButton} disabled={saving}>",
+        "<button className={ui.primaryButton}>",
+        "<button className={ui.primaryButton}>",
+        "<button className={ui.primaryButton}>",
+        "<button className={ui.primaryButton}>",
+        "<button className={ui.primaryButton} disabled={saving}>"
+      ],
+      "inputs_select_textareas": 46,
+      "labels": 13,
+      "aria_attribute_mentions": 50,
+      "role_attribute_mentions": 12,
+      "tabindex_mentions": 0,
+      "keyboard_handler_mentions": 1,
+      "clickable_div_count": 6,
+      "clickable_div_locations": [
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 110,
+          "text": "<div className={`fixed inset-0 bg-black/50 flex items-center justify-center z-[10000] ui-modal-overlay p-3 sm:p-4 ${size.includes(\"ui-admins-modal\") ? \"ui-admins-overlay\" : \"\"}`} r"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 117,
+          "text": "<div className={`bg-white rounded-lg shadow-xl p-4 sm:p-6 w-full ${size} max-h-[90dvh] overflow-y-auto ui-modal-panel`} dir=\"rtl\" onClick={(event) => event.stopPropagation()} >"
+        },
+        {
+          "path": "apps/admin/src/pages/ArchivePage.tsx",
+          "line": 109,
+          "text": "<div key={visitor.id} className=\"ui-archive-row cursor-pointer hover:bg-gray-50\" onClick={() => setSelected(visitor)} >"
+        },
+        {
+          "path": "apps/admin/src/pages/ArchivePage.tsx",
+          "line": 128,
+          "text": "<div className=\"relative\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/admin/src/pages/VisitorsPage.tsx",
+          "line": 321,
+          "text": "<div className=\"visitor-row-actions flex items-center gap-2 justify-end\" onClick={(event) => event.stopPropagation()}>"
+        },
+        {
+          "path": "apps/admin/src/pages/VisitorsPage.tsx",
+          "line": 368,
+          "text": "<div className=\"absolute inset-0 bg-black/50\" onClick={() => setSelected(null)} />"
+        }
+      ],
+      "target_blank_mentions": 3,
+      "hardcoded_dir_rtl_mentions": 7,
+      "dir_rtl_locations": [
+        {
+          "path": "apps/admin/src/components/AdminShell.tsx",
+          "line": 213,
+          "text": "<div className=\"admin-panel nexa-style\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/admin/src/components/AdminShell.tsx",
+          "line": 259,
+          "text": "dir=\"rtl\""
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 119,
+          "text": "dir=\"rtl\""
+        },
+        {
+          "path": "apps/admin/src/pages/ArchivePage.tsx",
+          "line": 66,
+          "text": "<div className=\"min-h-screen bg-white\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/admin/src/pages/LoginPage.tsx",
+          "line": 33,
+          "text": "<div className=\"min-h-screen flex items-center justify-center bg-gray-50 ui-login-page\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/admin/src/pages/NotFoundPage.tsx",
+          "line": 5,
+          "text": "<div className=\"min-h-screen flex items-center justify-center bg-gray-50 p-4\" dir=\"rtl\">"
+        },
+        {
+          "path": "apps/admin/src/pages/VisitorsPage.tsx",
+          "line": 369,
+          "text": "<aside className=\"relative bg-white h-full w-full sm:w-[80vw] sm:max-w-[80vw] shadow-2xl overflow-y-auto ui-sheet-panel\" dir=\"rtl\">"
+        }
+      ],
+      "viewport_zoom_disable_mentions": []
+    },
+    "client_viewport": [
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 33,
+        "text": "initialScale: 1,"
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 34,
+        "text": "maximumScale: 1,"
+      },
+      {
+        "path": "apps/client/src/app/layout.tsx",
+        "line": 35,
+        "text": "userScalable: false,"
+      }
+    ],
+    "client_modal_keyboard_handling": {
+      "has_keydown_handler": false,
+      "has_escape_handler": false,
+      "has_tabindex_or_focus_management": false,
+      "has_role_dialog": true,
+      "has_aria_modal": true,
+      "lines": [
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 10,
+          "text": "onClose,"
+        },
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 17,
+          "text": "onClose?: () => void;"
+        },
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 23,
+          "text": "<div className=\"taam-modal-backdrop\" role=\"dialog\" aria-modal=\"true\" aria-label={title}>"
+        },
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 24,
+          "text": "<div className=\"taam-modal\" style={{ maxWidth }}>"
+        },
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 28,
+          "text": "{!hideClose && onClose ? ("
+        },
+        {
+          "path": "apps/client/src/components/ui/Modal.tsx",
+          "line": 31,
+          "text": "onClick={onClose}"
+        }
+      ]
+    },
+    "admin_modal_keyboard_handling": {
+      "has_keydown_handler": true,
+      "has_escape_handler": true,
+      "has_tabindex_or_focus_management": false,
+      "has_role_dialog": true,
+      "has_aria_modal": true,
+      "lines": [
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 97,
+          "text": "if (event.key === \"Escape\") onClose();"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 101,
+          "text": "document.addEventListener(\"keydown\", onKey);"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 104,
+          "text": "document.removeEventListener(\"keydown\", onKey);"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 112,
+          "text": "role=\"dialog\""
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 113,
+          "text": "aria-modal=\"true\""
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 115,
+          "text": "onClick={onClose}"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 120,
+          "text": "onClick={(event) => event.stopPropagation()}"
+        },
+        {
+          "path": "apps/admin/src/components/AdminUI.tsx",
+          "line": 128,
+          "text": "onClick={onClose}"
+        }
+      ]
+    },
+    "client_header_drawer_keyboard": {
+      "has_escape_handler": false,
+      "has_focus_management": false,
+      "has_aria_expanded": false,
+      "has_aria_controls": false,
+      "has_role_dialog": true
+    },
+    "unlabeled_control_examples": [
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 151,
+        "text": "<input"
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 157,
+        "text": "placeholder=\"الأسم بالكامل\""
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 160,
+        "text": "<input"
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 166,
+        "text": "placeholder=\"رقم الهوية الوطنية / الاقامة\""
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 177,
+        "text": "<input"
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 183,
+        "text": "placeholder=\"رقم الجوال\""
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 220,
+        "text": "<input"
+      },
+      {
+        "path": "apps/client/src/components/ChatWidget.tsx",
+        "line": 227,
+        "text": "placeholder=\"اكتب رسالتك...\""
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 164,
+        "text": "<input value={newUsername} onChange={(event) => setNewUsername(event.target.value)} placeholder=\"اسم المستخدم\" className=\"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ui-input\" required minLength={3} />"
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 165,
+        "text": "<input type=\"password\" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder=\"كلمة المرور\" className=\"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ui-input\" required minLength={12} />"
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 166,
+        "text": "<input type=\"password\" value={newConfirm} onChange={(event) => setNewConfirm(event.target.value)} placeholder=\"تأكيد كلمة المرور\" className=\"w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ui-input\" required minLength={12} />"
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 278,
+        "text": "<input type=\"password\" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder=\"كلمة المرور الحالية\" className={ui.input + \" md:col-span-2\"} required />"
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 279,
+        "text": "<input type=\"password\" value={changePassword} onChange={(event) => setChangePassword(event.target.value)} placeholder=\"كلمة المرور الجديدة\" className={ui.input} required minLength={12} />"
+      },
+      {
+        "path": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 280,
+        "text": "<input type=\"password\" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder=\"تأكيد كلمة المرور الجديدة\" className={ui.input} required minLength={12} />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 153,
+        "text": "<input value={siteUrl} onChange={(event) => setSiteUrl(event.target.value)} className={ui.input + \" flex-1 min-w-[200px]\"} placeholder=\"https://example.com\" dir=\"ltr\" />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 163,
+        "text": "<label className=\"text-xs text-gray-600\">اسم البنك"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 164,
+        "text": "<input value={bank.bankName} onChange={(event) => setBank({ ...bank, bankName: event.target.value })} className={ui.input + \" mt-1\"} placeholder=\"مثال: البنك الأهلي السعودي\" />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 166,
+        "text": "<label className=\"text-xs text-gray-600\">اسم صاحب الحساب"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 167,
+        "text": "<input value={bank.accountName} onChange={(event) => setBank({ ...bank, accountName: event.target.value })} className={ui.input + \" mt-1\"} />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 169,
+        "text": "<label className=\"text-xs text-gray-600\">رقم الحساب"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 170,
+        "text": "<input value={bank.accountNumber} onChange={(event) => setBank({ ...bank, accountNumber: event.target.value })} className={ui.input + \" mt-1\"} dir=\"ltr\" />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 172,
+        "text": "<label className=\"text-xs text-gray-600\">الأيبان"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 173,
+        "text": "<input value={bank.iban} onChange={(event) => setBank({ ...bank, iban: event.target.value })} className={ui.input + \" mt-1\"} dir=\"ltr\" />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 175,
+        "text": "<label className=\"text-xs text-gray-600\">رمز السويفت"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 176,
+        "text": "<input value={bank.swiftCode} onChange={(event) => setBank({ ...bank, swiftCode: event.target.value })} className={ui.input + \" mt-1\"} dir=\"ltr\" />"
+      },
+      {
+        "path": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 188,
+        "text": "<input value={newCountry} onChange={(event) => setNewCountry(event.target.value.toUpperCase().slice(0, 3))} className={ui.input + \" max-w-[120px]\"} placeholder=\"SA\" dir=\"ltr\" />"
+      }
+    ],
+    "runtime_checks": "Not Verified — no axe-core/Lighthouse/keyboard/screen-reader/contrast/touch-target browser run in Phase 2"
+  },
+  "i18n": {
+    "dictionary_keys": 379,
+    "dictionary_unique_keys": 379,
+    "t_call_count": 54,
+    "client_tsx_files": 55,
+    "files_using_t": 3,
+    "arabic_string_literal_occurrences_rough": 671,
+    "fallback_function": [
+      {
+        "path": "apps/client/src/lib/i18n.ts",
+        "line": 385,
+        "text": "export function translate(text: string, language: Language): string {"
+      },
+      {
+        "path": "apps/client/src/lib/i18n.ts",
+        "line": 387,
+        "text": "return TRANSLATIONS[text] ?? text;"
+      }
+    ],
+    "header_labels_hardcoded_arabic": [
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 9,
+        "text": "const PRODUCT_LINKS: { label: string; href: string }[] = ["
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 10,
+        "text": "{ label: \"السيارات\", href: ROUTE_PATHS.details },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 11,
+        "text": "{ label: \"الصحي\", href: ROUTE_PATHS.healthcare_step1 },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 12,
+        "text": "{ label: \"الأخطاء الطبية\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 13,
+        "text": "{ label: \"العمالة المنزلية\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 14,
+        "text": "{ label: \"السفر\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 15,
+        "text": "{ label: \"أسطول السيارات\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 16,
+        "text": "{ label: \"الحماية والادخار\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 17,
+        "text": "{ label: \"نقل البضائع\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 18,
+        "text": "{ label: \"المنزل\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 21,
+        "text": "const SUPPORT_LINKS: { label: string; href: string }[] = ["
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 22,
+        "text": "{ label: \"تواصل معنا\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 23,
+        "text": "{ label: \"سياسة الخصوصية\", href: ROUTE_PATHS.privacy },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 24,
+        "text": "{ label: \"الشروط والأحكام\", href: ROUTE_PATHS.privacy },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 25,
+        "text": "{ label: \"مركز المساعدة\", href: ROUTE_PATHS.support },"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 56,
+        "text": "aria-label=\"Toggle menu\""
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 78,
+        "text": "aria-label={isEnglish ? \"Switch to Arabic\" : \"Switch to English\"}"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 97,
+        "text": "aria-labelledby=\"mobile-nav-title\""
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 117,
+        "text": "aria-label=\"إغلاق القائمة\""
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 138,
+        "text": "aria-label={item.label}"
+      },
+      {
+        "path": "apps/client/src/components/layout/Header.tsx",
+        "line": 163,
+        "text": "aria-label={item.label}"
+      }
+    ],
+    "admin_language_switch_present": false
+  },
+  "design_components": {
+    "client_modal": {
+      "path": "apps/client/src/components/ui/Modal.tsx",
+      "bytes": 1190,
+      "lines": 44,
+      "sha256": "493793220a3c2122d40d563d5a8423b2067aa6025bb24003e9fea1efc74f1b59"
+    },
+    "admin_modal": {
+      "path": "apps/admin/src/components/AdminUI.tsx",
+      "bytes": 6273,
+      "lines": 142,
+      "sha256": "2a68e7e6d2b2d610f8d3904e6f8dbc6f083a39cb976605a5cdba51e425187976"
+    },
+    "icons_duplication": {
+      "client_icons": {
+        "path": "apps/client/src/components/ui/Icons.tsx",
+        "bytes": 7063,
+        "lines": 209,
+        "sha256": "076f2df78a69116723dcc61da3694f5c3aceacb279fd46a18752ace8e8c13403"
+      },
+      "client_lucide_icons": {
+        "path": "apps/client/src/components/ui/LucideIcons.tsx",
+        "bytes": 3904,
+        "lines": 129,
+        "sha256": "a8a716a0acdafe74f599e6583a3a84180aadc92c4f34366482520d37db95cf1a"
+      },
+      "admin_icons": {
+        "path": "apps/admin/src/components/AdminIcons.tsx",
+        "bytes": 6310,
+        "lines": 68,
+        "sha256": "956173d3098c420334cfaea5a7b9d814c12da12bbc65be7dc79a04b397ae8f35"
+      }
+    },
+    "admin_build_unresolved_css_assets": [
+      {
+        "asset": "/assets/motor_bg_ar.png",
+        "warning_in_build_output": true,
+        "exists_in_admin_public": false
+      },
+      {
+        "asset": "/assets/smecover.png",
+        "warning_in_build_output": true,
+        "exists_in_admin_public": false
+      }
+    ]
+  }
+}

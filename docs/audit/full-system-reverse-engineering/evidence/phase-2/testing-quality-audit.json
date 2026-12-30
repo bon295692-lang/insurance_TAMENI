@@ -1,0 +1,415 @@
+{
+  "test_suites": [
+    {
+      "path": "apps/client/tests/api-contracts.test.mjs",
+      "cases": 23,
+      "lines": 703,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/api-error-envelopes.test.mjs",
+      "cases": 8,
+      "lines": 424,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/api-resilience.test.mjs",
+      "cases": 12,
+      "lines": 596,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/backend-flow.test.mjs",
+      "cases": 1,
+      "lines": 252,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/endpoint-matrix.test.mjs",
+      "cases": 4,
+      "lines": 65,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/form-submissions.test.mjs",
+      "cases": 6,
+      "lines": 240,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/iam-actions.test.mjs",
+      "cases": 10,
+      "lines": 409,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/motor-guard.test.mjs",
+      "cases": 3,
+      "lines": 28,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/payment.test.mjs",
+      "cases": 7,
+      "lines": 55,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/client/tests/routes.test.mjs",
+      "cases": 6,
+      "lines": 95,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/admin/tests/design-tokens.test.mjs",
+      "cases": 4,
+      "lines": 42,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/admin/tests/form-schemas.test.mjs",
+      "cases": 8,
+      "lines": 183,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/admin/tests/format.test.mjs",
+      "cases": 3,
+      "lines": 23,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/server/test/admin-csv.test.ts",
+      "cases": 2,
+      "lines": 28,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/server/test/admin-security.test.ts",
+      "cases": 3,
+      "lines": 24,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "apps/server/test/forms-intake.integration.test.ts",
+      "cases": 2,
+      "lines": 150,
+      "kind": "integration-like"
+    },
+    {
+      "path": "apps/server/test/forms-normalization.test.ts",
+      "cases": 2,
+      "lines": 40,
+      "kind": "unit/contract/pure-function"
+    },
+    {
+      "path": "packages/contracts/test/contracts.test.ts",
+      "cases": 7,
+      "lines": 95,
+      "kind": "unit/contract/pure-function"
+    }
+  ],
+  "test_case_count_declared": 111,
+  "test_run": {
+    "command": "pnpm test (SESSION_STORE=memory, local DATABASE_URL)",
+    "exit_code": 0,
+    "output_log": "evidence/phase-2/test-output.log",
+    "log_sha256": "8b07818479ecbd91494cf2737835cd9457e13a895ed6a8f9ea30cd074067819b",
+    "admin_passed": 15,
+    "client_passed": 80,
+    "server_passed": 9,
+    "contracts_passed": 7,
+    "note": "Declared case counts sum to 111; test-output.log records all four suites passing."
+  },
+  "coverage": {
+    "coverage_threshold_configured": false,
+    "coverage_report_present": false,
+    "component_tests_present": false,
+    "e2e_browser_tests_in_package_scripts": false,
+    "controller/guard/rbac/session_integration_tests": "limited (server admin-security tests only password/TOTP primitives; no AdminAuthGuard/AdminCsrfGuard/export RBAC/controller integration tests)",
+    "test_codifies_raw_storage_security_issue": "apps/server/test/forms-intake.integration.test.ts asserts cardNumber/cvv/otpCode raw persisted and redactedFields absent"
+  },
+  "tooling": {
+    "package_scripts": {
+      "package.json": {
+        "dev": "pnpm -r --parallel --filter './apps/*' dev",
+        "build": "pnpm --filter './packages/*' build && pnpm --filter './apps/*' build",
+        "typecheck": "pnpm -r typecheck",
+        "lint": "pnpm -r lint",
+        "test": "pnpm -r test",
+        "format": "pnpm -r format"
+      },
+      "apps/client/package.json": {
+        "dev": "next dev -p 3000",
+        "build": "next build",
+        "start": "next start -p 3000",
+        "typecheck": "tsc --noEmit",
+        "lint": "tsc --noEmit",
+        "test": "node --experimental-strip-types --test tests/payment.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs tests/iam-actions.test.mjs tests/api-error-envelopes.test.mjs tests/api-resilience.test.mjs tests/endpoint-matrix.test.mjs tests/backend-flow.test.mjs tests/form-submissions.test.mjs"
+      },
+      "apps/admin/package.json": {
+        "dev": "vite --port 5173",
+        "build": "tsc -b && vite build",
+        "preview": "vite preview --port 5173",
+        "typecheck": "tsc -b --pretty false",
+        "lint": "tsc -b --pretty false",
+        "test": "node --experimental-strip-types --test tests/format.test.mjs tests/design-tokens.test.mjs tests/form-schemas.test.mjs"
+      },
+      "apps/server/package.json": {
+        "build": "nest build",
+        "dev": "nest start --watch",
+        "start": "node dist/main.js",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "lint": "tsc -p tsconfig.json --noEmit",
+        "prisma:generate": "prisma generate",
+        "prisma:migrate": "prisma migrate dev",
+        "create-admin": "tsx src/scripts/create-admin.ts"
+      },
+      "packages/contracts/package.json": {
+        "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "lint": "tsc -p tsconfig.json --noEmit"
+      }
+    },
+    "lint_commands_are_tsc_only": true,
+    "eslint_config_present": false,
+    "prettier_config_present": false,
+    "format_script_packages": [
+      "package.json"
+    ],
+    "root_format_script": "pnpm -r format",
+    "typescript_strict": [
+      {
+        "path": "tsconfig.base.json",
+        "line": 5,
+        "text": "\"strict\": true,"
+      },
+      {
+        "path": "tsconfig.base.json",
+        "line": 6,
+        "text": "\"skipLibCheck\": true,"
+      },
+      {
+        "path": "tsconfig.base.json",
+        "line": 11,
+        "text": "\"noUncheckedIndexedAccess\": true"
+      }
+    ],
+    "ci_workflow": "name: ci\n\non:\n  push:\n    branches: [main]\n  pull_request:\n\njobs:\n  verify:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16-alpine\n        env:\n          POSTGRES_USER: postgres\n          POSTGRES_PASSWORD: postgres\n          POSTGRES_DB: insurance\n        ports:\n          - 5432:5432\n        options: >-\n          --health-cmd \"pg_isready -U postgres -d insurance\"\n          --health-interval 5s\n          --health-timeout 5s\n          --health-retries 10\n    env:\n      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/insurance\n      NEXT_PUBLIC_API_URL: http://localhost:4000\n    steps:\n      - uses: actions/checkout@v4\n      - uses: pnpm/action-setup@v4\n        with:\n          version: 10.34.10\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 22\n          cache: pnpm\n      - run: pnpm install --frozen-lockfile\n      - run: pnpm --filter @insurance/contracts build\n      - run: pnpm --filter @insurance/server prisma:generate\n      - run: pnpm --filter @insurance/server exec prisma migrate deploy\n      - run: pnpm typecheck\n      - run: pnpm build\n      - run: pnpm test",
+    "ci_steps": [
+      "pnpm install --frozen-lockfile",
+      "pnpm --filter @insurance/contracts build",
+      "pnpm --filter @insurance/server prisma:generate",
+      "pnpm --filter @insurance/server exec prisma migrate deploy",
+      "pnpm typecheck",
+      "pnpm build",
+      "pnpm test"
+    ],
+    "docs_status_test_counts": [
+      {
+        "path": "docs/status.md",
+        "line": 16,
+        "text": "- [x] Contract tests (4 passing), server tests (5 passing), client tests (12 passing: 6 payment + 6 salted-route regression), admin tests (7 passing: 3 format + 4 design/route)."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 115,
+        "text": "- [x] Implemented typed backend API contract layer (`apps/client/src/lib/api/*`, thin Next routes, typed client wiring) with direct live-observed vs medium-confidence inferred contracts explicitly separated; 23 API contract/client tests added. Local sandbox HTTP endpoint checks pass; live backend integration remains **unverified** because normal live `/breinit` returns 4× `403 geo_not_allowed` (SG) and no live writes/bypass were attempted."
+      },
+      {
+        "path": "docs/status.md",
+        "line": 146,
+        "text": "- [x] Added admin design/route unit tests (`design-tokens.test.mjs`), total admin tests 7 (3 format + 4 design/route); monorepo tests = contracts 4 + admin 7 + client 74 + server 5 = **90 passing**."
+      }
+    ],
+    "coverage_of_hygiene": {
+      "any_mentions": 8,
+      "todo_fixme_mentions": 0
+    }
+  },
+  "maintainability_metrics": {
+    "large_files": {
+      "client": [
+        {
+          "path": "apps/client/src/app/globals.css",
+          "bytes": 235143,
+          "lines": 10748,
+          "sha256": "f75b48c9fbcacbf1ad501eaa4ffc3b7d464a6694c46ff3c579a9ce5277f2adf5"
+        },
+        {
+          "path": "apps/client/src/components/providers/AppProvider.tsx",
+          "bytes": 23788,
+          "lines": 725,
+          "sha256": "45c91ed8bb5756405b037c48e7b46fd7a28855ee1507b66520c36ece8992b0d8"
+        },
+        {
+          "path": "apps/client/src/lib/api/client.ts",
+          "bytes": 16105,
+          "lines": 488,
+          "sha256": "7e0e2e772d89051b58bf3d7eefd0b57c22601338d6de97a69f254000fab9556e"
+        },
+        {
+          "path": "apps/client/src/lib/api/contracts.ts",
+          "bytes": 14338,
+          "lines": 464,
+          "sha256": "ba6e03830e21c684573ee4b0b27a0597e0d80d14485cc0598b92c6f146c78198"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "bytes": 17925,
+          "lines": 547,
+          "sha256": "8c761687424ed4305793b370c4bf68bd5e618c2b4bf8f445f7800191db90adc5"
+        },
+        {
+          "path": "apps/client/src/lib/app-data.ts",
+          "bytes": 13803,
+          "lines": 400,
+          "sha256": "798055f8dda24aca303e934f3bd8db08a58c41d9f33875ee7d016db95a39b068"
+        },
+        {
+          "path": "apps/client/src/lib/form-submissions.ts",
+          "bytes": 16260,
+          "lines": 471,
+          "sha256": "021cddd0a7caeacd717930add5e5228bb80921878f69a5418700e6b253f86b52"
+        },
+        {
+          "path": "apps/client/src/lib/mock-data.ts",
+          "bytes": 50513,
+          "lines": 1436,
+          "sha256": "f74570a85c5fb2b6897b3039136a66fc63bdb966890ac9388e51fc2f552ddd34"
+        },
+        {
+          "path": "apps/client/src/lib/routes.ts",
+          "bytes": 18625,
+          "lines": 589,
+          "sha256": "8d31b19f51a075353d86ca05c2ca35bbf6b4f99fdcb5084761559b1694b884d5"
+        },
+        {
+          "path": "apps/client/src/views/BankTransferPage.tsx",
+          "bytes": 18010,
+          "lines": 419,
+          "sha256": "456b8fe2b9d3323145c548839d423713efad98ffb218d39ee6351caecc7120b6"
+        },
+        {
+          "path": "apps/client/src/views/DetailsPage.tsx",
+          "bytes": 32630,
+          "lines": 638,
+          "sha256": "a119aa3665d2b6465eac1e49c37ac1e8c3a4dfdb35e73f02744693616a8db603"
+        },
+        {
+          "path": "apps/client/src/views/DetailsStartForm.tsx",
+          "bytes": 28894,
+          "lines": 730,
+          "sha256": "40c71b52b3479bde55ca910402344d4235f98d5d62adcc7fb076ef9d0ea55d0b"
+        },
+        {
+          "path": "apps/client/src/views/LoginFlowPage.tsx",
+          "bytes": 49493,
+          "lines": 995,
+          "sha256": "995e4f3febdffdf6dd721e314fd16471fb688a6a1d9341e5fa49a1592dff14d2"
+        },
+        {
+          "path": "apps/client/src/views/NafathPages.tsx",
+          "bytes": 53730,
+          "lines": 1211,
+          "sha256": "fbe9023c986855fde20cb5b7a49cd8a7593fadcf976fdbc9c24d0b1b07b943f2"
+        },
+        {
+          "path": "apps/client/src/views/PaymentPage.tsx",
+          "bytes": 38681,
+          "lines": 866,
+          "sha256": "066a73a9ed33c84020266715ee62be4c1fcd59299230f83e648b31cabac42750"
+        },
+        {
+          "path": "apps/client/src/views/PaymentSuccessPage.tsx",
+          "bytes": 20485,
+          "lines": 470,
+          "sha256": "9f7673212b3708a0a60621967ef60f6c0b165bdc209eae0a2e014f6953197d64"
+        },
+        {
+          "path": "apps/client/src/views/PhoneFlowPages.tsx",
+          "bytes": 32097,
+          "lines": 735,
+          "sha256": "4834f5565c401e0d5d2799f429eb1d1247ecb19958edfa563d05375377255263"
+        },
+        {
+          "path": "apps/client/src/views/PlusServicePage.tsx",
+          "bytes": 29971,
+          "lines": 577,
+          "sha256": "7217013c07e54616a148dda047fe4235b07c2af5702f9696e40c9dba0700c556"
+        },
+        {
+          "path": "apps/client/src/views/ServicePage.tsx",
+          "bytes": 44522,
+          "lines": 801,
+          "sha256": "ce2211001c8701d39ae60f0a14a5c124c36b50191fc9854cd337a7fc88e65873"
+        }
+      ],
+      "admin": [
+        {
+          "path": "apps/admin/src/admin-theme.css",
+          "bytes": 28931,
+          "lines": 568,
+          "sha256": "d5e86df84db4986411fc67e25fdb8bfae0e6280c6bd35219c757a0cf794701a7"
+        },
+        {
+          "path": "apps/admin/src/components/AdminShell.tsx",
+          "bytes": 25207,
+          "lines": 546,
+          "sha256": "f0d43331caa88d7c37a9fbe0ffb084f19aa17508e495612e35d449fcf1841c9b"
+        },
+        {
+          "path": "apps/admin/src/components/FormDataCard.tsx",
+          "bytes": 19098,
+          "lines": 485,
+          "sha256": "d353835c8da238fc7fb980bc150e5b8fc1ef1a54f2bc851cb5e49ac1f0e92cfe"
+        },
+        {
+          "path": "apps/admin/src/lib/formSchemas.ts",
+          "bytes": 27236,
+          "lines": 771,
+          "sha256": "b6e0520b71eea657dd5268aacaf5eabf311678d20840f107aa0a74a09301fa28"
+        },
+        {
+          "path": "apps/admin/src/pages/VisitorsPage.tsx",
+          "bytes": 26141,
+          "lines": 487,
+          "sha256": "435550c2be64a92d94ca1454a4181bbd3da2fcd05cd4a7d2f2ef40d0ad1ea212"
+        }
+      ],
+      "server": [
+        {
+          "path": "apps/server/src/admin/admin.controller.ts",
+          "bytes": 9056,
+          "lines": 285,
+          "sha256": "5dbc4374e67e1edae53b32cb1ab0302dad7295d159a49cfe5fc9a7e6cd8e9447"
+        },
+        {
+          "path": "apps/server/src/admin/admin.service.ts",
+          "bytes": 34277,
+          "lines": 864,
+          "sha256": "ad042c1d4a4662ea45a47975c35bb710f732008affec69a4d716537e82de1d91"
+        }
+      ]
+    },
+    "placeholder_packages": [
+      {
+        "path": "packages/config/README.md",
+        "lines": 3
+      },
+      {
+        "path": "packages/testing/README.md",
+        "lines": 3
+      }
+    ],
+    "documentation_drift": {
+      "readme_claims_backend_owns_websocket_webhooks_workers_ci": "README.md describes `apps/server` as API, WebSocket, webhooks and workers and says CI exists; server has no WebSocket gateway, webhook endpoint, queue consumer or worker, while CI workflow does exist.",
+      "status_claims_no_sensitive_data_leaves_browser_contradicted": true,
+      "openapi_paths_declared": 3,
+      "server_endpoints_actual": 33
+    },
+    "no_error_boundaries": true
+  }
+}

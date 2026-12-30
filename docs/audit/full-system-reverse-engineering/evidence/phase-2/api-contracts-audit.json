@@ -1,0 +1,1792 @@
+{
+  "server": {
+    "endpoint_count": 33,
+    "admin_endpoint_count": 28,
+    "controllers": [
+      "apps/server/src/admin/admin.controller.ts",
+      "apps/server/src/forms/forms.controller.ts",
+      "apps/server/src/health/health.controller.ts",
+      "apps/server/src/quote/quote.controller.ts",
+      "apps/server/src/session/session.controller.ts"
+    ],
+    "endpoints": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 39,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/login",
+        "guards": [],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 55,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/logout",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 64,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/me",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 71,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/dashboard",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "dashboard:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 78,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/leads",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "leads:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 85,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/leads/:id",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "leads:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 92,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/leads/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "leads:write",
+        "body_validation": "zod",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 103,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/leads/:id/offers",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "leads:write",
+        "body_validation": "zod",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 114,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/feature-flags",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "settings:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 121,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/feature-flags/:key",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "zod",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 132,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/audit",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "audit:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 139,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/visitors",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "visitors:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 146,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/archived-visitors",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "visitors:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 153,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/visitors/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "visitors:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 164,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/forms",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "leads:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 171,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/chat/threads",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "chat:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 178,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/chat/threads/:id/messages",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 189,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/chat/threads/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 196,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/cards",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "payments:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 203,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/settings/:key",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "settings:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 210,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/settings/:key",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 221,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/admins",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 228,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/admins",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 241,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/admins/:id/delete",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "n/a",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 248,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/admin-sessions",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 255,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/change-password",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 269,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/export",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": "settings:read",
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 276,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/import",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/forms/forms.controller.ts",
+        "line": 16,
+        "controller": "form-submissions",
+        "method": "POST",
+        "path": "/api/v1/form-submissions",
+        "guards": [
+          "CsrfGuard"
+        ],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/health/health.controller.ts",
+        "line": 5,
+        "controller": "health",
+        "method": "GET",
+        "path": "/api/v1/health",
+        "guards": [],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      },
+      {
+        "file": "apps/server/src/quote/quote.controller.ts",
+        "line": 17,
+        "controller": "quote-requests",
+        "method": "POST",
+        "path": "/api/v1/quote-requests",
+        "guards": [
+          "CsrfGuard"
+        ],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/session/session.controller.ts",
+        "line": 12,
+        "controller": "session",
+        "method": "GET",
+        "path": "/api/v1/session",
+        "guards": [],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      },
+      {
+        "file": "apps/server/src/session/session.controller.ts",
+        "line": 17,
+        "controller": "session",
+        "method": "POST",
+        "path": "/api/v1/session",
+        "guards": [],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      }
+    ],
+    "endpoints_without_zod_body_validation": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 153,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/visitors/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "visitors:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 178,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/chat/threads/:id/messages",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 189,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/chat/threads/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 210,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/settings/:key",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 228,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/admins",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 255,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/change-password",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 276,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/import",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      }
+    ],
+    "admin_endpoints_without_permission": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 39,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/login",
+        "guards": [],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 55,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/logout",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 64,
+        "controller": "admin",
+        "method": "GET",
+        "path": "/api/v1/admin/me",
+        "guards": [
+          "AdminAuthGuard"
+        ],
+        "permission": null,
+        "body_validation": "n/a",
+        "has_csrf_guard": false,
+        "has_auth_guard": true
+      }
+    ],
+    "admin_endpoints_without_auth_guard": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 39,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/login",
+        "guards": [],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      }
+    ],
+    "admin_endpoints_without_csrf_guard_among_writes": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 39,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/auth/login",
+        "guards": [],
+        "permission": null,
+        "body_validation": "zod",
+        "has_csrf_guard": false,
+        "has_auth_guard": false
+      }
+    ]
+  },
+  "client_surface": {
+    "next_route_handlers": [
+      {
+        "file": "apps/client/src/app/api/chat/enabled/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/api/health/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/api/iam/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/api/user/init/route.ts",
+        "methods": [
+          "GET",
+          "POST"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/api/vicinfomain/captcha/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/api/vicinfomain/createRequest/route.ts",
+        "methods": [
+          "POST"
+        ]
+      },
+      {
+        "file": "apps/client/src/app/breinit/route.ts",
+        "methods": [
+          "GET"
+        ]
+      }
+    ],
+    "next_route_handler_count": 7,
+    "reference_protocol_endpoints": [
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 11,
+        "text": "sessionToken: \"X-Api-Session-Token\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 12,
+        "text": "recaptchaToken: \"X-Recaptcha-Token\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 13,
+        "text": "csrfToken: \"X-CSRF-Token\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 14,
+        "text": "clientUuid: \"X-Client-Uuid\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 15,
+        "text": "labSessionId: \"X-Lab-Session-Id\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 19,
+        "text": "sessionToken: \"salama_api_session_token\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 20,
+        "text": "clientUuid: \"salama_client_uuid\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 21,
+        "text": "userUuid: \"salama_user_uuid\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 22,
+        "text": "iamSession: \"nafath-iam-session-v1\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 26,
+        "text": "geoNotAllowed: \"geo_not_allowed\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 27,
+        "text": "countryNotAllowed: \"country_not_allowed\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 28,
+        "text": "corsNotAllowed: \"cors_not_allowed\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 29,
+        "text": "recaptchaRequired: \"recaptcha_required\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 30,
+        "text": "recaptchaMisconfigured: \"recaptcha_misconfigured\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 44,
+        "text": "breinit: \"/breinit\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 45,
+        "text": "userInit: \"/api/user/init\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 46,
+        "text": "health: \"/api/health\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 47,
+        "text": "chatEnabled: \"/api/chat/enabled\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 48,
+        "text": "captcha: \"/api/vicinfomain/captcha\","
+      },
+      {
+        "path": "apps/client/src/lib/api/protocol.ts",
+        "line": 49,
+        "text": "vehicleCreateRequest: \"/api/vicinfomain/createRequest\","
+      }
+    ],
+    "local_route_behaviors": {
+      "cookie_header_flags": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 46,
+          "text": "function cookieHeader(name: string, value: string, maxAge = COOKIE_MAX_AGE): string {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 47,
+          "text": "return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;"
+        }
+      ],
+      "predictable_csrf": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 138,
+          "text": "session: { uuid: userInfo.uuid, csrfToken: Buffer.from(userInfo.uuid).toString(\"base64url\") },"
+        }
+      ],
+      "captcha_hint_and_code": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 234,
+          "text": "const code = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 244,
+          "text": "hint: code,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 343,
+          "text": "const expected = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 344,
+          "text": "if (jcaptcha !== expected && jcaptcha !== \"1234\") {"
+        }
+      ],
+      "mock_iam_actions": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 90,
+          "text": "const blockedCardPrefixes = (process.env.DEMO_BLOCKED_PREFIXES || \"400000\")"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 279,
+          "text": "hash = (hash * 31 + sequenceNumber.charCodeAt(i)) % 100000;"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 296,
+          "text": "vin: `JTDBR32E${72000000 + (hash % 999999)}`,"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 314,
+          "text": "{ status: \"failed\", errorCode: \"invalid.request\", message: \"طلب غير صالح\" },"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 320,
+          "text": "return jsonResponse({ status: \"failed\", errorCode: \"invalid.request\", message: \"طلب غير صالح\" }, 400);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 337,
+          "text": "status: \"failed\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 355,
+          "text": "status: \"failed\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 361,
+          "text": "if (digitsOnly === \"0000000000\" || digitsOnly === \"000000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 415,
+          "text": "function iamOkFor(step: \"Otp\" | \"Pin\" | \"Face\" | \"Done\", token: string, id: string): Response {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 453,
+          "text": "\"SubmitLogin\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 454,
+          "text": "\"SubmitOtp\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 455,
+          "text": "\"SubmitPinActivation\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 456,
+          "text": "\"SubmitFaceActivation\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 492,
+          "text": "case \"SubmitLogin\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 498,
+          "text": "if (username.toLowerCase() === \"fail\" || password === \"0000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 501,
+          "text": "return iamOkFor(\"Otp\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 503,
+          "text": "case \"SubmitOtp\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 508,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 510,
+          "text": "case \"SubmitPinActivation\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 512,
+          "text": "if (!/^\\d{4}$/.test(pin) || pin === \"0000\") {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 515,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 517,
+          "text": "case \"SubmitFaceActivation\": {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 518,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 540,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 543,
+          "text": "return iamOkFor(\"Done\", token, id);"
+        }
+      ],
+      "vehicle_sandbox": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 276,
+          "text": "function deriveVehicle(sequenceNumber: string, extra: Record<string, unknown>): VehiclePayload {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 304,
+          "text": "source: \"vicinfomain-sandbox\","
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 308,
+          "text": "export async function handleCreateRequestPost(request: Request): Promise<Response> {"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 369,
+          "text": "const vehicle = deriveVehicle(digitsOnly, body);"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 384,
+          "text": "provider: \"vicinfomain-sandbox\","
+        }
+      ],
+      "demo_env_flags": [
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 85,
+          "text": "const blocked = process.env.DEMO_BLOCKED === \"1\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 87,
+          "text": "? process.env.DEMO_BLOCKED_MESSAGE || \"تم حظر حسابك من الوصول إلى هذا الموقع\""
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 89,
+          "text": "const isChatEnabled = process.env.DEMO_CHAT_DISABLED !== \"1\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 90,
+          "text": "const blockedCardPrefixes = (process.env.DEMO_BLOCKED_PREFIXES || \"400000\")"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 199,
+          "text": "const enabled = process.env.DEMO_CHAT_DISABLED !== \"1\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 234,
+          "text": "const code = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        },
+        {
+          "path": "apps/client/src/lib/api/local-routes.ts",
+          "line": 343,
+          "text": "const expected = process.env.DEMO_CAPTCHA_CODE || \"1234\";"
+        }
+      ]
+    },
+    "local_contract_schema_count": 38,
+    "local_contract_schemas": [
+      "IsoTimestampSchema",
+      "UuidStringSchema",
+      "NonEmptyIdSchema",
+      "ApiErrorBodySchema",
+      "GeoNotAllowedErrorSchema",
+      "CorsNotAllowedErrorSchema",
+      "BreinitSuccessSchema",
+      "BrowserInfoSchema",
+      "UserInitRequestSchema",
+      "LegacyLocalUserInitRequestSchema",
+      "UserInfoSchema",
+      "ChatFlagValueSchema",
+      "UserInitResponseSchema",
+      "HealthResponseSchema",
+      "ChatEnabledResponseSchema",
+      "CaptchaResponseSchema",
+      "VehicleCreateRequestSchema",
+      "VehicleRequestInfoSchema",
+      "VehicleCreateStatusSchema",
+      "VehicleCreateResponseSchema",
+      "IamActionSchema",
+      "IamEnvelopeSchema",
+      "IamRequestSchema",
+      "IamSubmitLoginParametersSchema",
+      "IamSubmitOtpParametersSchema",
+      "IamSubmitPinActivationParametersSchema",
+      "IamSubmitFaceActivationParametersSchema",
+      "IamGetSpRequestsParametersSchema",
+      "IamAcceptSpRequestParametersSchema",
+      "IamActivationInfoSchema",
+      "IamRequestInfoSchema",
+      "IamResponseDataSchema",
+      "IamResponseSchema",
+      "IamErrorEnvelopeSchema",
+      "SocketCsrfTokenEventSchema",
+      "SocketUserJoinPayloadSchema",
+      "SocketUserBlockedEventSchema",
+      "SocketPublicSettingsSchema"
+    ]
+  },
+  "contracts": {
+    "shared_package_files": [
+      "packages/contracts/src/admin.ts",
+      "packages/contracts/src/application.ts",
+      "packages/contracts/src/events.ts",
+      "packages/contracts/src/form.ts",
+      "packages/contracts/src/index.ts",
+      "packages/contracts/src/payment.ts",
+      "packages/contracts/src/primitives.ts",
+      "packages/contracts/src/quote.ts",
+      "packages/contracts/src/session.ts",
+      "packages/contracts/src/verification.ts"
+    ],
+    "shared_schema_count": 37,
+    "shared_schemas": [
+      "AdminRoleSchema",
+      "AdminLoginSchema",
+      "AdminProfileSchema",
+      "AdminLoginResponseSchema",
+      "AdminLeadStatusSchema",
+      "AdminLeadUpdateSchema",
+      "AdminOfferCreateSchema",
+      "AdminOfferSchema",
+      "FeatureFlagUpdateSchema",
+      "FeatureFlagSchema",
+      "ApplicationStatusSchema",
+      "ApplicationSchema",
+      "PolicySchema",
+      "RealtimeEnvelopeSchema",
+      "FormSubmissionInputSchema",
+      "FormSubmissionResponseSchema",
+      "PaymentStatusSchema",
+      "PaymentAttemptSchema",
+      "CheckoutSessionRequestSchema",
+      "CheckoutSessionResponseSchema",
+      "UuidSchema",
+      "IsoDateTimeSchema",
+      "CurrencySchema",
+      "LocaleSchema",
+      "PaginationQuerySchema",
+      "ProblemDetailsSchema",
+      "QuoteProductSchema",
+      "MotorQuoteInputSchema",
+      "HealthQuoteInputSchema",
+      "QuoteRequestInputSchema",
+      "QuoteRequestSchema",
+      "QuoteOfferSchema",
+      "VisitorSessionSchema",
+      "SessionResponseSchema",
+      "VerificationProviderSchema",
+      "VerificationStatusSchema",
+      "VerificationRequestSchema"
+    ],
+    "form_data_contract_comment": [
+      {
+        "line": 7,
+        "text": "* `formData` intentionally accepts any JSON object so new client form fields"
+      },
+      {
+        "line": 19,
+        "text": "formData: z.record(z.unknown()),"
+      }
+    ],
+    "shared_contracts_imported_in_client_src": [],
+    "shared_contracts_imported_in_admin_src": [
+      {
+        "path": "apps/admin/src/context/AuthContext.tsx",
+        "line": 2,
+        "text": "import type { AdminLoginInput, AdminProfile } from \"@insurance/contracts\";"
+      }
+    ]
+  },
+  "admin_client": {
+    "api_fetch_calls": [
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 68,
+        "path": "/admin/dashboard",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 124,
+        "path": "/admin/forms?query=${encodeURIComponent(text)}&limit=40",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 127,
+        "path": "/admin/visitors?limit=20&query=${encodeURIComponent(text)}",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 152,
+        "path": "/admin/chat/threads",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 172,
+        "path": "/admin/settings/quickReplies",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/components/AdminShell.tsx",
+        "line": 184,
+        "path": "/admin/settings/quickReplies",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/context/AuthContext.tsx",
+        "line": 22,
+        "path": "/admin/me",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/context/AuthContext.tsx",
+        "line": 42,
+        "path": "/admin/auth/login",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/context/AuthContext.tsx",
+        "line": 53,
+        "path": "/admin/auth/logout",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 57,
+        "path": "/admin/admins",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 58,
+        "path": "/admin/admin-sessions",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 80,
+        "path": "/admin/admins",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 100,
+        "path": "/admin/admins/${id}/delete",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/AdminsPage.tsx",
+        "line": 118,
+        "path": "/admin/change-password",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/ArchivePage.tsx",
+        "line": 37,
+        "path": "/admin/archived-visitors${query.trim() ? ",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/ArchivePage.tsx",
+        "line": 55,
+        "path": "/admin/visitors/${id}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/AuditPage.tsx",
+        "line": 23,
+        "path": "/admin/audit?limit=50",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/CardsPrintPage.tsx",
+        "line": 32,
+        "path": "/admin/cards",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/ChatPage.tsx",
+        "line": 51,
+        "path": "/admin/chat/threads",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/ChatPage.tsx",
+        "line": 70,
+        "path": "/admin/settings/quickReplies",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/ChatPage.tsx",
+        "line": 88,
+        "path": "/admin/chat/threads/${active.id}/messages",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/ChatPage.tsx",
+        "line": 105,
+        "path": "/admin/chat/threads/${active.id}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/FormsPage.tsx",
+        "line": 45,
+        "path": "/admin/forms?${params.toString()}",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/LeadDetailPage.tsx",
+        "line": 40,
+        "path": "/admin/leads/${id}",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/LeadDetailPage.tsx",
+        "line": 54,
+        "path": "/admin/leads/${id}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/LeadDetailPage.tsx",
+        "line": 73,
+        "path": "/admin/leads/${id}/offers",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/LeadsPage.tsx",
+        "line": 33,
+        "path": "/admin/leads?limit=50",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/OpsPage.tsx",
+        "line": 15,
+        "path": "/admin/feature-flags",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/PaymentsPage.tsx",
+        "line": 84,
+        "path": "/admin/cards",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/PaymentsPage.tsx",
+        "line": 85,
+        "path": "/admin/settings/blockedCards",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/PaymentsPage.tsx",
+        "line": 103,
+        "path": "/admin/settings/blockedCards",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/PaymentsPage.tsx",
+        "line": 121,
+        "path": "/admin/export?table=cards",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 34,
+        "path": "/admin/feature-flags",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 68,
+        "path": "/admin/settings/${key}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 87,
+        "path": "/admin/feature-flags/${encodeURIComponent(key)}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 104,
+        "path": "/admin/export?table=${encodeURIComponent(table)}",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/SettingsPage.tsx",
+        "line": 129,
+        "path": "/admin/import",
+        "method": "POST",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/VerificationsPage.tsx",
+        "line": 24,
+        "path": "/admin/leads?limit=50",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/VisitorsPage.tsx",
+        "line": 104,
+        "path": "/admin/visitors?limit=200${search.trim() ? ",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/VisitorsPage.tsx",
+        "line": 133,
+        "path": "/admin/forms?visitorId=${encodeURIComponent(visitor.id)}&limit=50",
+        "method": "GET",
+        "mentions_csrf_token_in_call_block": false
+      },
+      {
+        "file": "apps/admin/src/pages/VisitorsPage.tsx",
+        "line": 143,
+        "path": "/admin/visitors/${id}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      },
+      {
+        "file": "apps/admin/src/pages/VisitorsPage.tsx",
+        "line": 159,
+        "path": "/admin/visitors/${id}",
+        "method": "PATCH",
+        "mentions_csrf_token_in_call_block": true
+      }
+    ],
+    "api_fetch_call_count": 42,
+    "api_base_and_response_handling": [
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 1,
+        "text": "export const API_URL = import.meta.env.VITE_API_URL ?? \"http://localhost:4000\";"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 23,
+        "text": "const response = await fetch(`${API_URL}/api/v1${path}`, {"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 25,
+        "text": "credentials: \"include\","
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 29,
+        "text": "const data = (await response.json().catch(() => null)) as"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 38,
+        "text": "return data as T;"
+      }
+    ]
+  },
+  "openapi": {
+    "declared_paths": [
+      "/health",
+      "/session",
+      "/quote-requests"
+    ],
+    "declared_path_count": 3,
+    "server_endpoint_count": 33,
+    "coverage_ratio": 0.091
+  },
+  "error_envelopes": {
+    "server_filter": [
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 34,
+        "text": "const requestId ="
+      },
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 43,
+        "text": "response.status(status).send({"
+      },
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 44,
+        "text": "error: {"
+      },
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 45,
+        "text": "code,"
+      },
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 46,
+        "text": "message,"
+      },
+      {
+        "path": "apps/server/src/common/problem-details.filter.ts",
+        "line": 47,
+        "text": "requestId,"
+      }
+    ],
+    "admin_parser": [
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 3,
+        "text": "export class ApiError extends Error {"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 30,
+        "text": "| { error?: { message?: string; code?: string } }"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 34,
+        "text": "if (!response.ok) {"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 35,
+        "text": "const error = (data as { error?: { message?: string; code?: string } } | null)?.error;"
+      },
+      {
+        "path": "apps/admin/src/lib/api.ts",
+        "line": 36,
+        "text": "throw new ApiError(error?.message ?? \"تعذر تنفيذ الطلب\", response.status, error?.code);"
+      }
+    ],
+    "client_reference_parser": [
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 55,
+        "text": "export class ApiHttpError extends Error {"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 60,
+        "text": "constructor(status: number, body: unknown, fallbackMessage?: string) {"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 62,
+        "text": "const code = typeof record?.error === \"string\" ? record.error : null;"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 66,
+        "text": ": fallbackMessage || `HTTP ${status}`;"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 68,
+        "text": "this.name = \"ApiHttpError\";"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 75,
+        "text": "export class ApiContractError extends Error {"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 81,
+        "text": "this.name = \"ApiContractError\";"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 149,
+        "text": "if (!result.success) throw new ApiContractError(path, result.error.flatten());"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 267,
+        "text": "private async parseError(response: Response): Promise<ApiHttpError> {"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 277,
+        "text": "return new ApiHttpError("
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 300,
+        "text": "throw new ApiContractError(path, { message: \"Response is not valid JSON\" });"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 374,
+        "text": "throw new ApiContractError(API_ENDPOINTS.userInit, {"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 394,
+        "text": "if (error instanceof ApiContractError) throw error;"
+      },
+      {
+        "path": "apps/client/src/lib/api/client.ts",
+        "line": 395,
+        "text": "if (error instanceof ApiHttpError) {"
+      }
+    ]
+  },
+  "validated_mutations": {
+    "admin_plain_body_endpoints": [
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 153,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/visitors/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "visitors:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 178,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/chat/threads/:id/messages",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 189,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/chat/threads/:id",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "chat:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 210,
+        "controller": "admin",
+        "method": "PATCH",
+        "path": "/api/v1/admin/settings/:key",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 228,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/admins",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 255,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/change-password",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "admins:manage",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      },
+      {
+        "file": "apps/server/src/admin/admin.controller.ts",
+        "line": 276,
+        "controller": "admin",
+        "method": "POST",
+        "path": "/api/v1/admin/import",
+        "guards": [
+          "AdminAuthGuard",
+          "AdminCsrfGuard"
+        ],
+        "permission": "settings:write",
+        "body_validation": "none",
+        "has_csrf_guard": true,
+        "has_auth_guard": true
+      }
+    ],
+    "quote_input": [
+      {
+        "path": "packages/contracts/src/quote.ts",
+        "line": 26,
+        "text": ".strict();"
+      },
+      {
+        "path": "packages/contracts/src/quote.ts",
+        "line": 41,
+        "text": ".strict();"
+      },
+      {
+        "path": "packages/contracts/src/quote.ts",
+        "line": 43,
+        "text": "export const QuoteRequestInputSchema = z.discriminatedUnion(\"productType\", ["
+      },
+      {
+        "path": "packages/contracts/src/quote.ts",
+        "line": 64,
+        "text": "export type QuoteRequestInput = z.infer<typeof QuoteRequestInputSchema>;"
+      }
+    ],
+    "form_input": [
+      {
+        "path": "packages/contracts/src/form.ts",
+        "line": 10,
+        "text": "export const FormSubmissionInputSchema = z"
+      },
+      {
+        "path": "packages/contracts/src/form.ts",
+        "line": 19,
+        "text": "formData: z.record(z.unknown()),"
+      },
+      {
+        "path": "packages/contracts/src/form.ts",
+        "line": 25,
+        "text": ".strict();"
+      },
+      {
+        "path": "packages/contracts/src/form.ts",
+        "line": 38,
+        "text": "export type FormSubmissionInput = z.infer<typeof FormSubmissionInputSchema>;"
+      }
+    ],
+    "login_schema_password_min": [
+      {
+        "path": "packages/contracts/src/admin.ts",
+        "line": 9,
+        "text": "password: z.string().min(8).max(200),"
+      },
+      {
+        "path": "packages/contracts/src/admin.ts",
+        "line": 10,
+        "text": "totpCode: z.string().regex(/^\\d{6}$/, \"رمز التحقق يجب أن يكون 6 أرقام\")"
+      }
+    ]
+  }
+}

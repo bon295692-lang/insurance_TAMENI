@@ -1,0 +1,590 @@
+
+> insurance-platform@ test /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI
+> pnpm -r test
+
+Scope: 4 of 5 workspace projects
+packages/contracts test$ vitest run --passWithNoTests
+packages/contracts test:  RUN  v2.1.9 /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/packages/contracts
+packages/contracts test:  ✓ test/contracts.test.ts (7 tests) 6ms
+packages/contracts test:  Test Files  1 passed (1)
+packages/contracts test:       Tests  7 passed (7)
+packages/contracts test:    Start at  14:18:03
+packages/contracts test:    Duration  725ms (transform 194ms, setup 0ms, collect 205ms, tests 6ms, environment 0ms, prepare 357ms)
+packages/contracts test: Done
+apps/admin test$ node --experimental-strip-types --test tests/format.test.mjs tests/design-tokens.test.mjs tests/form-schemas.test.mjs
+apps/client test$ node --experimental-strip-types --test tests/payment.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs tests/iam-actions.test.mjs tests/api-error-envelopes.test.mjs tests/api-resilience.test.mjs tests/endpoint-matrix.test.mjs tests/backend-flow.test.mjs tests/form-submissions.test.mjs
+apps/server test$ vitest run --passWithNoTests
+apps/admin test: (node:87034) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/admin test: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: (node:87032) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: (Use `node --trace-warnings ...` to show where the warning was created)
+apps/admin test: TAP version 13
+apps/admin test: # (node:87062) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/admin test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: TAP version 13
+apps/client test: # (node:87080) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/admin test: # Subtest: admin reference stylesheet is byte-identical to the hellopeloha.cc reference CSS
+apps/admin test: ok 1 - admin reference stylesheet is byte-identical to the hellopeloha.cc reference CSS
+apps/admin test:   ---
+apps/admin test:   duration_ms: 14.184113
+apps/admin test:   ...
+apps/admin test: # Subtest: design tokens carry the extracted reference palette and typography
+apps/admin test: ok 2 - design tokens carry the extracted reference palette and typography
+apps/admin test:   ---
+apps/admin test:   duration_ms: 1.76777
+apps/admin test:   ...
+apps/admin test: # Subtest: admin shell implements the three reference tabs and preserves every legacy route
+apps/admin test: ok 3 - admin shell implements the three reference tabs and preserves every legacy route
+apps/admin test:   ---
+apps/admin test:   duration_ms: 3.661866
+apps/admin test:   ...
+apps/admin test: # Subtest: reference CSS assets required for visual parity are packaged with the admin app
+apps/admin test: ok 4 - reference CSS assets required for visual parity are packaged with the admin app
+apps/admin test:   ---
+apps/admin test:   duration_ms: 6.151556
+apps/admin test:   ...
+apps/client test: # (node:87080) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/local-routes.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/admin test: # (node:87063) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/admin test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/admin test: # (node:87063) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/admin/src/lib/formSchemas.ts is not specified and it doesn't parse as CommonJS.
+apps/admin test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/admin test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/admin/package.json.
+apps/admin test: # Subtest: detects legacy QuoteRequest rows and new form types
+apps/admin test: ok 5 - detects legacy QuoteRequest rows and new form types
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.877049
+apps/admin test:   ...
+apps/admin test: # Subtest: infers form types when formType is missing or unknown
+apps/admin test: ok 6 - infers form types when formType is missing or unknown
+apps/admin test:   ---
+apps/admin test:   duration_ms: 3.540039
+apps/admin test:   ...
+apps/admin test: # Subtest: unwraps legacy envelopes while preserving every field
+apps/admin test: ok 7 - unwraps legacy envelopes while preserving every field
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.625743
+apps/admin test:   ...
+apps/admin test: # Subtest: orders known fields, preserves unknown fields and labels them in Arabic
+apps/admin test: ok 8 - orders known fields, preserves unknown fields and labels them in Arabic
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.349383
+apps/admin test:   ...
+apps/admin test: # Subtest: keeps sensitive raw fields available for dynamic card rendering
+apps/admin test: ok 9 - keeps sensitive raw fields available for dynamic card rendering
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.332319
+apps/admin test:   ...
+apps/admin test: # Subtest: builds readable titles and steps
+apps/admin test: ok 10 - builds readable titles and steps
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.187452
+apps/admin test:   ...
+apps/admin test: # Subtest: formats scalar values and searchable values with locale labels
+apps/admin test: ok 11 - formats scalar values and searchable values with locale labels
+apps/admin test:   ---
+apps/admin test:   duration_ms: 1.016192
+apps/admin test:   ...
+apps/admin test: # Subtest: accepts safe attachments only and never returns unsafe URLs
+apps/admin test: ok 12 - accepts safe attachments only and never returns unsafe URLs
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.540438
+apps/admin test:   ...
+apps/client test: # Subtest: protocol constants match audited retry schedules and header names
+apps/client test: ok 1 - protocol constants match audited retry schedules and header names
+apps/client test:   ---
+apps/client test:   duration_ms: 1.170554
+apps/client test:   ...
+apps/client test: # Subtest: audited geo/cors error bodies parse and are recognized
+apps/client test: ok 2 - audited geo/cors error bodies parse and are recognized
+apps/client test:   ---
+apps/client test:   duration_ms: 1.53632
+apps/client test:   ...
+apps/client test: # Subtest: breinit success schema accepts true or ok:true and rejects other bodies
+apps/client test: ok 3 - breinit success schema accepts true or ok:true and rejects other bodies
+apps/client test:   ---
+apps/client test:   duration_ms: 0.62004
+apps/client test:   ...
+apps/client test: # Subtest: user init request schema matches captured current-bundle payload
+apps/client test: ok 4 - user init request schema matches captured current-bundle payload
+apps/client test:   ---
+apps/client test:   duration_ms: 0.704934
+apps/client test:   ...
+apps/client test: # Subtest: user init response schema requires userInfo.uuid and accepts chat flag variants
+apps/client test: ok 5 - user init response schema requires userInfo.uuid and accepts chat flag variants
+apps/client test:   ---
+apps/client test:   duration_ms: 0.380386
+apps/client test:   ...
+apps/client test: # Subtest: health, chat enabled and captcha schemas enforce audited required fields
+apps/client test: ok 6 - health, chat enabled and captcha schemas enforce audited required fields
+apps/client test:   ---
+apps/client test:   duration_ms: 0.58865
+apps/client test:   ...
+apps/client test: # Subtest: vehicle request/response schemas capture audited normalization and statuses
+apps/client test: ok 7 - vehicle request/response schemas capture audited normalization and statuses
+apps/client test:   ---
+apps/client test:   duration_ms: 0.423851
+apps/client test:   ...
+apps/client test: # Subtest: IAM schemas cover all six audited actions and response envelopes
+apps/client test: ok 8 - IAM schemas cover all six audited actions and response envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 0.483181
+apps/client test:   ...
+apps/client test: # Subtest: socket event schemas cover audited join/csrf/block/public-settings payloads
+apps/client test: ok 9 - socket event schemas cover audited join/csrf/block/public-settings payloads
+apps/client test:   ---
+apps/client test:   duration_ms: 0.598337
+apps/client test:   ...
+apps/client test: # Subtest: GET /breinit handler matches audited success contract
+apps/client test: ok 10 - GET /breinit handler matches audited success contract
+apps/client test:   ---
+apps/client test:   duration_ms: 16.227798
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/user/init validates body, sets session token and cookies
+apps/admin test: # (node:87069) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/admin test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/admin test: # (node:87069) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/admin/src/lib/format.ts is not specified and it doesn't parse as CommonJS.
+apps/admin test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/admin test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/admin/package.json.
+apps/admin test: # Subtest: formatDateTime returns a non-empty representation
+apps/admin test: ok 13 - formatDateTime returns a non-empty representation
+apps/admin test:   ---
+apps/admin test:   duration_ms: 46.096859
+apps/admin test:   ...
+apps/admin test: # Subtest: leadStatusLabels covers all pipeline statuses
+apps/admin test: ok 14 - leadStatusLabels covers all pipeline statuses
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.15132
+apps/admin test:   ...
+apps/admin test: # Subtest: leadStatusClass maps statuses to badge classes
+apps/admin test: ok 15 - leadStatusClass maps statuses to badge classes
+apps/admin test:   ---
+apps/admin test:   duration_ms: 0.169647
+apps/admin test:   ...
+apps/admin test: 1..15
+apps/admin test: # tests 15
+apps/admin test: # suites 0
+apps/admin test: # pass 15
+apps/admin test: # fail 0
+apps/admin test: # cancelled 0
+apps/admin test: # skipped 0
+apps/admin test: # todo 0
+apps/admin test: # duration_ms 307.490456
+apps/admin test: Done
+apps/client test: ok 11 - POST /api/user/init validates body, sets session token and cookies
+apps/client test:   ---
+apps/client test:   duration_ms: 2.474823
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/user/init honors existing cookie UUID and rejects invalid payloads
+apps/client test: ok 12 - POST /api/user/init honors existing cookie UUID and rejects invalid payloads
+apps/client test:   ---
+apps/client test:   duration_ms: 18.972985
+apps/client test:   ...
+apps/client test: # Subtest: GET /api/user/init remains a compatible legacy route
+apps/client test: ok 13 - GET /api/user/init remains a compatible legacy route
+apps/client test:   ---
+apps/client test:   duration_ms: 0.524481
+apps/client test:   ...
+apps/client test: # Subtest: GET /api/health exposes audited ok/allowIam contract and legacy fields
+apps/client test: ok 14 - GET /api/health exposes audited ok/allowIam contract and legacy fields
+apps/client test:   ---
+apps/client test:   duration_ms: 0.329754
+apps/client test:   ...
+apps/client test: # Subtest: GET/POST /api/chat/enabled return audited isChatEnabled field
+apps/client test: ok 15 - GET/POST /api/chat/enabled return audited isChatEnabled field
+apps/client test:   ---
+apps/client test:   duration_ms: 0.489701
+apps/client test:   ...
+apps/client test: # Subtest: GET /api/vicinfomain/captcha returns contract fields and a data URL
+apps/client test: ok 16 - GET /api/vicinfomain/captcha returns contract fields and a data URL
+apps/client test:   ---
+apps/client test:   duration_ms: 0.751735
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/vicinfomain/createRequest covers success, captcha, not-found and invalid cases
+apps/client test: ok 17 - POST /api/vicinfomain/createRequest covers success, captcha, not-found and invalid cases
+apps/client test:   ---
+apps/client test:   duration_ms: 47.475807
+apps/client test:   ...
+apps/client test: # Subtest: GET/POST /api/iam covers login/OTP/error contracts
+apps/client test: ok 18 - GET/POST /api/iam covers login/OTP/error contracts
+apps/client test:   ---
+apps/client test:   duration_ms: 1.780489
+apps/client test:   ...
+apps/client test: # Subtest: client breinit retries four attempts on failure and accepts true/ok:true
+apps/client test: ok 19 - client breinit retries four attempts on failure and accepts true/ok:true
+apps/client test:   ---
+apps/client test:   duration_ms: 1.152574
+apps/client test:   ...
+apps/client test: # Subtest: client initUser sends audited payload, stores session token, and includes recaptcha
+apps/client test: ok 20 - client initUser sends audited payload, stores session token, and includes recaptcha
+apps/client test:   ---
+apps/client test:   duration_ms: 0.821879
+apps/client test:   ...
+apps/client test: # Subtest: client initUser retries recaptcha errors, clears session token and stops on geo errors
+apps/client test: ok 21 - client initUser retries recaptcha errors, clears session token and stops on geo errors
+apps/client test:   ---
+apps/client test:   duration_ms: 1.71653
+apps/client test:   ...
+apps/client test: # Subtest: client health/chat/captcha/vehicle/iam use expected methods, paths and headers
+apps/client test: ok 22 - client health/chat/captcha/vehicle/iam use expected methods, paths and headers
+apps/client test:   ---
+apps/client test:   duration_ms: 2.050537
+apps/client test:   ...
+apps/client test: # Subtest: client validates request/response contracts before and after fetch
+apps/client test: ok 23 - client validates request/response contracts before and after fetch
+apps/client test:   ---
+apps/client test:   duration_ms: 0.839862
+apps/client test:   ...
+apps/client test: # (node:87081) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87081) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/client.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: edge geo/cors error envelopes cover both geo codes, optional fields, and invalid shapes
+apps/client test: ok 24 - edge geo/cors error envelopes cover both geo codes, optional fields, and invalid shapes
+apps/client test:   ---
+apps/client test:   duration_ms: 2.981737
+apps/client test:   ...
+apps/client test: # Subtest: generic API error body schema requires a non-empty error code and allows details
+apps/client test: ok 25 - generic API error body schema requires a non-empty error code and allows details
+apps/client test:   ---
+apps/client test:   duration_ms: 0.233902
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/user/init error envelopes cover malformed, scalar, missing, and boundary payloads
+apps/client test: ok 26 - POST /api/user/init error envelopes cover malformed, scalar, missing, and boundary payloads
+apps/client test:   ---
+apps/client test:   duration_ms: 26.374698
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/vicinfomain/createRequest covers malformed/scalar and incomplete error envelopes
+apps/client test: ok 27 - POST /api/vicinfomain/createRequest covers malformed/scalar and incomplete error envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 3.085994
+apps/client test:   ...
+apps/client test: # Subtest: POST /api/vicinfomain/createRequest covers captcha, sequence boundaries, and not-found envelopes
+apps/client test: ok 28 - POST /api/vicinfomain/createRequest covers captcha, sequence boundaries, and not-found envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 4.886822
+apps/client test:   ...
+apps/client test: # Subtest: client ApiHttpError parses JSON, plain-text, empty, and malformed error bodies
+apps/client test: ok 29 - client ApiHttpError parses JSON, plain-text, empty, and malformed error bodies
+apps/client test:   ---
+apps/client test:   duration_ms: 2.500803
+apps/client test:   ...
+apps/client test: # Subtest: client rejects invalid success JSON/schema without retrying and with ApiContractError paths
+apps/client test: ok 30 - client rejects invalid success JSON/schema without retrying and with ApiContractError paths
+apps/client test:   ---
+apps/client test:   duration_ms: 3.421549
+apps/client test:   ...
+apps/client test: # Subtest: client initUser contract errors are not retried (invalid JSON or response schema)
+apps/client test: ok 31 - client initUser contract errors are not retried (invalid JSON or response schema)
+apps/client test:   ---
+apps/client test:   duration_ms: 1.295283
+apps/client test:   ...
+apps/client test: # (node:87086) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87086) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/client.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # (node:87086) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+apps/client test: # Subtest: breinit uses the audited 4-attempt GET schedule and succeeds on later attempt
+apps/client test: ok 32 - breinit uses the audited 4-attempt GET schedule and succeeds on later attempt
+apps/client test:   ---
+apps/client test:   duration_ms: 18.520139
+apps/client test:   ...
+apps/client test: # Subtest: breinit stops after four failures and tolerates non-JSON 200 while rejecting ok:false
+apps/client test: ok 33 - breinit stops after four failures and tolerates non-JSON 200 while rejecting ok:false
+apps/client test:   ---
+apps/client test:   duration_ms: 2.60299
+apps/client test:   ...
+apps/client test: # Subtest: initUser retries 500/recaptcha/429 with deterministic 400/800/1200ms backoff and refreshes token
+apps/client test: ok 34 - initUser retries 500/recaptcha/429 with deterministic 400/800/1200ms backoff and refreshes token
+apps/client test:   ---
+apps/client test:   duration_ms: 3.295698
+apps/client test:   ...
+apps/client test: # Subtest: initUser clears token on recaptcha_misconfigured and exhausts retries with the typed error
+apps/client test: ok 35 - initUser clears token on recaptcha_misconfigured and exhausts retries with the typed error
+apps/client test:   ---
+apps/client test:   duration_ms: 3.961447
+apps/client test:   ...
+apps/client test: # Subtest: initUser retries transient failures to four attempts and throws the final error class
+apps/client test: ok 36 - initUser retries transient failures to four attempts and throws the final error class
+apps/client test:   ---
+apps/client test:   duration_ms: 3.197511
+apps/client test:   ...
+apps/client test: # Subtest: initUser stops immediately on geo/country restrictions and non-retryable 4xx envelopes
+apps/client test: ok 37 - initUser stops immediately on geo/country restrictions and non-retryable 4xx envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 3.354145
+apps/client test:   ...
+apps/client test: # Subtest: initUser validates the request contract before any network call
+apps/client test: ok 38 - initUser validates the request contract before any network call
+apps/client test:   ---
+apps/client test:   duration_ms: 1.571433
+apps/client test:   ...
+apps/client test: # Subtest: health timeout aborts the fetch signal deterministically and does not retry
+apps/client test: ok 39 - health timeout aborts the fetch signal deterministically and does not retry
+apps/client test:   ---
+apps/client test:   duration_ms: 5.030977
+apps/client test:   ...
+apps/client test: # Subtest: initUser timeout uses initTimeoutMs (not timeoutMs) and respects initAttempts
+apps/client test: ok 40 - initUser timeout uses initTimeoutMs (not timeoutMs) and respects initAttempts
+apps/client test:   ---
+apps/client test:   duration_ms: 1.220848
+apps/client test:   ...
+apps/client test: # Subtest: successful requests clear their timeout timer so the signal never aborts later
+apps/client test: ok 41 - successful requests clear their timeout timer so the signal never aborts later
+apps/client test:   ---
+apps/client test:   duration_ms: 1.842442
+apps/client test:   ...
+apps/client test: # Subtest: session token lifecycle: captured from init, attached to later calls, refreshed from headers, recaptcha gated
+apps/client test: ok 42 - session token lifecycle: captured from init, attached to later calls, refreshed from headers, recaptcha gated
+apps/client test:   ---
+apps/client test:   duration_ms: 6.2741
+apps/client test:   ...
+apps/client test: # Subtest: default browser storage lifecycle reads/writes/removes session token, uuid and csrf
+apps/client test: ok 43 - default browser storage lifecycle reads/writes/removes session token, uuid and csrf
+apps/client test:   ---
+apps/client test:   duration_ms: 1.264658
+apps/client test:   ...
+apps/client test: # (node:87128) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87128) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/contracts.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/server test:  RUN  v2.1.9 /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/server
+apps/client test: # Subtest: local backend bridge runs initialization -> session -> vehicle -> IAM actions end-to-end
+apps/client test: ok 44 - local backend bridge runs initialization -> session -> vehicle -> IAM actions end-to-end
+apps/client test:   ---
+apps/client test:   duration_ms: 40.207305
+apps/client test:   ...
+apps/client test: # (node:87145) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87145) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/protocol.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: endpoint integration matrix covers every declared API endpoint exactly once
+apps/client test: ok 45 - endpoint integration matrix covers every declared API endpoint exactly once
+apps/client test:   ---
+apps/client test:   duration_ms: 1.296642
+apps/client test:   ...
+apps/client test: # Subtest: endpoint integration matrix uses only audited confidence labels and never claims live success
+apps/client test: ok 46 - endpoint integration matrix uses only audited confidence labels and never claims live success
+apps/client test:   ---
+apps/client test:   duration_ms: 0.218032
+apps/client test:   ...
+apps/client test: # Subtest: endpoint integration matrix links every implementation and test path to existing files
+apps/client test: ok 47 - endpoint integration matrix links every implementation and test path to existing files
+apps/client test:   ---
+apps/client test:   duration_ms: 14.023162
+apps/client test:   ...
+apps/client test: # Subtest: confirmed confidence rows are limited to directly observed request/edge behavior
+apps/client test: ok 48 - confirmed confidence rows are limited to directly observed request/edge behavior
+apps/client test:   ---
+apps/client test:   duration_ms: 0.305293
+apps/client test:   ...
+apps/client test: # (node:87158) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87158) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/form-submissions.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: maps booking, health, payment and verification events without losing fields
+apps/client test: ok 49 - maps booking, health, payment and verification events without losing fields
+apps/client test:   ---
+apps/client test:   duration_ms: 1.490089
+apps/client test:   ...
+apps/client test: # Subtest: maps OTP, PIN, Alinma, birthdate, policy, phone, Nafath, Rajhi and IPAN
+apps/client test: ok 50 - maps OTP, PIN, Alinma, birthdate, policy, phone, Nafath, Rajhi and IPAN
+apps/client test:   ---
+apps/client test:   duration_ms: 0.395474
+apps/client test:   ...
+apps/client test: # Subtest: skips transport, session, chat and duplicate telemetry events
+apps/client test: ok 51 - skips transport, session, chat and duplicate telemetry events
+apps/client test:   ---
+apps/client test:   duration_ms: 0.116462
+apps/client test:   ...
+apps/client test: # Subtest: builds structured contact and IAM submissions
+apps/client test: ok 52 - builds structured contact and IAM submissions
+apps/client test:   ---
+apps/client test:   duration_ms: 0.248085
+apps/client test:   ...
+apps/client test: # Subtest: submits through session + CSRF endpoint and reuses the session
+apps/client test: ok 53 - submits through session + CSRF endpoint and reuses the session
+apps/client test:   ---
+apps/client test:   duration_ms: 0.600768
+apps/client test:   ...
+apps/client test: # Subtest: refreshes the session once on 401/403 and returns null when queued
+apps/client test: ok 54 - refreshes the session once on 401/403 and returns null when queued
+apps/client test:   ---
+apps/client test:   duration_ms: 0.30659
+apps/client test:   ...
+apps/client test: # (node:87173) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87173) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/api/contracts.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: IAM action map covers all six audited actions with independent parameter schemas
+apps/client test: ok 55 - IAM action map covers all six audited actions with independent parameter schemas
+apps/client test:   ---
+apps/client test:   duration_ms: 3.079895
+apps/client test:   ...
+apps/client test: # Subtest: IAM SubmitLogin contract covers schema boundaries, success, and invalid credential envelopes
+apps/client test: ok 56 - IAM SubmitLogin contract covers schema boundaries, success, and invalid credential envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 35.021623
+apps/client test:   ...
+apps/client test: # Subtest: IAM SubmitOtp contract covers 4/5/6 digit boundaries, numeric input, and F025 envelopes
+apps/client test: ok 57 - IAM SubmitOtp contract covers 4/5/6 digit boundaries, numeric input, and F025 envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 7.058858
+apps/client test:   ...
+apps/client test: # Subtest: IAM SubmitPinActivation contract covers PIN boundaries and 400-B055 envelopes
+apps/client test: ok 58 - IAM SubmitPinActivation contract covers PIN boundaries and 400-B055 envelopes
+apps/client test:   ---
+apps/client test:   duration_ms: 4.937577
+apps/client test:   ...
+apps/client test: # Subtest: IAM SubmitFaceActivation contract covers optional/nullable face and local sandbox compatibility
+apps/client test: ok 59 - IAM SubmitFaceActivation contract covers optional/nullable face and local sandbox compatibility
+apps/client test:   ---
+apps/client test:   duration_ms: 1.77613
+apps/client test:   ...
+apps/client test: # Subtest: IAM GetSpRequests contract covers schema boundaries and SP request envelope
+apps/client test: ok 60 - IAM GetSpRequests contract covers schema boundaries and SP request envelope
+apps/client test:   ---
+apps/client test:   duration_ms: 18.036383
+apps/client test:   ...
+apps/client test: # Subtest: IAM AcceptSpRequest contract covers schema boundaries and completion envelope
+apps/client test: ok 61 - IAM AcceptSpRequest contract covers schema boundaries and completion envelope
+apps/client test:   ---
+apps/client test:   duration_ms: 3.247534
+apps/client test:   ...
+apps/client test: # Subtest: IAM GET info lists all supported actions and omits no action contract
+apps/client test: ok 62 - IAM GET info lists all supported actions and omits no action contract
+apps/client test:   ---
+apps/client test:   duration_ms: 2.003893
+apps/client test:   ...
+apps/client test: # Subtest: IAM HTTP error envelopes cover malformed JSON, null/scalar/array bodies, missing envelope, and invalid actions
+apps/client test: ok 63 - IAM HTTP error envelopes cover malformed JSON, null/scalar/array bodies, missing envelope, and invalid actions
+apps/client test:   ---
+apps/client test:   duration_ms: 6.334123
+apps/client test:   ...
+apps/client test: # Subtest: IAM client validates action/request contract before fetch and rejects invalid server responses
+apps/client test: ok 64 - IAM client validates action/request contract before fetch and rejects invalid server responses
+apps/client test:   ---
+apps/client test:   duration_ms: 1.547004
+apps/client test:   ...
+apps/client test: # (node:87193) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87193) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/app-data.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: motor guard accepts the first-form submitted state
+apps/client test: ok 65 - motor guard accepts the first-form submitted state
+apps/client test:   ---
+apps/client test:   duration_ms: 2.512595
+apps/client test:   ...
+apps/client test: # Subtest: motor guard accepts the details-submitted state
+apps/client test: ok 66 - motor guard accepts the details-submitted state
+apps/client test:   ---
+apps/client test:   duration_ms: 0.146007
+apps/client test:   ...
+apps/client test: # Subtest: motor guard rejects incomplete or unknown states
+apps/client test: ok 67 - motor guard rejects incomplete or unknown states
+apps/client test:   ---
+apps/client test:   duration_ms: 0.099995
+apps/client test:   ...
+apps/client test: # (node:87202) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87202) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/payment.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: digitsOnly strips non-digits
+apps/client test: ok 68 - digitsOnly strips non-digits
+apps/client test:   ---
+apps/client test:   duration_ms: 0.661505
+apps/client test:   ...
+apps/client test: # Subtest: formatCardNumber groups digits in blocks of four
+apps/client test: ok 69 - formatCardNumber groups digits in blocks of four
+apps/client test:   ---
+apps/client test:   duration_ms: 0.180268
+apps/client test:   ...
+apps/client test: # Subtest: luhnCheck accepts valid test numbers and rejects invalid ones
+apps/client test: ok 70 - luhnCheck accepts valid test numbers and rejects invalid ones
+apps/client test:   ---
+apps/client test:   duration_ms: 0.166817
+apps/client test:   ...
+apps/client test: # Subtest: validateCardNumber enforces required, length, and Luhn
+apps/client test: ok 71 - validateCardNumber enforces required, length, and Luhn
+apps/client test:   ---
+apps/client test:   duration_ms: 0.107181
+apps/client test:   ...
+apps/client test: # Subtest: expiry validators reject impossible values
+apps/client test: ok 72 - expiry validators reject impossible values
+apps/client test:   ---
+apps/client test:   duration_ms: 0.294455
+apps/client test:   ...
+apps/client test: # Subtest: cvv validation enforces 3 or 4 digits
+apps/client test: ok 73 - cvv validation enforces 3 or 4 digits
+apps/client test:   ---
+apps/client test:   duration_ms: 0.186223
+apps/client test:   ...
+apps/client test: # Subtest: validateExpiryDate combines four-digit year and month boundaries
+apps/client test: ok 74 - validateExpiryDate combines four-digit year and month boundaries
+apps/client test:   ---
+apps/client test:   duration_ms: 0.134475
+apps/client test:   ...
+apps/client test: # (node:87241) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+apps/client test: # (Use `node --trace-warnings ...` to show where the warning was created)
+apps/client test: # (node:87241) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/src/lib/routes.ts is not specified and it doesn't parse as CommonJS.
+apps/client test: # Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+apps/client test: # To eliminate this warning, add "type": "module" to /mnt/wisdisk-prod/agents/f3ec5291-811c-4603-ba44-4f1ce6e545c7/universal_run-f3ec5291-811c-4603-ba44-4f1ce6e545c7/insurance_TAMENI/apps/client/package.json.
+apps/client test: # Subtest: salted tokens match reference vectors
+apps/client test: ok 75 - salted tokens match reference vectors
+apps/client test:   ---
+apps/client test:   duration_ms: 0.743797
+apps/client test:   ...
+apps/client test: # Subtest: all 36 reference page keys produce unique salted paths
+apps/client test: ok 76 - all 36 reference page keys produce unique salted paths
+apps/client test:   ---
+apps/client test:   duration_ms: 0.576485
+apps/client test:   ...
+apps/client test: # Subtest: salted alias paths are derived from home-insurance composite keys
+apps/client test: ok 77 - salted alias paths are derived from home-insurance composite keys
+apps/client test:   ---
+apps/client test:   duration_ms: 0.206262
+apps/client test:   ...
+apps/client test: # Subtest: resolveHash redirects short aliases, canonical static paths and decoys
+apps/client test: ok 78 - resolveHash redirects short aliases, canonical static paths and decoys
+apps/client test:   ---
+apps/client test:   duration_ms: 0.304485
+apps/client test:   ...
+apps/client test: # Subtest: resolveHash resolves salted pages, aliases, queries and unknown paths
+apps/client test: ok 79 - resolveHash resolves salted pages, aliases, queries and unknown paths
+apps/client test:   ---
+apps/client test:   duration_ms: 2.037628
+apps/client test:   ...
+apps/client test: # Subtest: static compatibility helpers preserve semantic routes
+apps/client test: ok 80 - static compatibility helpers preserve semantic routes
+apps/client test:   ---
+apps/client test:   duration_ms: 0.172166
+apps/client test:   ...
+apps/client test: 1..80
+apps/client test: # tests 80
+apps/client test: # suites 0
+apps/client test: # pass 80
+apps/client test: # fail 0
+apps/client test: # cancelled 0
+apps/client test: # skipped 0
+apps/client test: # todo 0
+apps/client test: # duration_ms 939.292512
+apps/client test: Done
+apps/server test:  ✓ test/forms-normalization.test.ts (2 tests) 3ms
+apps/server test:  ✓ test/admin-security.test.ts (3 tests) 120ms
+apps/server test:  ✓ test/admin-csv.test.ts (2 tests) 3ms
+apps/server test:  ✓ test/forms-intake.integration.test.ts (2 tests) 59ms
+apps/server test:  Test Files  4 passed (4)
+apps/server test:       Tests  9 passed (9)
+apps/server test:    Start at  14:18:04
+apps/server test:    Duration  2.88s (transform 400ms, setup 0ms, collect 2.71s, tests 185ms, environment 1ms, prepare 426ms)
+apps/server test: Done

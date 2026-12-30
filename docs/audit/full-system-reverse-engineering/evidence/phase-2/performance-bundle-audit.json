@@ -1,0 +1,518 @@
+{
+  "build": {
+    "command": "pnpm build",
+    "exit_code": 0,
+    "output_log": "evidence/phase-2/build-output.log",
+    "output_log_sha256": "fc1d04194052f7f9ebbc43be2f354863dd305150e17b6a0a35c6119876b588cc",
+    "warnings": [
+      "admin reference CSS references missing public assets /assets/motor_bg_ar.png and /assets/smecover.png (unresolved at Vite build time; not present in apps/admin/public/assets)",
+      "Vite config loaded as CommonJS/ESM experimental warning"
+    ],
+    "unresolved_asset_reference_count": 2
+  },
+  "client": {
+    "next_version": "15.4.6",
+    "route_first_load_js": [
+      {
+        "route": "/",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/_not-found",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/[...slug]",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/account",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/api/chat/enabled",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/api/health",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/api/iam",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/api/user/init",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/api/vicinfomain/captcha",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/api/vicinfomain/createRequest",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/breinit",
+        "first_load_js": "100kB"
+      },
+      {
+        "route": "/checkout",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/insurance/health",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/insurance/motor",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/legal/privacy",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/payment/return",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/quote/health",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/quote/motor",
+        "first_load_js": "237kB"
+      },
+      {
+        "route": "/status/[ref]",
+        "first_load_js": "144kB"
+      },
+      {
+        "route": "/support",
+        "first_load_js": "237kB"
+      }
+    ],
+    "route_first_load_js_count": 20,
+    "shared_first_load_js": "100kB",
+    "built_css_assets": [
+      {
+        "path": "apps/client/.next/static/css/f2a8f01f12ad7b69.css",
+        "bytes": 163370,
+        "gzip_bytes": 33006
+      }
+    ],
+    "largest_js_chunks": [
+      {
+        "path": "apps/client/.next/static/chunks/466-0d3421f9c96bb714.js",
+        "bytes": 420498,
+        "gzip_bytes": 92540
+      },
+      {
+        "path": "apps/client/.next/static/chunks/framework-783f565f5744a7ae.js",
+        "bytes": 182720,
+        "gzip_bytes": 57597
+      },
+      {
+        "path": "apps/client/.next/static/chunks/fb521855-360f788827d72256.js",
+        "bytes": 172728,
+        "gzip_bytes": 54131
+      },
+      {
+        "path": "apps/client/.next/static/chunks/274-afa05ab8e0973f79.js",
+        "bytes": 165692,
+        "gzip_bytes": 44108
+      },
+      {
+        "path": "apps/client/.next/static/chunks/main-6da83002e4da6ca5.js",
+        "bytes": 117562,
+        "gzip_bytes": 33420
+      },
+      {
+        "path": "apps/client/.next/static/chunks/polyfills-42372ed130431b0a.js",
+        "bytes": 112594,
+        "gzip_bytes": 39373
+      },
+      {
+        "path": "apps/client/.next/static/chunks/657-8aea6f7d5ab3c040.js",
+        "bytes": 89712,
+        "gzip_bytes": 26748
+      },
+      {
+        "path": "apps/client/.next/static/chunks/357-7155ddd16c473dc2.js",
+        "bytes": 60296,
+        "gzip_bytes": 14235
+      },
+      {
+        "path": "apps/client/.next/static/chunks/app/layout-95fdd135d5dba6be.js",
+        "bytes": 14209,
+        "gzip_bytes": 4663
+      },
+      {
+        "path": "apps/client/.next/static/chunks/565-fae1ac334d424e7b.js",
+        "bytes": 8494,
+        "gzip_bytes": 3363
+      },
+      {
+        "path": "apps/client/.next/static/chunks/660-7dae695ce65d78cf.js",
+        "bytes": 6980,
+        "gzip_bytes": 2177
+      },
+      {
+        "path": "apps/client/.next/static/chunks/webpack-f10db5eeef251b15.js",
+        "bytes": 3403,
+        "gzip_bytes": 1693
+      }
+    ],
+    "source_css": {
+      "path": "apps/client/src/app/globals.css",
+      "bytes": 235143,
+      "lines": 10748,
+      "sha256": "f75b48c9fbcacbf1ad501eaa4ffc3b7d464a6694c46ff3c579a9ce5277f2adf5"
+    },
+    "source_context": {
+      "page_renderer": {
+        "path": "apps/client/src/views/PageRenderer.tsx",
+        "bytes": 4510,
+        "lines": 133,
+        "sha256": "83bd4e5a49cb489dfc90a6ffffd734dac39b571e679f1cc09bbe086efb20be1f"
+      },
+      "page_renderer_static_import_lines": [
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 5,
+          "text": "import { IpanPage } from \"@/views/IpanPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 6,
+          "text": "import { AccountPage } from \"@/views/AccountPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 7,
+          "text": "import { AlinmaPage } from \"@/views/AlinmaPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 8,
+          "text": "import { BankTransferPage } from \"@/views/BankTransferPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 9,
+          "text": "import { BirthdatePage } from \"@/views/BirthdatePage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 10,
+          "text": "import { CardBlockedPage } from \"@/views/CardBlockedPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 11,
+          "text": "import { CheckoutPage } from \"@/views/CheckoutPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 12,
+          "text": "import { DetailsPage } from \"@/views/DetailsPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 13,
+          "text": "import { EditBookingPage } from \"@/views/EditBookingPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 14,
+          "text": "import { HealthStep1Page } from \"@/views/HealthStep1Page\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 15,
+          "text": "import { HealthStep2Page } from \"@/views/HealthStep2Page\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 16,
+          "text": "import { HealthStep3Page } from \"@/views/HealthStep3Page\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 17,
+          "text": "import { HealthStep4Page } from \"@/views/HealthStep4Page\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 18,
+          "text": "import { HomePage } from \"@/views/HomePage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 19,
+          "text": "import { LoginFlowPage } from \"@/views/LoginFlowPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 20,
+          "text": "import { NafathFacePage, NafathLinkingPage, NafathLoginPage, NafathOtpPage } from \"@/views/NafathPages\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 21,
+          "text": "import { OtpErrorPage } from \"@/views/OtpErrorPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 22,
+          "text": "import { OtpPage } from \"@/views/OtpPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 23,
+          "text": "import { PaymentPage } from \"@/views/PaymentPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 24,
+          "text": "import { PaymentSuccessPage } from \"@/views/PaymentSuccessPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 33,
+          "text": "import { PinuPage } from \"@/views/PinuPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 34,
+          "text": "import { PlusServicePage } from \"@/views/PlusServicePage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 35,
+          "text": "import { PrivacyPage } from \"@/views/PrivacyPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 36,
+          "text": "import { HealthProductPage, MotorProductPage } from \"@/views/ProductPages\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 37,
+          "text": "import { RajhiLoginPage } from \"@/views/RajhiLoginPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 38,
+          "text": "import { ServicePage } from \"@/views/ServicePage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 39,
+          "text": "import { StatusPage } from \"@/views/StatusPage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 40,
+          "text": "import { SuccessMessagePage } from \"@/views/SuccessMessagePage\";"
+        },
+        {
+          "path": "apps/client/src/views/PageRenderer.tsx",
+          "line": 41,
+          "text": "import { SupportPage } from \"@/views/SupportPage\";"
+        }
+      ],
+      "mock_data": {
+        "path": "apps/client/src/lib/mock-data.ts",
+        "bytes": 50513,
+        "lines": 1436,
+        "sha256": "f74570a85c5fb2b6897b3039136a66fc63bdb966890ac9388e51fc2f552ddd34"
+      },
+      "app_provider": {
+        "path": "apps/client/src/components/providers/AppProvider.tsx",
+        "bytes": 23788,
+        "lines": 725,
+        "sha256": "45c91ed8bb5756405b037c48e7b46fd7a28855ee1507b66520c36ece8992b0d8"
+      },
+      "use_client_files": 38,
+      "img_tags": 65,
+      "next_image_imports": []
+    },
+    "performance_notes": [
+      "All 32 view components are statically imported by PageRenderer; the same 237 kB First Load JS is reported for /, /[...slug], /account, /checkout, /insurance/motor, /insurance/health, /legal/privacy, /payment/return, /quote/health, /quote/motor, /support.",
+      "global 235,143-byte source CSS is imported in root layout; built CSS asset is 163,370 bytes (33,006 gzip).",
+      "mock-data.ts (1,436 lines) is imported by 16 client view files; no route-level dynamic imports observed.",
+      "65 <img> tags in client TSX; no next/image imports; external Google Fonts links in root layout."
+    ]
+  },
+  "admin": {
+    "dist_assets": [
+      {
+        "path": "apps/admin/dist/assets/index-CRw9080m.js",
+        "bytes": 363188,
+        "gzip_bytes": 104956
+      },
+      {
+        "path": "apps/admin/dist/assets/index-DipIYGji.css",
+        "bytes": 211407,
+        "gzip_bytes": 39198
+      }
+    ],
+    "source_css": [
+      {
+        "path": "apps/admin/src/reference.css",
+        "bytes": 177035,
+        "lines": 1,
+        "sha256": "0d9ed8d335e8f1ecdb327de3b4476292671dd56d87516223a74435d2147a8a72"
+      },
+      {
+        "path": "apps/admin/src/admin-theme.css",
+        "bytes": 28931,
+        "lines": 568,
+        "sha256": "d5e86df84db4986411fc67e25fdb8bfae0e6280c6bd35219c757a0cf794701a7"
+      },
+      {
+        "path": "apps/admin/src/styles.css",
+        "bytes": 1393,
+        "lines": 53,
+        "sha256": "4cda4824eaf996637e99dc8c9d52d0d57adf6ec95119618127e11b50c5c704af"
+      }
+    ],
+    "all_pages_eager_imported": [
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 5,
+        "text": "import { AuditPage } from \"./pages/AuditPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 6,
+        "text": "import { DashboardPage } from \"./pages/DashboardPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 7,
+        "text": "import { LeadDetailPage } from \"./pages/LeadDetailPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 8,
+        "text": "import { LeadsPage } from \"./pages/LeadsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 9,
+        "text": "import { LoginPage } from \"./pages/LoginPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 10,
+        "text": "import { NotFoundPage } from \"./pages/NotFoundPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 11,
+        "text": "import { SettingsPage } from \"./pages/SettingsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 12,
+        "text": "import { SpPage } from \"./pages/SpPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 13,
+        "text": "import { PaymentsPage } from \"./pages/PaymentsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 14,
+        "text": "import { VerificationsPage } from \"./pages/VerificationsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 15,
+        "text": "import { ChatPage } from \"./pages/ChatPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 16,
+        "text": "import { AdminsPage } from \"./pages/AdminsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 17,
+        "text": "import { ArchivePage } from \"./pages/ArchivePage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 18,
+        "text": "import { CardsPrintPage } from \"./pages/CardsPrintPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 19,
+        "text": "import { FormsPage } from \"./pages/FormsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 20,
+        "text": "import { VisitorsPage } from \"./pages/VisitorsPage\";"
+      },
+      {
+        "path": "apps/admin/src/App.tsx",
+        "line": 21,
+        "text": "import { OpsPage } from \"./pages/OpsPage\";"
+      }
+    ],
+    "page_component_count": 17,
+    "performance_notes": [
+      "Vite build produces one JS chunk (363,188 bytes / 104,956 gzip) and one CSS chunk (211,407 bytes / 39,198 gzip); all 17 page components are statically imported in App.tsx.",
+      "Three global CSS files are imported by main.tsx: reference.css (177,035 bytes), admin-theme.css (28,931 bytes), styles.css (1,393 bytes)."
+    ]
+  },
+  "server": {
+    "dist_top_files": [
+      {
+        "path": "apps/server/dist/admin/admin.service.js",
+        "bytes": 40974
+      },
+      {
+        "path": "apps/server/dist/admin/admin.service.js.map",
+        "bytes": 35455
+      },
+      {
+        "path": "apps/server/dist/admin/admin.controller.js",
+        "bytes": 18500
+      },
+      {
+        "path": "apps/server/dist/admin/admin.controller.js.map",
+        "bytes": 9975
+      },
+      {
+        "path": "apps/server/dist/forms/normalization.js",
+        "bytes": 4369
+      },
+      {
+        "path": "apps/server/dist/admin/admin.auth.guard.js",
+        "bytes": 4183
+      },
+      {
+        "path": "apps/server/dist/forms/forms.service.js",
+        "bytes": 3965
+      },
+      {
+        "path": "apps/server/dist/forms/normalization.js.map",
+        "bytes": 3560
+      }
+    ],
+    "source_line_count": 2238
+  },
+  "not_verified": [
+    "Core Web Vitals/Lighthouse field or lab measurements not run.",
+    "Runtime memory/caching/CDN behavior not measured; static bundle metrics only."
+  ]
+}
