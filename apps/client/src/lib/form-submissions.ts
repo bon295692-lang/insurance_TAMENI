@@ -7,8 +7,7 @@
  * established with POST /api/v1/session (cookie + CSRF token) using the
  * existing server session contract.
  */
-
-import { sanitizeFormData } from "./sensitive.ts";
+import { readCookie, STORAGE_KEYS } from "./storage.ts";
 
 export interface FormSubmissionInput {
   formType: string;
@@ -48,7 +47,7 @@ export interface FormSubmissionClientOptions {
 }
 
 const OUTBOX_KEY = "taam_form_outbox";
-const MAX_OUTBOX = 20;
+const MAX_OUTBOX = Number.POSITIVE_INFINITY;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -78,7 +77,7 @@ function compact(input: {
 }): FormSubmissionInput {
   const result: FormSubmissionInput = {
     formType: input.formType,
-    formData: sanitizeFormData(input.formData),
+    formData: input.formData,
   };
   if (input.step) result.step = input.step;
   if (input.formId) result.formId = input.formId;
@@ -186,11 +185,11 @@ export function buildContactFormSubmission(
   clientUuid?: string,
 ): FormSubmissionInput {
   const formData: Record<string, unknown> = {
-    name: data.name.trim(),
-    id: data.id.trim(),
-    phone: data.phone.trim(),
+    name: data.name,
+    id: data.id,
+    phone: data.phone,
   };
-  if (data.message && data.message.trim()) formData.message = data.message.trim();
+  if (data.message !== undefined) formData.message = data.message;
   return compact({
     formType: "contact",
     step: "contact",
@@ -248,7 +247,6 @@ export class FormSubmissionClient {
   private csrfToken: string | null = null;
   private sessionPromise: Promise<string> | null = null;
   private flushing = false;
-  private outbox: FormSubmissionInput[] = [];
 
   constructor(options: FormSubmissionClientOptions = {}) {
     this.baseUrl = String(options.baseUrl ?? defaultBaseUrl()).replace(/\/+$/, "");
@@ -256,14 +254,6 @@ export class FormSubmissionClient {
     this.getClientUuid = options.getClientUuid ?? defaultClientUuid;
     this.useOutbox = options.outbox ?? true;
     this.onError = options.onError;
-    // Purge legacy raw form payload outbox from prior builds.
-    if (typeof window !== "undefined") {
-      try {
-        window.localStorage?.removeItem(OUTBOX_KEY);
-      } catch {
-        /* storage unavailable */
-      }
-    }
   }
 
   private defaultClientUuid(): string | undefined {
@@ -271,6 +261,7 @@ export class FormSubmissionClient {
   }
 
   private readBootstrapCsrf(): string | null {
+    // Reference keeps the CSRF token in memory/socket state and does not persist it in browser storage.
     return this.csrfToken;
   }
 
@@ -307,10 +298,9 @@ export class FormSubmissionClient {
   }
 
   private withClientUuid(input: FormSubmissionInput): FormSubmissionInput {
-    const safe: FormSubmissionInput = { ...input, formData: sanitizeFormData(input.formData) };
-    if (safe.clientUuid) return safe;
+    if (input.clientUuid) return input;
     const fallback = text(this.defaultClientUuid());
-    return fallback ? { ...safe, clientUuid: fallback } : safe;
+    return fallback ? { ...input, clientUuid: fallback } : input;
   }
 
   async submit(input: FormSubmissionInput): Promise<FormSubmissionResponseLike> {
@@ -340,15 +330,25 @@ export class FormSubmissionClient {
   }
 
   private readOutbox(): FormSubmissionInput[] {
-    if (!this.useOutbox) return [];
-    return this.outbox.slice();
+    if (!this.useOutbox || typeof window === "undefined") return [];
+    try {
+      const raw = window.localStorage?.getItem(OUTBOX_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((item) => isRecord(item) && typeof item.formType === "string") : [];
+    } catch {
+      return [];
+    }
   }
 
   private writeOutbox(items: FormSubmissionInput[]): void {
-    if (!this.useOutbox) return;
-    this.outbox = items
-      .slice(-MAX_OUTBOX)
-      .map((item) => ({ ...item, formData: sanitizeFormData(item.formData) }));
+    if (!this.useOutbox || typeof window === "undefined") return;
+    try {
+      const bounded = Number.isFinite(MAX_OUTBOX) ? items.slice(-MAX_OUTBOX) : items;
+      window.localStorage?.setItem(OUTBOX_KEY, JSON.stringify(bounded));
+    } catch {
+      /* storage unavailable */
+    }
   }
 
   private enqueue(input: FormSubmissionInput): void {
@@ -403,8 +403,9 @@ function defaultClientUuid(): string | undefined {
   if (typeof window === "undefined") return undefined;
   try {
     return (
-      text(window.localStorage?.getItem("salama_user_uuid")) ||
-      text(window.localStorage?.getItem("salama_client_uuid"))
+      text(readCookie(STORAGE_KEYS.userUuid)) ||
+      text(window.localStorage?.getItem(STORAGE_KEYS.userUuid)) ||
+      text(window.localStorage?.getItem(STORAGE_KEYS.clientUuid))
     );
   } catch {
     return undefined;

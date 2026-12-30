@@ -509,7 +509,7 @@ test("session token lifecycle: captured from init, attached to later calls, refr
   assert.deepEqual(recaptchaActions, ["api_init", "iam_request"]);
 });
 
-test("default browser storage lifecycle reads/writes/removes session token, uuid and csrf", async () => {
+test("default browser storage lifecycle reads/writes/removes session token and uuid, without persisting CSRF", async () => {
   const originalSessionStorage = globalThis.sessionStorage;
   const originalLocalStorage = globalThis.localStorage;
   const makeStorage = () => {
@@ -524,7 +524,6 @@ test("default browser storage lifecycle reads/writes/removes session token, uuid
   const fakeSession = makeStorage();
   const fakeLocal = makeStorage();
   fakeSession.setItem(API_STORAGE_KEYS.sessionToken, "stored-session");
-  fakeSession.setItem("salama_csrf_token", "stored-csrf");
   fakeLocal.setItem(API_STORAGE_KEYS.userUuid, UUID_A);
   Object.defineProperty(globalThis, "sessionStorage", {
     value: fakeSession,
@@ -562,7 +561,7 @@ test("default browser storage lifecycle reads/writes/removes session token, uuid
     assert.equal(fakeSession.getItem(API_STORAGE_KEYS.sessionToken), "refreshed-session");
     assert.equal(seenHeaders[0].headers.get(API_HEADERS.sessionToken), "stored-session");
     assert.equal(seenHeaders[0].headers.get(API_HEADERS.clientUuid), UUID_A);
-    assert.equal(seenHeaders[0].headers.get(API_HEADERS.csrfToken), "stored-csrf");
+    assert.equal(seenHeaders[0].headers.get(API_HEADERS.csrfToken), null);
     await api.health();
     assert.equal(seenHeaders[1].headers.get(API_HEADERS.sessionToken), "refreshed-session");
 

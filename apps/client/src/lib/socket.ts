@@ -1,6 +1,5 @@
 import type { SocketLike } from "./types";
 import { captureSocketEvent } from "./form-submissions";
-import { sanitizeForHistory } from "./sensitive.ts";
 
 type Handler = (payload: any) => void;
 
@@ -18,8 +17,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
  *
  * It keeps identical event names and payload shapes (payment:update, otp:received,
  * form:submitted, payment:action, otp:action, booking:update, ...) so pages can wire
- * their flows exactly as in the reference bundle, while all processing happens
- * locally (no card/OTP data leaves the browser).
+ * their flows exactly as in the reference bundle, while raw payloads are also
+ * persisted to the backend through form-submissions capture.
  */
 export class RealtimeClient implements SocketLike {
   connected = true;
@@ -61,10 +60,9 @@ export class RealtimeClient implements SocketLike {
     this.history.push({
       direction: "in",
       event,
-      payload: sanitizeForHistory(payload),
+      payload,
       at: new Date().toISOString(),
     });
-    if (this.history.length > 200) this.history.shift();
     const handlers = this.listeners.get(event);
     if (!handlers) return;
     for (const handler of Array.from(handlers)) {
@@ -88,10 +86,9 @@ export class RealtimeClient implements SocketLike {
     this.history.push({
       direction: "out",
       event,
-      payload: sanitizeForHistory(payload),
+      payload,
       at: new Date().toISOString(),
     });
-    if (this.history.length > 200) this.history.shift();
     // Persist real form submissions to the backend while keeping local UX simulation.
     void captureSocketEvent(event, payload);
     if (this.emitting) return;

@@ -42,7 +42,7 @@ export function MotorProductPage() {
               <h2 className="text-xl font-extrabold text-slate-900">{card.title}</h2>
               <p className="mt-2 text-sm leading-7 text-slate-500">{card.subtitle}</p>
               <ul className="mt-4 flex-1 space-y-2 text-sm text-slate-700">
-                {card.features.slice(0, 5).map((feature) => (
+                {card.features.map((feature) => (
                   <li key={feature} className="flex items-start gap-2">
                     <CheckCircleIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                     <span>{feature}</span>

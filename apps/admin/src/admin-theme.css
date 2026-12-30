@@ -151,6 +151,15 @@ button { cursor: pointer; }
 .ui-row-main { display: flex; align-items: center; gap: .65rem; min-width: 0; }
 .ui-row-title { font-weight: 600; color: var(--ui-ink); font-size: .875rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-row-sub { color: #6b7280; font-size: .72rem; margin-top: .15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Raw data must never be visually truncated in rows or detail cards. */
+.ui-row-title,
+.ui-row-sub {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .ui-row-meta { font-size: .78rem; color: #4b5563; min-width: 0; overflow-wrap: anywhere; }
 .ui-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: .35rem; flex-wrap: wrap; }
 .ui-row-actions .btn-primary, .ui-row-actions .btn-ghost, .ui-row-actions .ui-btn { padding: .35rem .65rem; font-size: .72rem; min-height: 30px; }
@@ -474,6 +483,19 @@ button { cursor: pointer; }
 .ui-form-raw { margin-top: .75rem; border-top: 1px dashed #e2e8f0; padding-top: .5rem; }
 .ui-form-raw > summary { cursor: pointer; font-size: .72rem; color: #475569; font-weight: 600; padding: .25rem 0; }
 .ui-form-raw[open] > summary { margin-bottom: .45rem; }
+.ui-form-raw-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .85rem;
+  padding: .5rem .75rem;
+  border-bottom: 1px dashed #e2e8f0;
+  color: #475569;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .68rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .ui-form-raw-json {
   margin: 0;
   padding: .7rem;

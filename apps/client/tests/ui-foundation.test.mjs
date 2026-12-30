@@ -130,14 +130,22 @@ test("security headers and privacy defaults are configured", () => {
   assert.equal(layout.includes("no-store"), true);
 
   const storage = readFileSync(path.join(src, "lib/storage.ts"), "utf8");
-  assert.match(storage, /purgeSensitiveStorage/);
-  assert.match(storage, /volatileStorage/);
-  assert.match(storage, /isSensitiveStorageKey/);
-  assert.match(storage, /; Secure/);
+  assert.equal(storage.includes("purgeSensitiveStorage"), false);
+  assert.equal(storage.includes("volatileStorage"), false);
+  assert.equal(storage.includes("isSensitiveStorageKey"), false);
+  assert.match(storage, /window\.localStorage\.setItem/);
+  assert.match(storage, /migrateLegacyStorage/);
+  assert.match(storage, /persistUserProfile/);
+  assert.match(storage, /salama_user_visited/);
+  assert.equal(storage.includes("salama_csrf_token"), false);
+  assert.match(storage, /Path=\/; Max-Age=\$\{maxAge\}; SameSite=Lax/);
+  assert.equal(storage.includes("; Secure"), false);
 
   const localRoutes = readFileSync(path.join(src, "lib/api/local-routes.ts"), "utf8");
-  assert.match(localRoutes, /HttpOnly/);
-  assert.match(localRoutes, /isSecureRequest/);
+  assert.match(localRoutes, /Path=\/; Max-Age=\$\{maxAge\}; SameSite=Lax/);
+  assert.equal(localRoutes.includes("HttpOnly"), false);
+  assert.equal(localRoutes.includes("; Secure"), false);
+  assert.match(localRoutes, /isChatEnabled \? "1" : "0"/);
   assert.match(localRoutes, /isProduction\(\) \? \{\} : \{ hint: code \}/);
   assert.match(localRoutes, /localBypass/);
   assert.match(localRoutes, /csrfToken: randomUUID\(\)/);

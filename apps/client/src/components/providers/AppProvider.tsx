@@ -30,11 +30,15 @@ import { insuranceApi, normalizeChatFlag } from "@/lib/api/client";
 import {
   STORAGE_KEYS,
   getOrCreateUuid,
+  initializePersistentStorage,
+  persistBlockedCardPrefixes,
+  persistFormBlocklistEnabled,
+  persistUserProfile,
   readCookie,
   readJSON,
   readText,
-  purgeSensitiveStorage,
   saveUuid,
+  writeCookie,
   writeJSON,
   writeText,
 } from "@/lib/storage";
@@ -261,8 +265,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addBlocked = useCallback((reason: string, message?: string) => {
     setIsBlocked(true);
     setBlockedMessage(message ?? "تم حظر حسابك من الوصول إلى هذا الموقع");
-    writeText(STORAGE_KEYS.userBlocked, reason);
-    if (message) writeText(STORAGE_KEYS.userBlockedMessage, message);
+    writeCookie(STORAGE_KEYS.userBlocked, reason);
+    const blockedAt = new Date().toISOString();
+    writeCookie(STORAGE_KEYS.userBlockedAt, blockedAt);
+    writeCookie(STORAGE_KEYS.userBlockedReason, reason);
+    if (message) {
+      writeCookie(STORAGE_KEYS.userBlockedMessage, message);
+    }
   }, []);
 
   const markPaymentBlocked = useCallback(
@@ -334,15 +343,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Initialize visitor identity, language, application and chat history on mount.
   useEffect(() => {
     let active = true;
-    // Remove legacy persisted sensitive state before hydrating the app.
-    purgeSensitiveStorage();
+    // Restore/copy legacy browser records to reference keys without deleting anything.
+    initializePersistentStorage();
     try {
       const storedLanguage = (readText("appLanguage") as Language | null) ?? "ar";
       if (storedLanguage === "en" || storedLanguage === "ar") setLanguage(storedLanguage);
-      const storedBlocked = readText(STORAGE_KEYS.userBlocked);
-      if (storedBlocked) {
+      const storedBlocked = readCookie(STORAGE_KEYS.userBlocked) ?? readText(STORAGE_KEYS.userBlocked);
+      if (storedBlocked === "true" || storedBlocked) {
         setIsBlocked(true);
-        setBlockedMessage(readText(STORAGE_KEYS.userBlockedMessage) || "تم حظر حسابك من الوصول إلى هذا الموقع");
+        setBlockedMessage(
+          readCookie(STORAGE_KEYS.userBlockedMessage) ||
+            readText(STORAGE_KEYS.userBlockedMessage) ||
+            "تم حظر حسابك من الوصول إلى هذا الموقع"
+        );
       }
       const storedApp = readJSON<StoredApplication | null>(STORAGE_KEYS.application, null);
       if (storedApp) setApplication(storedApp);
@@ -367,6 +380,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           saveUuid(data.userInfo.uuid, data.userInfo.visitTime);
           const chatFlag =
             data.isChatEnabled === undefined ? data.userInfo.isChatEnabled : data.isChatEnabled;
+          persistUserProfile({
+            ...data.userInfo,
+            isChatEnabled: chatFlag === undefined ? true : normalizeChatFlag(chatFlag),
+          });
           setUserInfo({
             ...data.userInfo,
             isChatEnabled: chatFlag === undefined ? true : normalizeChatFlag(chatFlag),
@@ -376,12 +393,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
         }
         if (Array.isArray(data.blockedCardPrefixes) && data.blockedCardPrefixes.length > 0) {
-          writeJSON(STORAGE_KEYS.blockedCardPrefixes, data.blockedCardPrefixes);
+          persistBlockedCardPrefixes(data.blockedCardPrefixes);
         }
       } catch {
         if (active) {
           setUserInfo(fallback);
           saveUuid(uuid, fallback.visitTime);
+          persistUserProfile(fallback);
           setInitError("تعذر الاتصال بالخدمة. تم تشغيل الوضع المحلي المؤقت.");
         }
       } finally {
@@ -400,7 +418,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!payload || typeof payload.text !== "string") return;
       setChatMessages((prev) => {
         if (prev.some((item) => item.id === payload.id)) return prev;
-        const next = [...prev.slice(-100), payload];
+        const next = [...prev, payload];
         writeJSON(STORAGE_KEYS.chatMessages, next);
         return next;
       });
@@ -411,14 +429,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
     const onHistory = (payload: { messages?: ChatMessage[] }) => {
       if (Array.isArray(payload?.messages) && payload.messages.length > 0) {
-        setChatMessages(payload.messages.slice(-100));
+        setChatMessages(payload.messages);
       }
     };
     socket.on("chat:message", onMessage);
     socket.on("chat:history", onHistory);
+    const onPublicSettings = (payload: { formBlocklistEnabled?: unknown } | null) => {
+      if (payload && typeof payload === "object" && payload.formBlocklistEnabled !== undefined) {
+        persistFormBlocklistEnabled(Boolean(payload.formBlocklistEnabled));
+      }
+    };
+    socket.on("site:publicSettings", onPublicSettings);
     return () => {
       socket.off("chat:message", onMessage);
       socket.off("chat:history", onHistory);
+      socket.off("site:publicSettings", onPublicSettings);
     };
   }, [socket]);
 
@@ -639,20 +664,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sendChatMessage = useCallback(
     (text: string) => {
-      const trimmed = text.trim();
-      if (!trimmed) return;
+      if (!text.trim()) return;
       const message: ChatMessage = {
         id: `client-${Date.now()}`,
         sender: "client",
-        text: trimmed,
+        text,
         createdAt: new Date().toISOString(),
       };
       setChatMessages((prev) => {
-        const next = [...prev.slice(-100), message];
+        const next = [...prev, message];
         writeJSON(STORAGE_KEYS.chatMessages, next);
         return next;
       });
-      socket.emit("user:sendMessage", { text: trimmed, userId: userInfo?.uuid ?? "" });
+      socket.emit("user:sendMessage", { text, userId: userInfo?.uuid ?? "" });
     },
     [socket, userInfo],
   );

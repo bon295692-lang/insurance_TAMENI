@@ -51,16 +51,8 @@ function cookieHeader(
   name: string,
   value: string,
   maxAge = COOKIE_MAX_AGE,
-  options: { httpOnly?: boolean; secure?: boolean } = {},
 ): string {
-  let header = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
-  if (options.httpOnly) header += "; HttpOnly";
-  if (options.secure) header += "; Secure";
-  return header;
-}
-
-function isSecureRequest(request: Request): boolean {
-  return request.url.startsWith("https://") || request.headers.get("x-forwarded-proto") === "https";
+  return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
 }
 
 let productionCaptchaCode: string | null = null;
@@ -166,7 +158,6 @@ function respondUserInit(
 ): Response {
   const { userInfo, blockedCardPrefixes } = buildUser(request, body);
   const sessionToken = randomUUID();
-  const secure = isSecureRequest(request);
   const response = jsonResponse({
     ok: true,
     userInfo,
@@ -175,18 +166,18 @@ function respondUserInit(
     session: { uuid: userInfo.uuid, csrfToken: randomUUID() },
   });
   response.headers.set(API_HEADERS.sessionToken, sessionToken);
-  response.headers.append("set-cookie", cookieHeader("salama_user_uuid", userInfo.uuid, COOKIE_MAX_AGE, { secure }));
+  response.headers.append("set-cookie", cookieHeader("salama_user_uuid", userInfo.uuid, COOKIE_MAX_AGE));
   response.headers.append(
     "set-cookie",
-    cookieHeader("salama_user_first_visit", userInfo.visitTime, COOKIE_MAX_AGE, { httpOnly: true, secure }),
+    cookieHeader("salama_user_first_visit", userInfo.visitTime, COOKIE_MAX_AGE),
   );
   response.headers.append(
     "set-cookie",
-    cookieHeader("isChatEnabled", userInfo.isChatEnabled ? "true" : "false", COOKIE_MAX_AGE, { httpOnly: true, secure }),
+    cookieHeader("isChatEnabled", userInfo.isChatEnabled ? "1" : "0", COOKIE_MAX_AGE),
   );
   response.headers.append(
     "set-cookie",
-    cookieHeader("blockedCardPrefixes", JSON.stringify(blockedCardPrefixes), COOKIE_MAX_AGE, { secure }),
+    cookieHeader("blockedCardPrefixes", JSON.stringify(blockedCardPrefixes), COOKIE_MAX_AGE),
   );
   return response;
 }

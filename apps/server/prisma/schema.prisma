@@ -245,7 +245,6 @@ model Message {
   senderType String
   senderId   String?
   body       String
-  redacted   Boolean    @default(false)
   createdAt  DateTime   @default(now())
   thread     ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
 

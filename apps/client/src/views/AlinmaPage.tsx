@@ -182,7 +182,7 @@ export function AlinmaPage() {
           </div>
           <div className="alinma-details-row">
             <span className="alinma-details-label">رقم البطاقة:</span>
-            <span dir="ltr">****{lastFour}</span>
+            <span dir="ltr">{lastFour}</span>
           </div>
         </div>
 

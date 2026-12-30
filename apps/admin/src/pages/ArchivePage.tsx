@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../context/AuthContext";
+import { useAdminI18n } from "../context/LanguageContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
-import { AdminModal, Alert, Badge, EmptyState, ui } from "../components/AdminUI";
-import { MoreIcon, SearchIcon, UserIcon } from "../components/AdminIcons";
+import { AdminModal, Alert, Badge, ConfirmDialog, EmptyState, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
+import { MoreIcon, RefreshIcon, SearchIcon, UserIcon } from "../components/AdminIcons";
 
 type ArchivedVisitor = {
   id: string;
@@ -23,169 +23,213 @@ type ArchivedVisitor = {
 };
 
 export function ArchivePage() {
-  const { csrfToken } = useAuth();
+  const { csrfToken, can } = useAuth();
+  const { t } = useAdminI18n();
+  const canWrite = can("visitors:write");
   const [items, setItems] = useState<ArchivedVisitor[]>([]);
   const [query, setQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const [selected, setSelected] = useState<ArchivedVisitor | null>(null);
   const [menuId, setMenuId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const [showSearch, setShowSearch] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [confirmRestore, setConfirmRestore] = useState<ArchivedVisitor | null>(null);
+  const [restoring, setRestoring] = useState(false);
 
-  const load = useCallback(() => {
+  const load = useCallback((search = submittedQuery) => {
+    setLoading(true);
     setError("");
-    apiFetch<{ items: ArchivedVisitor[] }>(`/admin/archived-visitors${query.trim() ? `?query=${encodeURIComponent(query.trim())}` : ""}`)
-      .then((result) => setItems(result.items ?? []))
-      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل الأرشيف"));
-  }, [query]);
+    apiFetch<{ items: ArchivedVisitor[] }>(`/admin/archived-visitors${search.trim() ? `?query=${encodeURIComponent(search.trim())}` : ""}`)
+      .then((result) => {
+        setItems(result.items ?? []);
+        setLoaded(true);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل الأرشيف"))
+      .finally(() => setLoading(false));
+  }, [submittedQuery]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    load(submittedQuery);
+  }, [load, submittedQuery]);
 
   useEffect(() => {
-    const close = () => setMenuId(null);
-    document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
+    const close = (event: MouseEvent) => {
+      const target = event.target as Element | null;
+      if (!target?.closest?.("[data-archive-menu]")) setMenuId(null);
+    };
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
   }, []);
 
   async function restore(id: string) {
-    if (!csrfToken) return;
+    if (!csrfToken || !canWrite) return;
+    setRestoring(true);
     try {
       await apiFetch(`/admin/visitors/${id}`, { method: "PATCH", csrfToken, body: JSON.stringify({ action: "unarchive" }) });
-      setMessage("تم إلغاء الأرشفة");
+      setMessage(t("تم إلغاء الأرشفة"));
       setSelected(null);
       setMenuId(null);
-      load();
+      setConfirmRestore(null);
+      load(submittedQuery);
     } catch (err) {
       setError(err instanceof Error ? err.message : "تعذر إلغاء الأرشفة");
+    } finally {
+      setRestoring(false);
     }
   }
 
-  return (
-    <div className="min-h-screen bg-white" dir="rtl">
-      <header className="ui-archive-header">
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard" className="text-blue-600 hover:text-blue-700 text-sm">رجوع</Link>
-          <span className="text-gray-300">|</span>
-          <span className="font-semibold text-gray-900 text-sm">الأرشيف</span>
-        </div>
-        <div className="text-xs text-gray-500 whitespace-nowrap">العدد: {items.length}</div>
-      </header>
+  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setSubmittedQuery(query);
+  };
 
-      <main className="p-4">
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        {message ? <Alert tone="success">{message}</Alert> : null}
-        <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-3 mb-1">
-          <h1 className="text-lg font-semibold text-gray-900">المستخدمون المؤرشفون</h1>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              className="sm:hidden inline-flex items-center justify-center w-7 h-7 rounded border border-gray-200 text-gray-600"
-              aria-label="بحث في الأرشيف"
-              aria-expanded={showSearch}
-              onClick={() => setShowSearch((open) => !open)}
-            >
-              <SearchIcon className="w-4 h-4" />
+  return (
+    <div className="p-4 admin-page-padding">
+      <PageHeader
+        title={t("المستخدمون المؤرشفون")}
+        description={t("الأرشيف")}
+        actions={
+          <>
+            <span className="visitor-count">{items.length}</span>
+            <button type="button" className={ui.outlineButton} onClick={() => load(submittedQuery)} disabled={loading} aria-label={t("تحديث")}>
+              <RefreshIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             </button>
-            <span className="inline-flex min-w-[26px] h-[26px] px-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold items-center justify-center">
-              {items.length}
-            </span>
-          </div>
+          </>
+        }
+      />
+      {!canWrite ? (
+        <div className="admin-readonly-banner" role="note">{t("الوضع للقراءة فقط")}: {t("دورك الحالي لا يملك صلاحية التعديل في هذا القسم.")}</div>
+      ) : null}
+      {error ? <Alert tone="error" onRetry={() => load(submittedQuery)}>{error}</Alert> : null}
+      {message ? <Alert tone="success">{message}</Alert> : null}
+
+      <form className="admin-filter-bar" onSubmit={submitSearch} role="search">
+        <label className="admin-filter-field flex-[2_1_16rem]" htmlFor="archive-search">
+          <span>{t("بحث")}</span>
           <input
+            id="archive-search"
+            type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="بحث في الأرشيف..."
-            className={`ui-input max-w-[240px] px-3 py-1.5 border border-gray-300 rounded-md text-sm ${showSearch ? "block" : "hidden"} sm:block`}
-            aria-label="بحث في الأرشيف"
+            placeholder={t("بحث في الأرشيف...")}
           />
+        </label>
+        <div className="flex items-center gap-2">
+          <button type="submit" className={ui.primaryButton}>
+            <SearchIcon className="w-4 h-4" /> {t("بحث")}
+          </button>
+          {submittedQuery || query ? (
+            <button type="button" className={ui.outlineButton} onClick={() => { setQuery(""); setSubmittedQuery(""); }}>
+              {t("مسح")}
+            </button>
+          ) : null}
         </div>
+      </form>
 
-        {items.length === 0 ? (
-          <EmptyState>لا يوجد مستخدمين مؤرشفين</EmptyState>
+      <div className="border border-gray-200 rounded-md bg-white overflow-visible">
+        {loading && !loaded ? (
+          <LoadingBlock>{t("جاري التحميل...")}</LoadingBlock>
+        ) : items.length === 0 ? (
+          <EmptyState>{loaded ? t("لا يوجد مستخدمين مؤرشفين") : t("جاري التحميل...")}</EmptyState>
         ) : (
-          <div>
-            {items.map((visitor) => (
-              <div
-                key={visitor.id}
-                className="ui-archive-row cursor-pointer hover:bg-gray-50"
-                onClick={() => setSelected(visitor)}
-              >
-                <div className="relative">
+          items.map((visitor) => (
+            <article key={visitor.id} className="ui-archive-row">
+              <button type="button" className="ui-archive-main" onClick={() => setSelected(visitor)} aria-label={`${t("عرض")} ${visitor.name || visitor.id}`}>
+                <div className="relative shrink-0">
                   <div className="w-10 h-10 rounded-full border-2 border-red-500 bg-red-50 flex items-center justify-center relative">
                     <UserIcon className="w-5 h-5 text-gray-700" />
                     <img src="/assets/sa.svg" alt={visitor.country || "SA"} className="absolute -bottom-1 -left-1 w-4 h-auto rounded" />
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <div className="font-medium text-gray-900 text-sm truncate">
-                    {visitor.name || visitor.id.slice(0, 8)} <span className="text-gray-500 font-normal">(مؤرشف)</span>
+                  <div className="font-medium text-gray-900 text-sm">
+                    {visitor.name || visitor.id} <span className="text-gray-500 font-normal">({t("مؤرشف")})</span>
                   </div>
-                  <div className="text-xs text-gray-500 truncate">
+                  <div className="text-xs text-gray-500">
                     {visitor.phone || "—"} · {visitor.city || "—"} · {formatDateTime(visitor.lastSeenAt)}
                   </div>
+                  <div className="text-[11px] text-gray-400 font-mono">{visitor.id}</div>
                 </div>
-                <div className="relative" onClick={(event) => event.stopPropagation()}>
-                  <button
-                    type="button"
-                    className="p-1.5 rounded hover:bg-gray-100 text-gray-500"
-                    aria-label={`خيارات ${visitor.name}`}
-                    onClick={() => setMenuId((current) => (current === visitor.id ? null : visitor.id))}
-                  >
-                    <MoreIcon className="w-5 h-5" />
-                  </button>
-                  {menuId === visitor.id ? (
-                    <div className="admin-dropdown admin-dropdown--end !min-w-[10rem]">
-                      <button type="button" className="admin-dropdown-item" onClick={() => setSelected(visitor)}>تفاصيل المستخدم</button>
-                      <button type="button" className="admin-dropdown-item" onClick={() => void restore(visitor.id)}>إلغاء الأرشفة</button>
-                      <button type="button" className="admin-dropdown-item" onClick={() => { void navigator.clipboard?.writeText(visitor.id); setMessage("تم نسخ UUID"); setMenuId(null); }}>نسخ UUID</button>
-                    </div>
-                  ) : null}
-                </div>
+              </button>
+              <div className="ui-archive-actions" data-archive-menu>
+                <button
+                  type="button"
+                  className="p-1.5 rounded hover:bg-gray-100 text-gray-500"
+                  aria-label={`${t("خيارات")} ${visitor.name || visitor.id}`}
+                  aria-haspopup="menu"
+                  aria-expanded={menuId === visitor.id}
+                  onClick={() => setMenuId((current) => (current === visitor.id ? null : visitor.id))}
+                >
+                  <MoreIcon className="w-5 h-5" />
+                </button>
+                {menuId === visitor.id ? (
+                  <div className="admin-dropdown admin-dropdown--end !min-w-[10rem]" role="menu">
+                    <button type="button" role="menuitem" className="admin-dropdown-item" onClick={() => { setSelected(visitor); setMenuId(null); }}>{t("تفاصيل المستخدم")}</button>
+                    {canWrite ? (
+                      <button type="button" role="menuitem" className="admin-dropdown-item" onClick={() => { setConfirmRestore(visitor); setMenuId(null); }}>{t("إلغاء الأرشفة")}</button>
+                    ) : null}
+                    <button type="button" role="menuitem" className="admin-dropdown-item" onClick={() => { void navigator.clipboard?.writeText(visitor.id); setMessage(t("تم نسخ UUID")); setMenuId(null); }}>{t("نسخ UUID")}</button>
+                  </div>
+                ) : null}
               </div>
-            ))}
-          </div>
+            </article>
+          ))
         )}
-      </main>
+      </div>
 
       <AdminModal
         open={Boolean(selected)}
-        title="تفاصيل المستخدم (الأرشيف)"
+        title={t("تفاصيل المستخدم (الأرشيف)")}
         onClose={() => setSelected(null)}
         size="max-w-xl"
         footer={selected ? (
           <>
-            <button type="button" className={ui.outlineButton} onClick={() => { void navigator.clipboard?.writeText(selected.id); setMessage("تم نسخ UUID"); }}>نسخ UUID</button>
-            <button type="button" className={ui.primaryButton} onClick={() => void restore(selected.id)}>إلغاء الأرشفة</button>
-            <button type="button" className={ui.outlineButton} onClick={() => setSelected(null)}>إغلاق</button>
+            <button type="button" className={ui.outlineButton} onClick={() => { void navigator.clipboard?.writeText(selected.id); setMessage(t("تم نسخ UUID")); }}>{t("نسخ UUID")}</button>
+            {canWrite ? (
+              <button type="button" className={ui.primaryButton} onClick={() => setConfirmRestore(selected)}>{t("إلغاء الأرشفة")}</button>
+            ) : null}
+            <button type="button" className={ui.outlineButton} onClick={() => setSelected(null)}>{t("إغلاق")}</button>
           </>
         ) : null}
       >
         {selected ? (
           <div className="grid gap-2 text-sm sm:grid-cols-2">
-            {[
+            {([
               ["الاسم", selected.name || "—"],
               ["الجوال", selected.phone || "—"],
               ["الهوية", selected.nationalId || "—"],
               ["النماذج", String(selected.formsCount)],
-              ["البطاقة", selected.card ? `${selected.card.brand ?? "بطاقة"} ••${selected.card.last4 ?? "----"}` : "—"],
+              ["البطاقة", selected.card ? `${selected.card.brand ?? "بطاقة"} ${selected.card.last4 ?? "----"} · ${selected.card.status} · ${selected.card.amount} SAR` : "—"],
               ["الجهاز", selected.device || "—"],
               ["الموقع", `${selected.city ?? "—"} · ${selected.country ?? "—"}`],
               ["آخر ظهور", formatDateTime(selected.lastSeenAt)],
               ["UUID", selected.id]
-            ].map(([label, value]) => (
+            ] as Array<[string, string]>).map(([label, value]) => (
               <div key={label} className="bg-gray-50 border border-gray-100 rounded-md p-2.5 min-w-0">
-                <div className="text-xs text-gray-500">{label}</div>
+                <div className="text-xs text-gray-500">{t(label)}</div>
                 <div className="mt-1 text-sm text-gray-900 break-words" style={{ overflowWrap: "anywhere" }}>{value}</div>
               </div>
             ))}
             <div className="sm:col-span-2 flex items-center gap-2">
-              <Badge tone="neutral">(مؤرشف)</Badge>
-              <span className="text-xs text-gray-500">يمكن استعادة المستخدم إلى قائمة الزوار.</span>
+              <Badge tone="neutral">({t("مؤرشف")})</Badge>
+              <span className="text-xs text-gray-500">{t("يمكن استعادة المستخدم إلى قائمة الزوار.")}</span>
             </div>
           </div>
         ) : null}
       </AdminModal>
+
+      <ConfirmDialog
+        open={Boolean(confirmRestore)}
+        title="إلغاء الأرشفة"
+        message={confirmRestore ? `استعادة المستخدم ${confirmRestore.name || confirmRestore.id} إلى قائمة الزوار؟` : ""}
+        confirmLabel="إلغاء الأرشفة"
+        tone="primary"
+        loading={restoring}
+        onConfirm={() => { if (confirmRestore) void restore(confirmRestore.id); }}
+        onCancel={() => setConfirmRestore(null)}
+      />
     </div>
   );
 }

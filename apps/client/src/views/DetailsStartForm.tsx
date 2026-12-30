@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import { useApp } from "@/components/providers/AppProvider";
 import { HOME_INSURANCE_TYPES } from "@/lib/mock-data";
 import { saveMotorAppData } from "@/lib/app-data";
-import { STORAGE_KEYS, writeText } from "@/lib/storage";
+import { STORAGE_KEYS, writeJSON, writeText } from "@/lib/storage";
 import type { MotorAppData, VehicleInfo } from "@/lib/types";
 import type { AliasKey } from "@/lib/routes";
 import { RefreshCwIcon } from "@/components/ui/LucideIcons";
@@ -307,6 +307,7 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           vehicle = (result.vehicle as unknown as VehicleInfo | undefined) ?? null;
           carInfo = { ...result, status: "success" };
           carInfoStatus = "success";
+          writeJSON(STORAGE_KEYS.vehicleInquiry, result);
         } catch {
           setFormError("تعذر إرسال النموذج. يرجى المحاولة مرة أخرى.");
           return;
@@ -320,14 +321,14 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
       }
 
       const data: MotorAppData = {
-        documentOwnerName: values.documentOwnerName.trim(),
-        nationalIdIqama: showTransferFields ? values.sellerIdNumber.trim() : values.nationalIdIqama.trim(),
-        phoneNumber: values.phoneNumber.trim(),
-        serialNumber: values.serialNumber.trim(),
+        documentOwnerName: values.documentOwnerName,
+        nationalIdIqama: showTransferFields ? values.sellerIdNumber : values.nationalIdIqama,
+        phoneNumber: values.phoneNumber,
+        serialNumber: values.serialNumber,
         modelYear: values.modelYear || String(vehicle?.year ?? ""),
-        customCardNumber: values.customCardNumber.trim(),
-        sellerIdNumber: values.sellerIdNumber.trim(),
-        buyerIdNumber: values.buyerIdNumber.trim(),
+        customCardNumber: values.customCardNumber,
+        sellerIdNumber: values.sellerIdNumber,
+        buyerIdNumber: values.buyerIdNumber,
         insuranceType: kind,
         trackingData: {
           step: "insurance_form_submitted",

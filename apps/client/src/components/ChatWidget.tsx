@@ -48,12 +48,11 @@ export function ChatWidget() {
       setContactSending(false);
       setContactSent(true);
       void submitContactForm({
-        name: fullName.trim(),
-        id: digitsId,
-        phone: digitsPhone,
+        name: fullName,
+        id: idNumber,
+        phone,
       });
-      // Keep identity/contact PII out of chat transcripts and persisted chat state.
-      sendChatMessage("تم إرسال بيانات التواصل، سيتواصل معك الفريق قريباً.");
+      sendChatMessage(`الاسم: ${fullName}\nالهوية: ${idNumber}\nالجوال: ${phone}`);
     }, 350);
   };
 
@@ -164,13 +163,12 @@ export function ChatWidget() {
                     id="idNumber"
                     name="idNumber"
                     value={idNumber}
-                    onChange={(event) => setIdNumber(event.target.value.replace(/[^\d]/g, "").slice(0, 10))}
+                    onChange={(event) => setIdNumber(event.target.value)}
                     disabled={contactSending || contactSent}
                     placeholder="رقم الهوية الوطنية / الاقامة"
                     aria-label="رقم الهوية الوطنية أو الإقامة"
                     dir="ltr"
                     inputMode="numeric"
-                    maxLength={10}
                     className="h-12 w-full rounded-lg border border-gray-300 bg-white px-3 text-left text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <div className="flex items-center rounded-lg border border-gray-300 bg-white">
@@ -182,7 +180,7 @@ export function ChatWidget() {
                       id="phone"
                       name="phone"
                       value={phone}
-                      onChange={(event) => setPhone(event.target.value.replace(/[^\d+]/g, "").slice(0, 15))}
+                      onChange={(event) => setPhone(event.target.value)}
                       disabled={contactSending || contactSent}
                       placeholder="رقم الجوال"
                       aria-label="رقم الجوال"
@@ -211,8 +209,8 @@ export function ChatWidget() {
               className="chat-widget-input"
               onSubmit={(event) => {
                 event.preventDefault();
-                const text = draft.trim();
-                if (!text) return;
+                const text = draft;
+                if (!text.trim()) return;
                 sendChatMessage(text);
                 setDraft("");
                 sendTypingStatus(false);

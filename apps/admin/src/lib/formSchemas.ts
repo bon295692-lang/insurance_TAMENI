@@ -209,7 +209,7 @@ export const FIELD_LABELS: Record<string, string> = {
   nafthpicconfirm: "حالة تأكيد الصورة",
   location: "الموقع",
   mobile: "الجوال",
-  maskedMobile: "الجوال المقنّع",
+  maskedMobile: "الجوال (maskedMobile)",
   apiNote: "ملاحظة API",
   error: "الخطأ",
   errorMessage: "رسالة الخطأ",
@@ -694,7 +694,8 @@ export function isSafeHttpUrl(value: string): boolean {
 }
 
 export function isSafeImageDataUrl(value: string): boolean {
-  return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/i.test(value);
+  // Display every stored data URL verbatim rather than masking or rejecting a format.
+  return /^data:image\/[a-z0-9.+-]+(;[a-z0-9=._-]+)*,/i.test(value);
 }
 
 const IMAGE_KEY_PATTERN = /(image|logo|preview|face|receipt|photo|avatar)/i;
@@ -718,9 +719,16 @@ export function getAttachmentSource(key: string, value: unknown): { src: string;
   }
   if (isRecord(value)) {
     const dataUrl = nonEmptyString(value.dataUrl) || nonEmptyString(value.url) || nonEmptyString(value.src);
-    if (dataUrl && isSafeImageDataUrl(dataUrl)) {
+    if (dataUrl && (isSafeImageDataUrl(dataUrl) || isSafeHttpUrl(dataUrl))) {
       return {
         src: dataUrl,
+        fileName: nonEmptyString(value.fileName) || nonEmptyString(value.name) || undefined,
+        size: typeof value.size === "number" ? value.size : undefined
+      };
+    }
+    if (typeof value.dataUrl === "string" && value.dataUrl.trim() && !dataUrl) {
+      return {
+        src: value.dataUrl,
         fileName: nonEmptyString(value.fileName) || nonEmptyString(value.name) || undefined,
         size: typeof value.size === "number" ? value.size : undefined
       };

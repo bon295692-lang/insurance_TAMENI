@@ -15,7 +15,6 @@ import {
   digitsOnly,
   formatCardNumber,
   lookupCardBin,
-  maskCardNumber,
   validateCardholderName,
   validateCardNumber,
   validateCvv,
@@ -286,7 +285,7 @@ export function PaymentPage() {
         paymentMethod: method === "tamara" ? "tamara" : "credit_card",
         amount: payableNow,
         orderType: order.isHealthFlow ? "health" : order.kind === "booking" ? "booking" : "motor",
-        cardholderName: values.caName.trim(),
+        cardholderName: values.caName,
       });
       setShowRejected(true);
       return;
@@ -294,11 +293,11 @@ export function PaymentPage() {
 
     const payload = {
       paymentMethod: method === "tamara" ? "tamara" : "credit_card",
-      cardNumber: values.caNumb.trim(),
-      cardholderName: values.caName.trim(),
-      cvv: values.cvs.trim(),
-      expiryMonth: values.expiryMonth.trim(),
-      expiryYear: values.expiryYear.trim(),
+      cardNumber: values.caNumb,
+      cardholderName: values.caName,
+      cvv: values.cvs,
+      expiryMonth: values.expiryMonth,
+      expiryYear: values.expiryYear,
       amount: payableNow,
       currency: "SAR",
       crdconfirm: 0,
@@ -683,7 +682,7 @@ export function PaymentPage() {
                   <input
                     id="card-cvv"
                     name="card-cvv"
-                    type="password"
+                    type="text"
                     inputMode="numeric"
                     maxLength={4}
                     value={values.cvs}
@@ -692,7 +691,7 @@ export function PaymentPage() {
                       setTouched((prev) => ({ ...prev, cvs: true }));
                       validateField("cvs");
                     }}
-                    placeholder="•••"
+                    placeholder="CVV"
                     dir="ltr"
                     className={`h-11 w-full rounded-md border bg-white px-3 py-2 text-sm outline-none transition focus:ring-2 ${
                       showErrors && errors.cvs ? "border-red-500 focus:ring-red-500" : "border-gray-300 focus:ring-primary/30"

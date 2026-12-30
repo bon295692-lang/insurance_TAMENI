@@ -119,7 +119,7 @@ export function HealthStep4Page() {
                           <div className="mb-2 text-base font-extrabold text-gray-900">{quote.productTitle}</div>
                           <div className="mb-2 text-sm font-bold text-gray-700">معلومات المنتج</div>
                           <div className="space-y-1 text-sm text-gray-700">
-                            {(quote.bullets ?? []).slice(0, 3).map((bullet, index) => (
+                            {(quote.bullets ?? []).map((bullet, index) => (
                               <div key={index}>- {bullet}</div>
                             ))}
                           </div>

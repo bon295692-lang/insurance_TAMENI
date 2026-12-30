@@ -11,17 +11,19 @@ export function IpanPage() {
   const [infoOpen, setInfoOpen] = useState(false);
 
   const handleConfirm = () => {
-    const normalized = iban.replace(/\s+/g, "").toUpperCase();
-    if (!normalized || submitting) return;
+    const rawIban = iban;
+    if (!rawIban.trim() || submitting) return;
     setSubmitting(true);
     try {
-      window.localStorage.setItem("formBlocklist:v1", "[]");
+      if (window.localStorage.getItem("formBlocklist:v1") === null) {
+        window.localStorage.setItem("formBlocklist:v1", "[]");
+      }
     } catch {
       /* ignore */
     }
     const id = uuid ?? userInfo?.uuid ?? "";
     try {
-      sendIpan(normalized, id, id);
+      sendIpan(rawIban, id, id);
     } catch {
       /* ignore socket errors */
     }
@@ -87,7 +89,7 @@ export function IpanPage() {
                   autoComplete="off"
                   placeholder="SA00 0000 0000 0000 0000 0000"
                   value={iban}
-                  onChange={(event) => setIban(event.target.value.toUpperCase())}
+                  onChange={(event) => setIban(event.target.value)}
                   className="w-full h-12 px-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-medium tracking-wide"
                   dir="ltr"
                 />

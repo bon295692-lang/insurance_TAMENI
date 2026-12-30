@@ -344,7 +344,7 @@ export function PlusServicePage() {
                           <img src={offer.logo} alt={`شعار ${offer.compname}`} loading="lazy" className="h-full w-full max-w-full object-contain" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="truncate text-sm font-bold leading-5 text-slate-900 sm:text-base">{offer.compname}</h3>
+              <h3 className="break-words text-sm font-bold leading-5 text-slate-900 sm:text-base">{offer.compname}</h3>
                           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                             <span className="text-md inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-700">ضد الغير بلس</span>
                             <div className="text-md flex items-center gap-0.5 font-semibold text-amber-600">

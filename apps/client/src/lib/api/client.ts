@@ -119,13 +119,8 @@ function defaultUuidGet(): string | null {
 }
 
 function defaultCsrfGet(): string | null {
-  try {
-    return typeof sessionStorage !== "undefined"
-      ? sessionStorage.getItem("salama_csrf_token")
-      : null;
-  } catch {
-    return null;
-  }
+  // The reference client does not persist CSRF tokens in browser storage.
+  return null;
 }
 
 function delay(ms: number): Promise<void> {

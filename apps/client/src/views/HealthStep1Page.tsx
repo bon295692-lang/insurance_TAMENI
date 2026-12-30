@@ -113,9 +113,9 @@ export function HealthStep1Page() {
     const birthDate = `${dobMonth}-${dobYear}`;
     const payload = {
       UID: uid || "",
-      documentOwnerName: nameTrimmed,
-      nationalIdIqama: idDigits,
-      phoneNumber: formattedPhone,
+      documentOwnerName: name,
+      nationalIdIqama: nationalId,
+      phoneNumber: phone,
       birthDate,
       dobMonth,
       dobYear,

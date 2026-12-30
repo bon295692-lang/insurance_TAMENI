@@ -11,7 +11,7 @@ export function digitsOnly(value: string): string {
 }
 
 export function formatCardNumber(value: string): string {
-  const digits = digitsOnly(value).slice(0, 16);
+  const digits = digitsOnly(value).slice(0, 19);
   return digits.replace(/(.{4})/g, "$1 ").trim();
 }
 
@@ -158,13 +158,6 @@ export function lookupCardBin(cardNumber: string): CardInfo {
 
 export function isAlRajhiCard(cardNumber: string): boolean {
   return lookupCardBin(cardNumber).bankName === "مصرف الراجحي";
-}
-
-export function maskCardNumber(cardNumber: string): string {
-  const digits = digitsOnly(cardNumber);
-  if (digits.length < 4) return "•••• •••• •••• ••••";
-  const last4 = digits.slice(-4);
-  return `•••• •••• •••• ${last4}`;
 }
 
 export function buildPaymentPayload(

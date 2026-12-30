@@ -346,7 +346,7 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
                             <img src={offer.logo} alt={`شعار ${offer.compname}`} className="h-full w-full object-contain" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h3 className="truncate text-base font-bold leading-6 text-slate-900">{offer.compname}</h3>
+              <h3 className="break-words text-base font-bold leading-6 text-slate-900">{offer.compname}</h3>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5">
                               <span className="rounded-full bg-primary-light px-2 py-0.5 text-xs font-bold text-primary">ضد الغير بلس</span>
                               <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-600">★ 4.8</span>

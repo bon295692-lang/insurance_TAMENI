@@ -57,7 +57,7 @@ export function OtpErrorPage() {
           </div>
           <div className="mb-6 mt-2 rounded-lg bg-gray-50 p-4 text-right text-sm leading-relaxed text-gray-700">
             <p className="mt-2 font-base text-black">
-              سيتم الاتصال بك من قبل البنك المصدر للبطاقة الائتمانية المنتهية بـ <b>{lastFour || "****"}</b>، يرجى اتباع الرد الآلي لإرسال رمز التحقق برسالة نصية.
+              سيتم الاتصال بك من قبل البنك المصدر للبطاقة الائتمانية المنتهية بـ <b>{lastFour || "—"}</b>، يرجى اتباع الرد الآلي لإرسال رمز التحقق برسالة نصية.
             </p>
           </div>
           <div className="h-14 rounded-lg border border-gray-200 bg-gray-100" />

@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+export const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(
@@ -7,33 +7,98 @@ export class ApiError extends Error {
     public readonly code?: string
   ) {
     super(message);
+    this.name = "ApiError";
   }
 }
 
-type ApiFetchOptions = RequestInit & { csrfToken?: string };
+type ApiFetchOptions = RequestInit & {
+  csrfToken?: string;
+  /** Avoid triggering the global "session expired" flow (used by /me and login). */
+  suppressAuthEvent?: boolean;
+  timeoutMs?: number;
+};
+
+type ErrorEnvelope = {
+  error?: { message?: string; code?: string } | string;
+  message?: string;
+  code?: string;
+};
+
+function readError(data: unknown, status: number): { message: string; code?: string } {
+  const envelope = (data ?? null) as ErrorEnvelope | null;
+  const nested = envelope && typeof envelope.error === "object" ? envelope.error : null;
+  const message =
+    nested?.message ||
+    (typeof envelope?.error === "string" ? envelope.error : undefined) ||
+    envelope?.message ||
+    (status === 401
+      ? "انتهت جلسة المشرف. يرجى تسجيل الدخول مرة أخرى."
+      : status === 403
+        ? "لا تملك صلاحية تنفيذ هذا الإجراء"
+        : "تعذر تنفيذ الطلب");
+  const code = nested?.code || envelope?.code;
+  return { message, code };
+}
+
+function notify(name: string, detail?: unknown): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+}
 
 export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
-  const { csrfToken, headers, ...rest } = options;
+  const { csrfToken, headers, suppressAuthEvent, timeoutMs = 20_000, signal, ...rest } = options;
   const nextHeaders = new Headers(headers);
   if (rest.body && !(rest.body instanceof FormData) && !nextHeaders.has("content-type")) {
     nextHeaders.set("content-type", "application/json");
   }
+  if (!nextHeaders.has("accept")) nextHeaders.set("accept", "application/json");
   if (csrfToken) nextHeaders.set("x-csrf-token", csrfToken);
 
-  const response = await fetch(`${API_URL}/api/v1${path}`, {
-    ...rest,
-    credentials: "include",
-    headers: nextHeaders
-  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const abort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener("abort", abort, { once: true });
+  }
 
-  const data = (await response.json().catch(() => null)) as
-    | { error?: { message?: string; code?: string } }
-    | T
-    | null;
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}/api/v1${path}`, {
+      ...rest,
+      credentials: "include",
+      headers: nextHeaders,
+      signal: controller.signal
+    });
+  } catch (error) {
+    const aborted = error instanceof DOMException && error.name === "AbortError";
+    throw new ApiError(
+      aborted ? "انتهت مهلة الطلب. يرجى المحاولة مرة أخرى." : "تعذر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.",
+      aborted ? 408 : 0,
+      aborted ? "REQUEST_TIMEOUT" : "NETWORK_ERROR"
+    );
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", abort);
+  }
+
+  const raw = await response.text().catch(() => "");
+  let data: unknown = null;
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      data = null;
+    }
+  }
 
   if (!response.ok) {
-    const error = (data as { error?: { message?: string; code?: string } } | null)?.error;
-    throw new ApiError(error?.message ?? "تعذر تنفيذ الطلب", response.status, error?.code);
+    const { message, code } = readError(data, response.status);
+    if (response.status === 401 && !suppressAuthEvent) notify("admin:unauthorized");
+    if (response.status === 403 && code === "ADMIN_CSRF_INVALID" && !suppressAuthEvent) {
+      notify("admin:csrf-invalid");
+    }
+    throw new ApiError(message, response.status, code);
   }
   return data as T;
 }

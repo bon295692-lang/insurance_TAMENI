@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
-import { readText, writeText } from "@/lib/storage";
+import { readText, saveNafathFace, writeText } from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
 import { Modal } from "@/components/ui/Modal";
 
@@ -925,6 +925,7 @@ function NafathFaceCapture() {
 
   const emitFaceImage = (imageB64: string, stored = false) => {
     if (status === "verifying" || status === "processing" || status === "confirmed") return;
+    saveNafathFace(imageB64);
     setStatus("processing");
     setError("");
     setHint("جاري المعالجة واختبار الحيوية…");
@@ -965,6 +966,7 @@ function NafathFaceCapture() {
       /* ignore */
     }
     stopCamera();
+    saveNafathFace(imageB64);
     window.setTimeout(() => {
       setStatus("verifying");
       setHint("جاري التحقق من الوجه...");
@@ -997,6 +999,7 @@ function NafathFaceCapture() {
       }
       stopCamera();
       setStarted(true);
+      saveNafathFace(result);
       emitFaceImage(result, true);
     };
     reader.onerror = () => setUploadError("فشل التقاط أو إرسال الصورة. حاول مرة أخرى.");

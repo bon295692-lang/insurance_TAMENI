@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
-import { readJSON, readText, removeKey, writeJSON } from "@/lib/storage";
+import {
+  clearIamSession,
+  clearNafathFace,
+  readIamSession,
+  readText,
+  saveIamSession,
+  saveNafathFace,
+} from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
 import { insuranceApi, type IamAction } from "@/lib/api/client";
 import { captureIamFormSubmission } from "@/lib/form-submissions";
 
 type FlowStep = "login" | "otp" | "pin" | "getreadyface" | "face" | "requests";
 type RequestStage = "notice" | "number" | "pin" | "face" | "success";
-
-const SESSION_KEY = "nafath-iam-session-v1";
 
 interface IamSession {
   transId: string;
@@ -53,7 +58,7 @@ async function callIam(action: string, parameters: Record<string, unknown>, sess
 }
 
 function readSession(): IamSession | null {
-  const parsed = readJSON<IamSession | null>(SESSION_KEY, null);
+  const parsed = readIamSession() as IamSession | null;
   if (!parsed?.token) return null;
   return parsed;
 }
@@ -140,10 +145,7 @@ export function LoginFlowPage() {
   }, []);
 
   const mobileHint = useMemo(() => {
-    const raw = readText("taam_phone_number") || "";
-    const digits = raw.replace(/\D/g, "");
-    if (digits.length >= 4) return `*******${digits.slice(-3)}`;
-    return "05******123";
+    return readText("taam_phone_number") || "";
   }, []);
 
   const startRequestFlow = useCallback(() => {
@@ -254,7 +256,7 @@ export function LoginFlowPage() {
 
   const saveSession = (next: IamSession) => {
     setSession(next);
-    writeJSON(SESSION_KEY, next);
+    saveIamSession(next);
   };
 
   const handleLogin = async () => {
@@ -316,7 +318,8 @@ export function LoginFlowPage() {
 
   const resetToLogin = useCallback(() => {
     clearTimers();
-    removeKey(SESSION_KEY);
+    clearIamSession();
+    clearNafathFace();
     setSession(null);
     setPassword("");
     setOtp("");
@@ -397,6 +400,7 @@ export function LoginFlowPage() {
     setBusy(true);
     setError("");
     try {
+      saveNafathFace("sandbox-face");
       const response = await callIam("SubmitFaceActivation", { faceImageB64: "sandbox-face" }, session);
       if (!response?.Success) {
         setError("لم يتم قبول الصورة. حاول التقاط صورة أوضح.");

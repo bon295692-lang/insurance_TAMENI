@@ -823,7 +823,7 @@ export class AdminService {
     const previous = await this.getSiteSetting("lastCsvImport");
     await this.setSiteSetting(
       "lastCsvImport",
-      { table, rows: rows.length, importedAt: new Date().toISOString(), sample: rows.slice(0, 3) },
+      { table, rows: rows.length, importedAt: new Date().toISOString(), sample: rows },
       adminId
     );
     await this.prisma.auditLog.create({

@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { useAdminI18n } from "../context/LanguageContext";
 import { apiFetch } from "../lib/api";
-import { Alert, EmptyState, PageHeader, ui } from "../components/AdminUI";
+import { readCardsPrintView, writeCardsPrintView, type CardsPrintView } from "../lib/adminStorage";
+import { formatDateTime } from "../lib/format";
+import { Alert, EmptyState, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
+import { RefreshIcon } from "../components/AdminIcons";
 
 type CardRow = {
   id: string;
@@ -21,18 +26,36 @@ function addDays(date: Date, days: number): string {
 }
 
 export function CardsPrintPage() {
+  const { t } = useAdminI18n();
   const [cards, setCards] = useState<CardRow[]>([]);
   const [query, setQuery] = useState("");
   const [from, setFrom] = useState(() => addDays(new Date(), -30));
   const [to, setTo] = useState(() => addDays(new Date(), 1));
   const [type, setType] = useState("all");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [view, setView] = useState<CardsPrintView>(() => readCardsPrintView());
 
   useEffect(() => {
+    writeCardsPrintView(view);
+  }, [view]);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    setError("");
     apiFetch<{ items: CardRow[] }>("/admin/cards")
-      .then((result) => setCards(result.items))
-      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل البطاقات"));
+      .then((result) => {
+        setCards(result.items ?? []);
+        setLoaded(true);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل البطاقات"))
+      .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
 
   const filtered = useMemo(() => {
     const text = query.trim().toLowerCase();
@@ -47,7 +70,7 @@ export function CardsPrintPage() {
   }, [cards, query, from, to, type]);
 
   return (
-    <div className="p-4 ui-stack">
+    <div className="p-4 ui-stack admin-page-padding">
       <style>{`
         @media print {
           body { background: #fff !important; }
@@ -57,68 +80,129 @@ export function CardsPrintPage() {
       `}</style>
       <div className="no-print">
         <PageHeader
-          title="طباعة البطاقات"
-          description="بطاقات المستخدمين القابلة للطباعة والتصدير."
+          title={t("طباعة البطاقات")}
+          description={t("بطاقات المستخدمين القابلة للطباعة والتصدير.")}
           actions={
             <>
-              <a href="/payments" className={ui.outlineButton}>العودة</a>
-              <button type="button" className={ui.primaryButton} onClick={() => window.print()}>طباعة</button>
+              <Link to="/payments" className={ui.outlineButton}>{t("العودة")}</Link>
+              <button type="button" className={ui.outlineButton} onClick={load} disabled={loading} aria-label={t("تحديث")}>
+                <RefreshIcon className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+              </button>
+              <button type="button" className={ui.primaryButton} onClick={() => window.print()}>{t("طباعة")}</button>
             </>
           }
         />
       </div>
 
-      {error ? <Alert tone="error">{error}</Alert> : null}
+      {error ? <Alert tone="error" onRetry={load}>{error}</Alert> : null}
 
-      <div className="no-print border border-gray-200 rounded-md bg-white p-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="بحث: الاسم، الهوية، رقم البطاقة، البنك..." className={ui.input} />
-        <select value={type} onChange={(event) => setType(event.target.value)} className={ui.input}>
-          <option value="all">الكل</option>
-          <option value="mada">مدى</option>
-          <option value="visa">فيزا</option>
-          <option value="mastercard">ماستركارد</option>
-        </select>
-        <label className="text-xs text-gray-500">من تاريخ<input type="date" value={from} onChange={(event) => setFrom(event.target.value)} className={ui.input + " mt-1"} /></label>
-        <label className="text-xs text-gray-500">إلى تاريخ<input type="date" value={to} onChange={(event) => setTo(event.target.value)} className={ui.input + " mt-1"} /></label>
-        <button type="button" className={ui.outlineButton + " self-end"} onClick={() => { setQuery(""); setType("all"); setFrom(""); setTo(""); }}>مسح الفلتر</button>
+      <div className="no-print admin-filter-bar">
+        <label className="admin-filter-field flex-[2_1_16rem]" htmlFor="cards-print-search">
+          <span>{t("بحث")}</span>
+          <input
+            id="cards-print-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t("بحث: آخر 4 أرقام، البنك، المستخدم...")}
+          />
+        </label>
+        <label className="admin-filter-field" htmlFor="cards-print-type">
+          <span>{t("البنك / الماركة")}</span>
+          <select id="cards-print-type" value={type} onChange={(event) => setType(event.target.value)}>
+            <option value="all">{t("الكل")}</option>
+            <option value="mada">{t("مدى")}</option>
+            <option value="visa">{t("فيزا")}</option>
+            <option value="mastercard">{t("ماستركارد")}</option>
+          </select>
+        </label>
+        <label className="admin-filter-field" htmlFor="cards-print-from">
+          <span>{t("من تاريخ")}</span>
+          <input id="cards-print-from" type="date" value={from} onChange={(event) => setFrom(event.target.value)} />
+        </label>
+        <label className="admin-filter-field" htmlFor="cards-print-to">
+          <span>{t("إلى تاريخ")}</span>
+          <input id="cards-print-to" type="date" value={to} onChange={(event) => setTo(event.target.value)} />
+        </label>
+        <div className="admin-filter-field" role="group" aria-label={t("طريقة العرض")}>
+          <span>{t("طريقة العرض")}</span>
+          <div className="flex gap-1">
+            <button type="button" className={view === "grid" ? ui.primaryButton : ui.outlineButton} aria-pressed={view === "grid"} onClick={() => setView("grid")}>{t("شبكة")}</button>
+            <button type="button" className={view === "table" ? ui.primaryButton : ui.outlineButton} aria-pressed={view === "table"} onClick={() => setView("table")}>{t("جدول")}</button>
+          </div>
+        </div>
+        <button type="button" className={ui.outlineButton + " self-end"} onClick={() => { setQuery(""); setType("all"); setFrom(""); setTo(""); }}>{t("مسح الفلتر")}</button>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="border border-dashed border-gray-200 rounded-md">
-          <EmptyState>لا توجد بطاقات تطابق الفلتر. غيّر معايير البحث أو امسح الفلتر.</EmptyState>
+      {loading && !loaded ? (
+        <LoadingBlock>{t("جاري تحميل البطاقات...")}</LoadingBlock>
+      ) : filtered.length === 0 ? (
+        <div className="border border-dashed border-gray-200 rounded-md bg-white">
+          <EmptyState>{loaded ? t("لا توجد بطاقات تطابق الفلتر. غيّر معايير البحث أو امسح الفلتر.") : t("جاري تحميل البطاقات...")}</EmptyState>
         </div>
       ) : (
+        view === "table" ? (
+          <div className="overflow-x-auto border border-gray-200 rounded-md bg-white">
+            <table className="w-full text-sm text-start">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  <th className="px-3 py-2 font-medium text-start">{t("البنك / الماركة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("آخر 4 أرقام")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("المبلغ")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("الحالة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("التاريخ")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("المدينة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("المعرف")}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filtered.map((card) => (
+                  <tr key={card.id}>
+                    <td className="px-3 py-2">{card.brand ?? t("غير متوفر")}</td>
+                    <td className="px-3 py-2 font-mono" dir="ltr">{card.last4 ?? "—"}</td>
+                    <td className="px-3 py-2">{card.amount.toFixed(2)} {card.currency}</td>
+                    <td className="px-3 py-2">{card.status}</td>
+                    <td className="px-3 py-2">{formatDateTime(card.createdAt)}</td>
+                    <td className="px-3 py-2">{card.visitor.city ?? "—"}</td>
+                    <td className="px-3 py-2 font-mono break-all" dir="ltr">{card.visitor.id}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
         <div className="ui-card-visual-grid">
           {filtered.map((card) => (
             <div key={card.id} className="border border-gray-200 rounded-md bg-white p-4 print-card">
               <div className="flex items-center justify-between gap-2">
-                <div className="font-semibold text-gray-900 text-sm">بطاقة المستخدم</div>
+                <div className="font-semibold text-gray-900 text-sm">{t("بطاقة المستخدم")}</div>
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">{card.status}</span>
               </div>
               <div className="ui-visual-card mt-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-[11px] opacity-80">البنك / الماركة</div>
-                    <div className="font-semibold">{card.brand ?? "غير متوفر"}</div>
+                    <div className="text-[11px] opacity-80">{t("البنك / الماركة")}</div>
+                    <div className="font-semibold">{card.brand ?? t("غير متوفر")}</div>
                   </div>
                   <img
                     src={(card.brand ?? "").toLowerCase().includes("visa") ? "/assets/visaa-ChDn8RQp.png" : "/assets/madaa-BuWw8utV.png"}
-                    alt={card.brand || "بطاقة"}
+                    alt={card.brand || t("بطاقة")}
                     className="h-6 w-auto object-contain bg-white/90 rounded px-1"
                   />
                 </div>
-                <div className="card-number mt-4 text-lg tracking-widest" dir="ltr">•••• •••• •••• {card.last4 ?? "----"}</div>
-                <div className="mt-2 flex justify-between text-[11px] opacity-90">
+                <div className="card-number mt-4 text-lg tracking-widest" dir="ltr">{card.last4 ?? "—"}</div>
+                <div className="mt-2 flex justify-between gap-2 text-[11px] opacity-90">
                   <span>{card.visitor.city ?? "—"}</span>
-                  <span dir="ltr">{card.visitor.id.length > 10 ? card.visitor.id.slice(-10) : card.visitor.id}</span>
+                  <span dir="ltr" className="break-all">{card.visitor.id}</span>
                 </div>
               </div>
               <div className="mt-3 text-xs text-gray-500">
-                {card.amount.toFixed(2)} {card.currency} · {new Date(card.createdAt).toLocaleDateString("ar-SA")}
+                {card.amount.toFixed(2)} {card.currency} · {formatDateTime(card.createdAt)}
               </div>
             </div>
           ))}
         </div>
+        )
       )}
     </div>
   );

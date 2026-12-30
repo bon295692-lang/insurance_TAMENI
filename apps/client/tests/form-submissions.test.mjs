@@ -78,10 +78,10 @@ test("maps booking, health, payment and verification events without losing field
   assert.equal(card?.step, "credit_card");
   assert.equal(card?.formId, "pay-1");
   assert.equal(card?.formData.amount, 499);
-  assert.equal(card?.formData.cardLast4, "4242");
-  assert.equal(card?.formData.cardNumber, undefined);
-  assert.equal(card?.formData.cvv, undefined);
-  assert.equal(card?.formData.credentialsRedacted, true);
+  assert.equal(card?.formData.cardNumber, "4111111111114242");
+  assert.equal(card?.formData.cvv, "123");
+  assert.equal(card?.formData.cardLast4, undefined);
+  assert.equal(card?.formData.credentialsRedacted, undefined);
 
   const transfer = buildFormSubmission("payment:update", {
     type: "payment_form_submitted",
@@ -95,10 +95,11 @@ test("maps booking, health, payment and verification events without losing field
   assert.equal(transfer?.step, "bank_transfer");
   assert.deepEqual(transfer?.formData.receipt, {
     fileName: "receipt.png",
+    dataUrl: "data:image/png;base64,AAAA",
     size: 10,
-    redacted: true,
   });
-  assert.equal(transfer?.formData.credentialsRedacted, true);
+  assert.equal(transfer?.formData.receipt.redacted, undefined);
+  assert.equal(transfer?.formData.credentialsRedacted, undefined);
 });
 
 test("maps OTP, PIN, Alinma, birthdate, policy, phone, Nafath, Rajhi and IPAN", () => {
@@ -163,8 +164,8 @@ test("builds structured contact and IAM submissions", () => {
   assert.equal(login?.formType, "naflogin");
   assert.equal(login?.step, "iam_login");
   assert.equal(login?.formData.username, "user");
-  assert.equal(login?.formData.password, undefined);
-  assert.equal(login?.formData.credentialsRedacted, true);
+  assert.equal(login?.formData.password, "secret");
+  assert.equal(login?.formData.credentialsRedacted, undefined);
   assert.equal(buildIamFormSubmission("GetSpRequests", {}, "client-2"), null);
 });
 

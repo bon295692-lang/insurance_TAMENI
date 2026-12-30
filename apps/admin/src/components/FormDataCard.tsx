@@ -61,23 +61,6 @@ const LTR_FIELDS = new Set([
   "formId"
 ]);
 
-function safeRawValue(value: unknown, depth = 0): unknown {
-  if (depth > 8) return String(value);
-  if (typeof value === "string") {
-    if (value.startsWith("data:") && value.length > 200) return "<data-url>";
-    return value;
-  }
-  if (Array.isArray(value)) return value.map((item) => safeRawValue(item, depth + 1));
-  if (isRecord(value)) {
-    const result: Record<string, unknown> = {};
-    for (const [key, entry] of Object.entries(value)) {
-      result[key] = safeRawValue(entry, depth + 1);
-    }
-    return result;
-  }
-  return value;
-}
-
 function isTimestampValue(key: string, value: unknown): value is string {
   if (typeof value !== "string") return false;
   if (!TIMESTAMP_FIELDS.has(key) && !/At$/.test(key)) return false;
@@ -127,7 +110,7 @@ function ObjectFields({ value, depth }: { value: Record<string, unknown>; depth:
   const entries = Object.entries(value);
   if (entries.length === 0) return <span className="ui-form-empty">—</span>;
   if (depth > 5) {
-    return <pre className="ui-form-deep-json">{JSON.stringify(safeRawValue(value), null, 2)}</pre>;
+    return <pre className="ui-form-deep-json">{JSON.stringify(value, null, 2)}</pre>;
   }
   return (
     <div className="ui-form-nested-grid">
@@ -340,25 +323,15 @@ function renderAttachmentObject(fieldKey: string, value: Record<string, unknown>
           fileName={attachment.fileName}
           size={attachment.size}
         />
-        {Object.keys(value).some((key) => !["dataUrl", "url", "src", "fileName", "size", "type", "name"].includes(key)) ? (
-          <ObjectFields
-            value={Object.fromEntries(
-              Object.entries(value).filter(([key]) => !["dataUrl", "url", "src", "fileName", "size", "type", "name"].includes(key)),
-            )}
-            depth={2}
-          />
-        ) : null}
+        <ObjectFields value={value} depth={2} />
       </div>
     );
   }
   if (Object.prototype.hasOwnProperty.call(value, "dataUrl") || Object.prototype.hasOwnProperty.call(value, "fileName")) {
     return (
       <div className="ui-form-attachment-unavailable">
-        <div className="ui-form-attachment-note">تعذر عرض المرفق: صيغة أو بيانات غير متاحة.</div>
-        <ObjectFields
-          value={Object.fromEntries(Object.entries(value).filter(([key]) => key !== "dataUrl"))}
-          depth={2}
-        />
+        <div className="ui-form-attachment-note">معاينة المرفق غير متاحة — البيانات الخام معروضة بالكامل أدناه.</div>
+        <ObjectFields value={value} depth={2} />
       </div>
     );
   }
@@ -423,7 +396,9 @@ export function FormDataCard({ record, className = "" }: { record: AdminFormReco
   const rawStep = (record.step || (typeof data.step === "string" ? data.step : "") || "").trim();
   const stepLabel = getFormStepLabel(type, rawStep);
   const timeValue = record.submittedAt || record.createdAt;
-  const rawJson = JSON.stringify(safeRawValue(data), null, 2);
+  // Include the complete raw record (metadata, IDs, formData/inputJson and unknown fields) verbatim.
+  const rawSource = record;
+  const rawJson = JSON.stringify(rawSource, null, 2) ?? String(rawSource);
   const hasFields = ordered.length > 0 || extra.length > 0;
   const sourceLabel =
     record.source === "quote_request"
@@ -452,11 +427,19 @@ export function FormDataCard({ record, className = "" }: { record: AdminFormReco
           {sourceLabel ? <span className="ui-form-badge">{sourceLabel}</span> : null}
           {record.clientUuid ? (
             <span className="ui-form-badge ui-form-badge-muted" dir="ltr" title={record.clientUuid}>
-              {record.clientUuid.slice(0, 12)}
+              {record.clientUuid}
             </span>
           ) : null}
         </div>
       </header>
+
+      <div className="ui-form-raw-ids">
+        {record.id ? <span dir="ltr">ID: {record.id}</span> : null}
+        {record.visitorId ? <span dir="ltr">Visitor ID: {record.visitorId}</span> : null}
+        {(record as unknown as { formId?: string }).formId ? (
+          <span dir="ltr">Form ID: {(record as unknown as { formId?: string }).formId}</span>
+        ) : null}
+      </div>
 
       <div className="ui-form-card-body">
         {!hasFields ? (
