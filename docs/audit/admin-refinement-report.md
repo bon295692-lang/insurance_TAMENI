@@ -140,8 +140,9 @@ No physical phone was available to this sandbox (`adb` is not installed and no d
 
 ## 7. Git & CI delivery record
 
-- Code/docs/tools are committed on `main` in the implementation commit recorded in `docs/audit/admin-refinement/ci-run.json`.
-- CI runs the repository's `ci` workflow (verify job). Result and run URL are recorded in `docs/audit/admin-refinement/ci-run.json` after push.
+- Implementation commit on `main`: **`426b9190417a584a61ba144359f7705ec66d4798`** (`426b919 refine(admin): raise responsive parity to 90% mobile / 95% desktop and verify interactions`), parent `bff3e51`.
+- GitHub Actions workflow `ci` (verify job: frozen install → contracts build → Prisma generate → typecheck → build → test) for that commit: **completed / success** — run **52652079866**, https://github.com/bon295692-lang/insurance_TAMENI/actions/runs/52652079866 (created 2026-12-30T01:09:35Z, completed 2026-12-30T01:11:12Z). Details are in `docs/audit/admin-refinement/ci-run.json`.
+- A docs-only follow-up commit records this CI evidence; it does not change application code.
 - No deployment workflow was added or executed.
 
 ## 8. Remaining constraints and recommended next steps

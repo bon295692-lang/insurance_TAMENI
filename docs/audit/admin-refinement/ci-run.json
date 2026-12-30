@@ -1,0 +1,89 @@
+{
+  "implementationCommit": "426b9190417a584a61ba144359f7705ec66d4798",
+  "implementationCommitShort": "426b919",
+  "previousCommit": "bff3e5100022d6dfa35b2f8e2e4f88874e2c0b5e",
+  "branch": "main",
+  "workflow": "ci",
+  "runId": 52652079866,
+  "runNumber": 6,
+  "event": "push",
+  "headSha": "426b9190417a584a61ba144359f7705ec66d4798",
+  "status": "completed",
+  "conclusion": "success",
+  "createdAt": "2026-12-30T01:09:35Z",
+  "updatedAt": "2026-12-30T01:11:12Z",
+  "url": "https://github.com/bon295692-lang/insurance_TAMENI/actions/runs/52652079866",
+  "jobs": [
+    {
+      "id": 162939546502,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success",
+      "startedAt": "2026-12-30T01:09:43Z",
+      "completedAt": "2026-12-30T01:11:11Z",
+      "steps": [
+        {
+          "name": "Set up job",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm/action-setup@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm --filter @insurance/contracts build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm --filter @insurance/server prisma:generate",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm typecheck",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm build",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run pnpm test",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-node@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ],
+  "deployment": {
+    "performed": false,
+    "status": "not_deployed",
+    "reason": "No deploy workflow, environment, registry target, domains/TLS or credentials exist in the repository; no deployment was attempted."
+  }
+}
