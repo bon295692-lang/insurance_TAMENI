@@ -1,4 +1,4 @@
-# Test Evidence Log — Phase 0 Discovery
+# Test Evidence Log — Phase 0 Discovery & Phase 1 Package/Runtime Reverse Engineering
 
 **Audit commit:** `8a15c9e21729c8059db07da16abd5aa68adfffd5`  
 **Evidence directory:** `evidence/phase-0-discovery/`  
@@ -115,3 +115,28 @@ Latest run verified via GitHub API:
 ## 7. Tests deliberately not run in Phase 0
 
 Deep per-page browser inspection, DOM/CSS computed style extraction, asset re-download from live reference, responsive matrix at 320/375/390/430/768/1024/1280/1440/1920 across all routes, admin RBAC/API matrix, and backend contract probes are scheduled in Phases 1–6. They are **Not Verified** until then.
+
+---
+
+## 8. Phase 1 verification — audit/evidence only (baseline app commit `8a15c9e`)
+
+Phase 1 changed **no** application code, API contract, auth, RBAC, database or reference archive files. Verification commands were run after all Phase 1 evidence/documentation artifacts were generated; results are recorded in `evidence/phase-1/verification-summary.json` and `evidence/phase-1/phase1-validation.json`.
+
+| Check | Command (repo root) | Result | Status |
+|---|---|---|---|
+| Reference archive verifier | `python3 tools/audit/verify_reference_archive.py` | exit **0**; 122 legacy candidates, 110 original + 12 reconstructed, 40 fonts / 75 faces, 61 inline SVGs, 8 data URIs, 198 DOM, 36 routes; only failed check is documented `/assets/bks/mada.png` original completion | Confirmed (unchanged) |
+| Phase 1 validator | `python3 tools/audit/verify_phase1.py` | exit **0**; **77/77 checks passed**, `overall_status = PASS` | Confirmed |
+| JSON syntax/evidence validation | Included in `verify_phase1.py` (all JSON parse; manifest fields/hash recomputation; runtime registries; CSS/package counts; docs appendix rows; git scope) | all JSON valid; manifest 545/545 files SHA-256 recomputed; 971 slots / 937 exports reconciled | Confirmed |
+| Typecheck | `pnpm typecheck` | exit **0** (contracts, admin, server, client) | Confirmed (no regression) |
+| Lint | `pnpm lint` | exit **0** | Confirmed (no regression) |
+| Automated tests | `pnpm test` with local dev PostgreSQL (`postgresql://postgres@127.0.0.1:55432/insurance`), `SESSION_STORE=memory` | exit **0**; **111 passed** = contracts 7 + server 9 + client 80 + admin 15; 0 skipped | Confirmed (no regression) |
+
+**Environment note:** the `/tmp/node22/bin/pnpm` corepack shim failed with a corepack signing-key mismatch; the installed real pnpm `10.34.10` binary at `/tmp/npm-global/bin/pnpm` was used for typecheck/lint/test. This is an environment tooling issue, not a repository failure. A first test run without `DATABASE_URL` skipped the 2 server DB integration tests (109 passed + 2 skipped); with the local dev PostgreSQL set, the full run above passed all 111 with 0 skipped.
+
+**Phase 1 scope check (Confirmed):** no changes under `apps/`, `packages/`, `reference/`, no lockfile/manifest changes; working tree contains only audit docs/evidence/tools before the Phase 1 local commit. No push performed.
+
+### 8.1 Phase 1 tests/checks deliberately not performed
+
+- No execution of the reference JS bundle or live-reference backend re-probe was performed in Phase 1 (bundle semantics use archived runtime evidence; live backend remains geo-blocked / Not Verified).
+- No browser computed-style/responsive parity matrix (Phase 5), no admin RBAC/API matrix (Phase 3), no backend contract probes (Phase 4).
+- No physical-device tests; no production deployment (no target exists).

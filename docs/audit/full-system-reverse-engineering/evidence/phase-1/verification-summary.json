@@ -1,0 +1,61 @@
+{
+  "generated": "2026-12-30T13:33:01.417727+00:00",
+  "phase": "Phase 1 — Package, Bundle & Runtime Reverse Engineering",
+  "baseline_application_commit": "8a15c9e21729c8059db07da16abd5aa68adfffd5",
+  "reference_archive_verifier": {
+    "command": "python3 tools/audit/verify_reference_archive.py",
+    "exit_code": 0,
+    "counts": {
+      "asset_candidates": 122,
+      "original_assets": 110,
+      "reconstructed_fallback_assets": 12,
+      "root_original_files": 2,
+      "font_files": 40,
+      "font_face_records": 75,
+      "inline_svgs": 61,
+      "inline_data_uris": 8,
+      "dom_files": 198,
+      "routes": 36
+    },
+    "failed_checks": [
+      "used_reference_assets_original_completion"
+    ],
+    "interpretation": "Known documented unavailable original binary /assets/bks/mada.png; all other checks pass."
+  },
+  "phase1_validator": {
+    "command": "python3 tools/audit/verify_phase1.py",
+    "exit_code": 0,
+    "checks_total": 77,
+    "checks_passed": 77,
+    "overall_status": "PASS",
+    "output": "evidence/phase-1/phase1-validation.json"
+  },
+  "typecheck": {
+    "command": "pnpm typecheck",
+    "exit_code": 0
+  },
+  "lint": {
+    "command": "pnpm lint",
+    "exit_code": 0
+  },
+  "tests": {
+    "command": "pnpm test",
+    "exit_code": 0,
+    "environment": "local dev PostgreSQL postgresql://postgres@127.0.0.1:55432/insurance; SESSION_STORE=memory",
+    "passed_total": 111,
+    "breakdown": {
+      "contracts": 7,
+      "server": 9,
+      "client": 80,
+      "admin": 15
+    },
+    "skipped": 0
+  },
+  "environment_note": "The /tmp/node22/bin/pnpm corepack shim failed with a corepack signing-key mismatch; the installed real pnpm 10.34.10 binary /tmp/npm-global/bin/pnpm was used. This is a tooling environment issue, not a repository test failure.",
+  "reference_bundle_sha256": {
+    "index.html": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0",
+    "index-B6ijBjLX.js": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e",
+    "index-22_yRkXo.css": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21"
+  },
+  "changes_scope": "Audit docs/evidence/tools only; no apps/, packages/, reference/, API contract, auth, RBAC or DB changes."
+}

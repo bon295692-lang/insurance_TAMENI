@@ -1,0 +1,73 @@
+{
+  "generated": "2026-12-30T13:25:29.684488+00:00",
+  "manifest_path": "docs/audit/full-system-reverse-engineering/asset-manifest.json",
+  "summary": {
+    "archive_files_total": 545,
+    "assets_records_total": 545,
+    "archive_bytes_total": 47350674,
+    "by_category": {
+      "audit_artifact": 63,
+      "bundle_css": 1,
+      "bundle_js": 1,
+      "derived_code": 1,
+      "dom_metadata": 4,
+      "dom_snapshot": 198,
+      "external_resource": 21,
+      "font_file": 40,
+      "font_stylesheet": 4,
+      "inline_data_uri": 8,
+      "inline_svg": 61,
+      "legacy_asset": 122,
+      "metadata_derived": 13,
+      "program_html": 1,
+      "root_asset": 4,
+      "runtime_derived": 3
+    },
+    "by_status": {
+      "Derived": 282,
+      "Original": 249,
+      "Reconstructed": 14
+    },
+    "legacy_asset_paths_total": 122,
+    "legacy_asset_originals": 110,
+    "legacy_asset_reconstructed_fallbacks": 12,
+    "legacy_asset_missing_original": 12,
+    "root_originals": 2,
+    "font_files": 40,
+    "font_stylesheets": 4,
+    "external_archive_files": 21,
+    "inline_svg_files": 61,
+    "inline_data_uri_files": 8,
+    "dom_html_snapshots": 198,
+    "dom_metadata_files": 4,
+    "audit_artifact_files": 63,
+    "runtime_derived_files": 3,
+    "inline_resources_projection": 69,
+    "inline_svg_unique": 61,
+    "inline_svg_occurrences": 1950,
+    "inline_data_uri_unique": 8,
+    "inline_data_uri_occurrences": 19,
+    "font_faces": 75,
+    "font_families": [
+      "Cairo",
+      "IBM Plex Sans Arabic",
+      "Noto Kufi Arabic",
+      "Readex Pro"
+    ],
+    "missing_originals_count": 13,
+    "missing_legacy_original_paths": 12,
+    "missing_external_responses": 1,
+    "public_mirror_files": 122,
+    "public_mirror_original_hash_matches": 110,
+    "hash_mismatches_vs_recorded": [],
+    "duplicate_asset_ids": [],
+    "duplicate_local_paths": [],
+    "all_archive_files_accounted_once": true
+  },
+  "validation": {
+    "json_parse_ok": true,
+    "required_fields_present": true,
+    "archive_files_match": true,
+    "missing_original_entries": 13
+  }
+}

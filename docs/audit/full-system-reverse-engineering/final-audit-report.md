@@ -2,10 +2,11 @@
 
 **Project:** `insurance_TAMENI`  
 **Audit started:** 2026-12-30  
-**Current verified commit:** `8a15c9e21729c8059db07da16abd5aa68adfffd5` (local = remote `main`, clean working tree)  
-**Phase completed:** Phase 0 — Discovery & Evidence Collection  
-**Audit status:** **IN PROGRESS — not complete; no parity percentage is claimed yet**  
-**Code changes:** none in Phase 0 (documentation/evidence only). No production changes. No push.
+**Current verified application baseline commit:** `8a15c9e21729c8059db07da16abd5aa68adfffd5` (local = remote `main` at the start of the audit; application code unchanged)
+**Local audit commits:** `c6fb7c6` (Phase 0) + Phase 1 local commit created after validation (not pushed)
+**Phases completed:** Phase 0 — Discovery & Evidence Collection; Phase 1 — Package, Bundle & Runtime Reverse Engineering (evidence complete; awaiting acceptance review before Phase 2)
+**Audit status:** **IN PROGRESS — Phases 2–7 pending; no parity percentage is claimed yet**
+**Code changes:** none in Phase 0 or Phase 1 (documentation/evidence/audit scripts only). No production changes. No push.
 
 ---
 
@@ -69,12 +70,13 @@ Additional risks noted for Phase 6: production environment validation only rejec
 - Outputs: `repository-inventory.md`, `test-evidence.md`, `final-audit-report.md` (initial), `evidence/phase-0-discovery/discovery-snapshot.json`, `reference-archive-verification.txt`.
 - Commit locally only; no app code changes.
 
-### Phase 1 — Package, Bundle & Runtime Reverse Engineering
+### Phase 1 — Package, Bundle & Runtime Reverse Engineering (COMPLETE in this turn; awaiting acceptance review)
 - Inventory every workspace package/lockfile dependency and every reference artifact: JS/CSS/runtime chunks/source maps/fonts/SVG/PNG/WebP/JPEG/JSON/config/HTML/dynamic imports/translations.
 - Deep-analyze bundle behavior (971 slots, 937 exports; identify real modules, strings, translations, route tables, event names, API calls) without inventing component names where obfuscated source is unavailable.
 - Verify all reference assets against live public host where accessible; create complete Asset Manifest with ID, filename, original URL, local path, type, dimensions, size, SHA-256, usage, status (Confirmed/Missing/Reconstructed).
-- Outputs: `package-analysis.md`, `runtime-module-inventory.md`, `asset-manifest.json`, evidence hashes/screenshots as needed.
-- Exit gate: asset counts reconcile 122 legacy paths + root/fonts/external/inline; every row has provenance and status; verification script passes.
+- Outputs: `package-analysis.md`, `runtime-module-inventory.md`, `asset-manifest.json`, evidence under `evidence/phase-1/`.
+- Phase 1 result: **completed** — 7 workspace directories examined (5 actual pnpm importers + 2 placeholders), 34 unique declared dependencies / 51 declarations, 656 lockfile snapshot entries; 971 runtime slots and 937 defined exports fully registered, 590 captured values / 347 metadata-only / 34 undefined; 545 archive file records SHA-256 verified in the asset manifest; CSS token/typography analysis and reference-string analysis completed; `tools/audit/verify_phase1.py` **77/77 checks PASS**; typecheck/lint/test **111 passed**; no app/package/reference changes. See §5 below for the 10-question Phase 1 report.
+- Exit gate: asset counts reconcile 122 legacy paths + root/fonts/external/inline; every row has provenance and status; verification script passes — **met (see §5.2)**.
 
 ### Phase 2 — Route & Page Component Inventory
 - Build Route Manifest covering reference 36 salted routes, aliases/decoys, current client 42 route-map entries + Next pages/API routes, admin routes, and state variants (loading/empty/error/guard/success/failure).
@@ -124,9 +126,9 @@ Additional risks noted for Phase 6: production environment validation only rejec
 | Required file | Phase | Current state |
 |---|---|---|
 | `repository-inventory.md` | 0 | Created |
-| `package-analysis.md` | 1 | Pending |
-| `runtime-module-inventory.md` | 1 | Pending |
-| `asset-manifest.json` | 1 | Pending |
+| `package-analysis.md` | 1 | **Created (Phase 1)** |
+| `runtime-module-inventory.md` | 1 | **Created (Phase 1; Appendix A 971-slot table)** |
+| `asset-manifest.json` | 1 | **Created (Phase 1; 545 file records)** |
 | `route-manifest.json` | 2 | Pending |
 | `page-component-inventory.md` | 2 | Pending |
 | `admin-dashboard-inventory.md` | 3 | Pending |
@@ -135,11 +137,11 @@ Additional risks noted for Phase 6: production environment validation only rejec
 | `backend-endpoint-inventory.md` | 4 | Pending |
 | `api-contract-parity.md` | 4 | Pending |
 | `security-review.md` | 6 | Pending |
-| `test-evidence.md` | 0→7 | Created (Phase 0; updated every phase) |
+| `test-evidence.md` | 0→7 | Created (Phase 0; **updated Phase 1 with verification results**) |
 | `parity-scorecard.md` | 5→7 | Pending |
-| `final-audit-report.md` | 0→7 | Created (initial Phase 0 status; finalized Phase 7) |
+| `final-audit-report.md` | 0→7 | Created (Phase 0 initial; **Phase 1 report added; finalized Phase 7**) |
 
-Evidence directory: `docs/audit/full-system-reverse-engineering/evidence/` (Phase 0 evidence created under `phase-0-discovery/`).
+Evidence directory: `docs/audit/full-system-reverse-engineering/evidence/` (Phase 0 under `phase-0-discovery/`; Phase 1 under `phase-1/`).
 
 ---
 
@@ -162,6 +164,39 @@ These are **initial, evidence-bounded answers**; final answers will be updated a
 
 ---
 
-## 5. Immediate next step
+## 5. Phase 1 report — Package, Bundle & Runtime Reverse Engineering (completed)
 
-Await confirmation to proceed with **Phase 1 — Package, Bundle & Runtime Reverse Engineering** (no substantive code changes yet; audit/evidence artifacts only). The Phase 0 commit is local only and not pushed, per the rule not to push without an approved deployment plan.
+**Deliverables:** `package-analysis.md`, `runtime-module-inventory.md`, `asset-manifest.json`; evidence under `evidence/phase-1/`; updated `test-evidence.md`, `final-audit-report.md`. **Commit:** independent local commit with exact message `docs(audit): complete phase 1 package and runtime reverse engineering`; **not pushed**. **Application code, API contracts, auth, RBAC, DB and reference archive:** unchanged.
+
+### 5.1 Answers to the 10 Phase 1 questions
+
+1. **How many packages were analyzed?** All **7 workspace directories** were examined: repository root `insurance-platform`; 4 implemented pnpm packages/apps (`apps/client`, `apps/admin`, `apps/server`, `packages/contracts`); and 2 README-only placeholder directories (`packages/config`, `packages/testing`, no `package.json`, not lockfile importers). All 4 implemented packages' manifests, source imports, configs, scripts and entry points were analyzed.
+2. **What libraries/dependencies were found per app?** **34 unique declared dependency names / 51 declarations** across the 4 implemented packages: client 12 declarations (Next 15.4.6, React/ReactDOM 19.1.0, Zod 3.24.1 + build/type tools; `@insurance/contracts` declared but no direct import); admin 14 (React 19.1.0, React Router DOM 6.30.6, Vite 6.4.6, `lucide-react` 0.468.0 declared but unused/no import, contracts type-only + build tools); server 21 (NestJS 11.2.15, Fastify 5.12.10 + cookie/cors/helmet, Prisma 6.19.3, ioredis 5.11.1, dotenv 16.6.1, Zod 3.24.1, reflect-metadata, rxjs peer + CLI/tools); contracts 4 (Zod 3.24.1, tsup 8.5.1, TypeScript 5.9.3, Vitest 2.1.9). Lockfile: 6,218 lines, 656 snapshot entries; duplicates are transitive variants; no direct conflict. Full per-dependency tables are in `package-analysis.md` §3 and `evidence/phase-1/package-dependency-analysis.json`.
+3. **How many functions/modules were identified in the reference bundle?** The bundle has **971 numeric runtime slots / 937 defined exports**; **305 defined slots are function-type** exports. Of those, **31 functions** have an evidence-backed inferred helper role (11 React error-#321 helpers, 16 MUI style-transform candidates, 2 Emotion/MUI style helpers, 2 routing/navigate-related helpers), while **274 functions** are recorded only by minified name/arity/sample call/introspection result with semantic role **Unknown**. No original function names or behaviors were invented; every defined export is registered in `evidence/phase-1/runtime-exports-937.json` and Appendix A of `runtime-module-inventory.md`.
+4. **How many modules were semantically analyzed vs still unknown?** All **971 slots** are documented. For the **937 defined exports**: **162** have a confirmed role at value/surface/library/route/dictionary/constant level, **34** have an Inferred role, and **741** remain semantic-unknown (313 metadata-only + 428 captured opaque values); the remaining **34 slots are undefined/absent**. Thus surface coverage is 937/937, but deep semantic understanding is explicitly bounded and not claimed for 741 exports.
+5. **How many original assets were matched?** The manifest contains **545 physical archive records** (47,350,674 bytes), each SHA-256 recomputed. **249 records are Original** (includes 110 original legacy binaries, 2 original root files, host HTML/JS/CSS, 40 fonts, 4 font stylesheets, 21 external files, 61 inline SVGs + 8 data URIs). The **122 legacy `/assets` paths** = **110 originals + 12 reconstructed fallbacks**; all **110/110** original legacy files match the current `apps/client/public/assets` mirror byte-for-byte. Fonts: 40 WOFF2 files / 75 font-face records / 4 families; inline: 61 unique SVGs (1,950 occurrences), 8 data URIs (19 occurrences); external: 21 archive files (14 live-captured + 7 referenced downloads).
+6. **What is missing or reconstructed?** **12 legacy original binaries** were unavailable from the reference host (returned SPA HTML 200 `text/html`) and exist only as **Reconstructed fallbacks**: `/assets/alinma_bank_logo.png`, `/assets/bks/alinma.png`, `/assets/bks/mada.png`, `/assets/bks/visa-secure.png`, `/assets/mojaz.png`, `/assets/mutakamela.png`, `/assets/nfico.png`, `/assets/photos/alsagr.png`, `/assets/photos/arabian_shield.png`, `/assets/photos/rajhi.png`, `/assets/photos/tawuniya.png`, `/assets/photos/wataniya.png`. That is **12 legacy reconstructed + 2 reconstructed `vite.svg` copies = 14 Reconstructed physical records**; **13 logical Missing originals** in `missing_originals` (the 12 legacy paths + 1 failed external live capture with no body: Google reCAPTCHA `clr` URL, `net::ERR_ABORTED`). Reconstructed files are never labeled Original.
+7. **How were assets linked to pages/components?** Using provable evidence only: **64** legacy assets link to at least one reference route (route/DOM evidence), **87** link to current client source files via direct string references (plus prior-inventory evidence marked separately), **63** have both links, and **34** have neither (24 component-only, 1 route-only, 34 neither); top routes are `pay` (27), `home` (23), `invoice` (23), `service_bas`/`service_prem` (19 each); top current files are `lib/mock-data.ts` (53), `lib/payment.ts` (12), `views/DetailsPage.tsx`/`PhoneFlowPages.tsx` (8 each). All **61/61** inline SVGs have DOM route-source usage evidence; 1 of 8 data URIs has DOM route-source evidence (others only derived extraction sources); fonts/stylesheets/external resources link to `all`/role metadata; DOM snapshots map to their route/state; derived audit/runtime files have no page usage. Exact per-asset links are in `asset-manifest.json` (`page_usage`, `component_usage`, `current_route_usage`) and `evidence/phase-1/asset-usage-summary.json`.
+8. **What are the differences between reference and current?** Confirmed static/package-level differences: reference uses **React 18.3.1 / ReactDOM 18.3.1-next-f1338f8080-20240426**, a **single Vite production JS bundle** (971 slots, 0 chunks, no source maps), React Router **6.30.2** + `@remix-run/router` 1.23.1, MUI class/theme/style modules, engine.io/socket.io modules, MediaPipe 0.10.14, reCAPTCHA v3 and Turnstile integration, lucide icons, 4 Google Font families; current uses **React/ReactDOM 19.1.0**, Next.js 15.4.6 client + Vite 6.4.6 admin + Nest 11/Fastify 5/Prisma 6 server, React Router DOM 6.30.6 in admin (custom route map in client), **no MUI**, **no socket.io** (local simulated event layer), **unused `lucide-react`**, **no MediaPipe/reCAPTCHA/Turnstile dependencies**, Zod in current (not observed as a reference library), only Readex Pro + Cairo loaded in client `<head>` (only Readex Pro in admin) while Noto Kufi Arabic/IBM Plex Sans Arabic are referenced in CSS/Tailwind. CSS: reference bundle 138,076 bytes / 966 classes / 125 custom properties / 36 unique keyframes; current client CSS contains **all 966 classes + all 125 properties + all 36 keyframes** plus 181 extra classes, but only **1/16** media-query condition strings exactly shared; computed/responsive parity is **Not Verified** (Phase 5). Admin `reference.css` is byte-identical to the hellopeloha decompiled CSS, **not** the tamencar-vipsa2 CSS. Current/administrative design parity is not claimed; route/page parity remains Phase 2/5.
+9. **What needs more evidence?** (a) 741 semantic-unknown runtime slots; (b) 3 truncated key lists (slots 0, 1, 598) and 2 snapshot-key conflicts (690/950); (c) exact reference library versions for MUI/socket.io/lucide/Tailwind/Vite (Unknown); (d) live reference backend success responses (Not Accessible: geo `403 geo_not_allowed`; no bypass); (e) 6 guard-empty routes (`payment_success`, `healthcare_step3`, `healthcare_step4`, `editbooking`, `cancelbooking`, `banktransfer`) with 23-byte placeholders; (f) 12 missing legacy originals + 1 failed external capture; (g) 553/966 CSS classes not observed in static DOM snapshots and full computed/responsive parity; (h) current source references/visual behavior of declared-but-unused dependencies; (i) reference endpoint behavior/contracts in Phase 4; (j) later phases for admin/RBAC/security/DOM parity.
+10. **Did all Phase 1 acceptance criteria pass?** **Yes**, with limitations recorded (see table below). All required outputs exist; JSON is automatically validated; verifiers/tests pass; evidence links and unresolved lists are present; no app/package/reference files changed.
+
+### 5.2 Phase 1 acceptance checklist
+
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| Inspect all packages and dependencies | 7 dirs, 4 implemented packages, 34 unique deps / 51 declarations, 656 lockfile entries; `package-analysis.md` §2–3; `package-dependency-analysis.json` | **PASS** |
+| Document all 971 runtime slots | `runtime-module-inventory.md` Appendix A = 971 rows; `runtime-slots-analysis.json`; verifier check | **PASS** |
+| Register all 937 exports without assuming semantics | `runtime-exports-937.json` = 937 records; 162 confirmed role / 34 inferred / 741 unknown (313 metadata + 428 opaque); 34 undefined | **PASS** |
+| Document all 122 legacy assets + fonts/inline/external | `asset-manifest.json` categories: 122 legacy (110 original/12 reconstructed), 40 fonts, 4 stylesheets, 61 inline SVG, 8 data URI, 21 external, 198 DOM | **PASS** |
+| Reconcile counts without duplication or loss | 545/545 physical files, unique IDs/paths, category/status totals sum to 545; `verify_phase1.py` checks | **PASS** |
+| Validate JSON automatically | `verify_phase1.py` parses all evidence JSON; 77/77 checks pass | **PASS** |
+| Run relevant verifiers/tests | `verify_reference_archive.py` exit 0 (known `/assets/bks/mada.png` original limitation); `verify_phase1.py` exit 0; `pnpm typecheck` exit 0; `pnpm lint` exit 0; `pnpm test` **111 passed** (0 skipped) against local dev PostgreSQL | **PASS** |
+| Link findings to evidence | Every JSON slot/asset record has evidence/fields; docs link evidence files and commit/hashes; `evidence/phase-1/` contains 10 JSON evidence files | **PASS** |
+| List unresolved items | `runtime-module-inventory.md` §6; `package-analysis.md` §8; this report Q9 | **PASS** |
+| Do not modify app/API/auth/RBAC/DB/reference files | Git scope check in `verify_phase1.py`; docs/tools only | **PASS** |
+| Independent local commit with exact message; no push | Phase 1 local commit created after validation; exact message `docs(audit): complete phase 1 package and runtime reverse engineering`; no push | **PASS** |
+
+## 6. Immediate next step
+
+Await acceptance review of the Phase 1 report before starting **Phase 2 — Route & Page Component Inventory**. The Phase 0 and Phase 1 commits are local only and not pushed, per the rule not to push without an approved deployment plan.

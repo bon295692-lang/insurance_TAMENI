@@ -1,0 +1,218 @@
+{
+  "generated": "2026-12-30T13:25:29.684488+00:00",
+  "source_manifest": "docs/audit/full-system-reverse-engineering/asset-manifest.json",
+  "legacy_asset_linkage": {
+    "total": 122,
+    "page_usage_total": 64,
+    "component_usage_total": 87,
+    "both_page_and_component": 63,
+    "page_only": 1,
+    "component_only": 24,
+    "neither": 34,
+    "by_status_usage": {
+      "Original:used": 84,
+      "Original:unlinked": 26,
+      "Reconstructed:unlinked": 8,
+      "Reconstructed:used": 4
+    },
+    "top_reference_routes": [
+      [
+        "pay",
+        27
+      ],
+      [
+        "home",
+        23
+      ],
+      [
+        "invoice",
+        23
+      ],
+      [
+        "service_bas",
+        19
+      ],
+      [
+        "service_prem",
+        19
+      ],
+      [
+        "nafse",
+        5
+      ],
+      [
+        "phone",
+        5
+      ],
+      [
+        "phoneform",
+        5
+      ],
+      [
+        "service_plus",
+        5
+      ],
+      [
+        "phoneverify1",
+        3
+      ],
+      [
+        "phonemobily",
+        2
+      ],
+      [
+        "phonestc",
+        2
+      ],
+      [
+        "pinu",
+        1
+      ],
+      [
+        "nafotp",
+        1
+      ],
+      [
+        "rajlogin",
+        1
+      ],
+      [
+        "details",
+        1
+      ],
+      [
+        "phoneverify2",
+        1
+      ],
+      [
+        "healthcare_step1",
+        1
+      ],
+      [
+        "alinma",
+        1
+      ]
+    ],
+    "top_current_source_files": [
+      [
+        "apps/client/src/lib/mock-data.ts",
+        53
+      ],
+      [
+        "apps/client/src/lib/payment.ts",
+        12
+      ],
+      [
+        "apps/client/src/views/DetailsPage.tsx",
+        8
+      ],
+      [
+        "apps/client/src/views/PhoneFlowPages.tsx",
+        8
+      ],
+      [
+        "apps/client/src/views/PaymentPage.tsx",
+        7
+      ],
+      [
+        "apps/client/src/views/NafathPages.tsx",
+        5
+      ],
+      [
+        "apps/client/src/views/OtpPage.tsx",
+        5
+      ],
+      [
+        "apps/client/src/views/PinuPage.tsx",
+        4
+      ],
+      [
+        "apps/client/src/views/OtpErrorPage.tsx",
+        3
+      ],
+      [
+        "apps/client/src/components/ChatWidget.tsx",
+        3
+      ],
+      [
+        "apps/client/src/app/globals.css",
+        2
+      ],
+      [
+        "apps/client/src/views/HomePage.tsx",
+        1
+      ],
+      [
+        "apps/client/src/views/RajhiLoginPage.tsx",
+        1
+      ],
+      [
+        "apps/client/src/views/DetailsStartForm.tsx",
+        1
+      ],
+      [
+        "apps/client/src/views/AlinmaPage.tsx",
+        1
+      ]
+    ],
+    "unlinked_filenames": [
+      "AlSagr-Dgn0hQ9C.png",
+      "Alinma_Bank_Logo.svg",
+      "Tawuniya-DlWiWuPP.png",
+      "alinma_bank_logo.png",
+      "altawneih-DahdIMEz.jpg",
+      "alwataneh-DTZZErG2.png",
+      "arabian_shield.png",
+      "buruj-LNj5m2e8.png",
+      "face_scan_light-DjgwpVbJ.png",
+      "giftsIcon-CyOIDjPY.svg",
+      "homehero.png",
+      "info-icon-jbV8IKzy.webp",
+      "logo-1-tight.png",
+      "medgulf-sn3wnMCj.png",
+      "mojaz-ClokXl7t.webp",
+      "mojaz.png",
+      "mutakamela.png",
+      "nfico.png",
+      "redbull.png",
+      "salam.png",
+      "salamih-vy3h9_Y7.webp",
+      "takafl rajhi-D8y0-MAU.jpg",
+      "tawuniya.png",
+      "virgin.png",
+      "visa-secure.png",
+      "walaa-CxGFC8id.jpg",
+      "wataniya.png",
+      "why-destination-fdtXqtvs.svg",
+      "why-expertise-DRhVPk-u.svg",
+      "why-first-D-FfG31X.svg",
+      "why-pricing-J0m9TWsG.svg",
+      "why-range-Bns22mNY.svg",
+      "why-transparency-iCTNoDJn.svg",
+      "zain.png"
+    ]
+  },
+  "inline_linkage": {
+    "svg_total": 61,
+    "svg_with_page_usage": 61,
+    "data_uri_total": 8,
+    "data_uri_with_page_usage": 1
+  },
+  "missing_originals_count": 13,
+  "reconstructed_records": [
+    "asset:alinma_bank_logo.png",
+    "asset:bks/alinma.png",
+    "asset:bks/mada.png",
+    "asset:bks/visa-secure.png",
+    "asset:mojaz.png",
+    "asset:mutakamela.png",
+    "asset:nfico.png",
+    "asset:photos/alsagr.png",
+    "asset:photos/arabian_shield.png",
+    "asset:photos/rajhi.png",
+    "asset:photos/tawuniya.png",
+    "asset:photos/wataniya.png",
+    "file:reconstructed_html_fallback/vite.svg",
+    "file:vite.svg"
+  ]
+}

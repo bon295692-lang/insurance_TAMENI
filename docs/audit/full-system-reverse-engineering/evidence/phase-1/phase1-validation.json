@@ -1,0 +1,396 @@
+{
+  "generated": "2026-12-30T13:34:22.074644+00:00",
+  "phase": "Phase 1 — Package, Bundle & Runtime Reverse Engineering",
+  "checks_total": 77,
+  "checks_passed": 77,
+  "checks_failed": 0,
+  "overall_status": "PASS",
+  "errors": [],
+  "checks": [
+    {
+      "name": "asset_manifest_545_records",
+      "passed": true,
+      "detail": "545"
+    },
+    {
+      "name": "asset_manifest_archive_files_match",
+      "passed": true,
+      "detail": "archive=545"
+    },
+    {
+      "name": "asset_manifest_unique_ids",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_unique_paths",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_required_fields",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_all_sha256_recomputed_match",
+      "passed": true,
+      "detail": "bad=[]"
+    },
+    {
+      "name": "asset_manifest_all_sizes_match",
+      "passed": true,
+      "detail": "bad=[]"
+    },
+    {
+      "name": "asset_manifest_statuses_valid",
+      "passed": true,
+      "detail": "{'Reconstructed', 'Derived', 'Original'}"
+    },
+    {
+      "name": "asset_manifest_recorded_hash_matches",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_category_counts",
+      "passed": true,
+      "detail": "{'metadata_derived': 13, 'legacy_asset': 122, 'audit_artifact': 63, 'dom_metadata': 4, 'dom_snapshot': 198, 'external_resource': 21, 'font_file': 40, 'bundle_css': 1, 'bundle_js': 1, 'program_html': 1, 'inline_data_uri': 8, 'inline_svg': 61, 'derived_code': 1, 'root_asset': 4, 'runtime_derived': 3, 'font_stylesheet': 4}"
+    },
+    {
+      "name": "asset_manifest_category_sum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_total_bytes",
+      "passed": true,
+      "detail": "47350674"
+    },
+    {
+      "name": "asset_manifest_status_counts",
+      "passed": true,
+      "detail": "{'Derived': 282, 'Original': 249, 'Reconstructed': 14}"
+    },
+    {
+      "name": "asset_manifest_legacy_122_110_12",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_legacy_missing_originals",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_legacy_dimensions_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_missing_originals_13",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_missing_legacy_12_external_1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_inline_projection_69",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_inline_projection_refs_valid",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_inline_svg_61_data_8",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_font_faces_75",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_manifest_public_mirror_122_110",
+      "passed": true,
+      "detail": "files=122 matches=110"
+    },
+    {
+      "name": "asset_manifest_linkage_summary",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "asset_usage_summary_counts",
+      "passed": true,
+      "detail": "{'total': 122, 'page_usage_total': 64, 'component_usage_total': 87, 'both_page_and_component': 63, 'page_only': 1, 'component_only': 24, 'neither': 34, 'by_status_usage': {'Original:used': 84, 'Original:unlinked': 26, 'Reconstructed:unlinked': 8, 'Reconstructed:used': 4}, 'top_reference_routes': [['pay', 27], ['home', 23], ['invoice', 23], ['service_bas', 19], ['service_prem', 19], ['nafse', 5], ['phone', 5], ['phoneform', 5], ['service_plus', 5], ['phoneverify1', 3], ['phonemobily', 2], ['phonestc', 2], ['pinu', 1], ['nafotp', 1], ['rajlogin', 1], ['details', 1], ['phoneverify2', 1], ['healthcare_step1', 1], ['alinma', 1]], 'top_current_source_files': [['apps/client/src/lib/mock-data.ts', 53], ['apps/client/src/lib/payment.ts', 12], ['apps/client/src/views/DetailsPage.tsx', 8], ['apps/client/src/views/PhoneFlowPages.tsx', 8], ['apps/client/src/views/PaymentPage.tsx', 7], ['apps/client/src/views/NafathPages.tsx', 5], ['apps/client/src/views/OtpPage.tsx', 5], ['apps/client/src/views/PinuPage.tsx', 4], ['apps/client/src/views/OtpErrorPage.tsx', 3], ['apps/client/src/components/ChatWidget.tsx', 3], ['apps/client/src/app/globals.css', 2], ['apps/client/src/views/HomePage.tsx', 1], ['apps/client/src/views/RajhiLoginPage.tsx', 1], ['apps/client/src/views/DetailsStartForm.tsx', 1], ['apps/client/src/views/AlinmaPage.tsx', 1]], 'unlinked_filenames': ['AlSagr-Dgn0hQ9C.png', 'Alinma_Bank_Logo.svg', 'Tawuniya-DlWiWuPP.png', 'alinma_bank_logo.png', 'altawneih-DahdIMEz.jpg', 'alwataneh-DTZZErG2.png', 'arabian_shield.png', 'buruj-LNj5m2e8.png', 'face_scan_light-DjgwpVbJ.png', 'giftsIcon-CyOIDjPY.svg', 'homehero.png', 'info-icon-jbV8IKzy.webp', 'logo-1-tight.png', 'medgulf-sn3wnMCj.png', 'mojaz-ClokXl7t.webp', 'mojaz.png', 'mutakamela.png', 'nfico.png', 'redbull.png', 'salam.png', 'salamih-vy3h9_Y7.webp', 'takafl rajhi-D8y0-MAU.jpg', 'tawuniya.png', 'virgin.png', 'visa-secure.png', 'walaa-CxGFC8id.jpg', 'wataniya.png', 'why-destination-fdtXqtvs.svg', 'why-expertise-DRhVPk-u.svg', 'why-first-D-FfG31X.svg', 'why-pricing-J0m9TWsG.svg', 'why-range-Bns22mNY.svg', 'why-transparency-iCTNoDJn.svg', 'zain.png']}"
+    },
+    {
+      "name": "runtime_971_unique_slots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_937_defined_34_undefined",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_undefined_ids",
+      "passed": true,
+      "detail": "[259, 260, 261, 262, 336, 337, 338, 339, 426, 427, 428, 429, 430, 431, 584, 595, 818, 819, 821, 826, 827, 829, 832, 833, 837, 838, 839, 841, 842, 843, 848, 851, 852, 858]"
+    },
+    {
+      "name": "runtime_590_captured_347_metadata",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_meta_reconciliation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_type_counts",
+      "passed": true,
+      "detail": "{'object': 445, 'string': 111, 'number': 45, 'function': 305, 'boolean': 25, 'symbol': 6}"
+    },
+    {
+      "name": "runtime_export_registry_937_unique",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_export_registry_matches_defined",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_export_registry_keys_total",
+      "passed": true,
+      "detail": "3640"
+    },
+    {
+      "name": "runtime_export_registry_slots_with_keys",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_truncated_keys_3",
+      "passed": true,
+      "detail": "[0, 1, 598]"
+    },
+    {
+      "name": "runtime_key_conflicts_2",
+      "passed": true,
+      "detail": "[690, 950]"
+    },
+    {
+      "name": "runtime_role_buckets_sum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_semantic_counts",
+      "passed": true,
+      "detail": "{'role_confirmed': 162, 'export_surface_documented_semantic_unknown': 741, 'role_inferred': 34, 'undefined': 34}"
+    },
+    {
+      "name": "runtime_unknown_741_313_metadata_428_captured",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_has_asset_19",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reference_runtime_meta_matches",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_defined_slots_match_index",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_route_table_36",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_route_slot_exports_count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_translation_373",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_default_alias_4",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "package_4_implemented_packages",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "package_34_unique_51_decls",
+      "passed": true,
+      "detail": "unique=34 decls=51"
+    },
+    {
+      "name": "package_status_split",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "lockfile_656_snapshots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "package_client_contracts_unused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "package_admin_lucide_unused",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_reference_hash_size",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_reference_tokens",
+      "passed": true,
+      "detail": "{'custom_properties_count': 125, 'keyframes_occurrences': 37, 'media_query_occurrences': 41}"
+    },
+    {
+      "name": "css_current_coverage",
+      "passed": true,
+      "detail": "{'reference_class_tokens_present_in_current': 966, 'shared_custom_property_names': 125, 'shared_keyframes': 36}"
+    },
+    {
+      "name": "css_admin_reference_mismatch",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strings_11126_358",
+      "passed": true,
+      "detail": "{'decoded_string_count': 11126, 'arabic_string_count': 358, 'endpoint_like_strings': ['/socket.io']}"
+    },
+    {
+      "name": "required_file_package-analysis.md",
+      "passed": true,
+      "detail": "bytes=28958"
+    },
+    {
+      "name": "required_file_runtime-module-inventory.md",
+      "passed": true,
+      "detail": "bytes=240486"
+    },
+    {
+      "name": "required_file_asset-manifest.json",
+      "passed": true,
+      "detail": "bytes=697242"
+    },
+    {
+      "name": "runtime_doc_appendix_971_rows",
+      "passed": true,
+      "detail": "rows=971"
+    },
+    {
+      "name": "runtime_doc_first_last_slots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_doc_has_conflict_and_truncation_notes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "package_doc_no_placeholders",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_package-dependency-analysis.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_css-analysis.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_reference-string-analysis.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_runtime-module-summary.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_runtime-slots-analysis.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_runtime-exports-937.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_asset-manifest-summary.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "evidence_asset-usage-summary.json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reference_hash_index.html",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reference_hash_index-B6ijBjLX.js",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "reference_hash_index-22_yRkXo.css",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "git_no_app_package_reference_changes",
+      "passed": true,
+      "detail": "[]"
+    }
+  ]
+}

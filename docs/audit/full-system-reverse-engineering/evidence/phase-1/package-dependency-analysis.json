@@ -1,0 +1,698 @@
+{
+  "generated": "2026-12-30T13:28:04.530872+00:00",
+  "workspace": {
+    "package_manager": "pnpm@10.34.10",
+    "engines": {
+      "node": ">=20.9.0"
+    },
+    "pnpm_workspace": [
+      "apps/*",
+      "packages/*"
+    ],
+    "pnpm_overrides": {
+      "zod": "3.24.1"
+    },
+    "only_built_dependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "prisma",
+      "esbuild",
+      "sharp"
+    ],
+    "lockfile_bytes": 198401,
+    "lockfile_lines": 6218,
+    "lockfile_package_snapshot_entries": 656,
+    "importers_present": {
+      "root": "insurance-platform",
+      "apps/admin": "@insurance/admin",
+      "apps/client": "@insurance/client",
+      "apps/server": "@insurance/server",
+      "packages/contracts": "@insurance/contracts"
+    },
+    "placeholder_non_package_dirs": [
+      "packages/config (README only; no package.json)",
+      "packages/testing (README only; no package.json)"
+    ],
+    "key_resolved_versions": {
+      "next": [
+        "15.4.6"
+      ],
+      "react": [
+        "19.1.0"
+      ],
+      "react-dom": [
+        "19.1.0"
+      ],
+      "react-router-dom": [
+        "6.30.6"
+      ],
+      "zod": [
+        "3.24.1"
+      ],
+      "prisma": [
+        "6.19.3"
+      ],
+      "@prisma/client": [
+        "6.19.3"
+      ],
+      "fastify": [
+        "5.12.10"
+      ],
+      "@nestjs/core": [
+        "11.2.15"
+      ],
+      "@nestjs/platform-fastify": [
+        "11.2.15"
+      ],
+      "@fastify/cookie": [
+        "11.1.6"
+      ],
+      "@fastify/cors": [
+        "10.1.0",
+        "11.4.0"
+      ],
+      "@fastify/helmet": [
+        "13.2.1"
+      ],
+      "ioredis": [
+        "5.11.1"
+      ],
+      "lucide-react": [
+        "0.468.0"
+      ],
+      "typescript": [
+        "5.9.3"
+      ],
+      "vite": [
+        "5.4.21",
+        "6.4.6"
+      ],
+      "tailwindcss": [
+        "3.4.19"
+      ],
+      "postcss": [
+        "8.4.31",
+        "8.5.35"
+      ],
+      "autoprefixer": [
+        "10.7.1"
+      ],
+      "vitest": [
+        "2.1.9"
+      ],
+      "tsup": [
+        "8.5.1"
+      ],
+      "tsx": [
+        "4.23.16"
+      ],
+      "dotenv": [
+        "16.6.1",
+        "17.4.1"
+      ],
+      "rxjs": [
+        "7.8.1",
+        "7.8.2"
+      ],
+      "reflect-metadata": [
+        "0.2.2"
+      ]
+    },
+    "duplicate_resolved_versions": {
+      "@fastify/cors": [
+        "10.1.0",
+        "11.4.0"
+      ],
+      "vite": [
+        "5.4.21",
+        "6.4.6"
+      ],
+      "postcss": [
+        "8.4.31",
+        "8.5.35"
+      ],
+      "dotenv": [
+        "16.6.1",
+        "17.4.1"
+      ],
+      "rxjs": [
+        "7.8.1",
+        "7.8.2"
+      ]
+    }
+  },
+  "packages": [
+    {
+      "path": "apps/client",
+      "name": "@insurance/client",
+      "version": "0.1.0",
+      "private": true,
+      "scripts": {
+        "dev": "next dev -p 3000",
+        "build": "next build",
+        "start": "next start -p 3000",
+        "typecheck": "tsc --noEmit",
+        "lint": "tsc --noEmit",
+        "test": "node --experimental-strip-types --test tests/payment.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs tests/iam-actions.test.mjs tests/api-error-envelopes.test.mjs tests/api-resilience.test.mjs tests/endpoint-matrix.test.mjs tests/backend-flow.test.mjs tests/form-submissions.test.mjs"
+      },
+      "entrypoints": [
+        "apps/client/src/app/layout.tsx",
+        "apps/client/src/app/page.tsx"
+      ],
+      "source_files_scanned": 91,
+      "declared_dependency_count": 12,
+      "direct_imports_external_or_workspace": [
+        "next",
+        "react",
+        "tailwindcss",
+        "zod"
+      ],
+      "dependencies": {
+        "@insurance/contracts": {
+          "declared_version": "workspace:*",
+          "section": "dependencies",
+          "usage_status": "declared_unused_direct",
+          "usage_detail": "no direct import or explicit build/peer usage found"
+        },
+        "@types/node": {
+          "declared_version": "^22.10.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "@types/react": {
+          "declared_version": "^19.0.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "@types/react-dom": {
+          "declared_version": "^19.0.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "autoprefixer": {
+          "declared_version": "^10.4.20",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "PostCSS plugin config (postcss.config.mjs)"
+        },
+        "next": {
+          "declared_version": "15.4.6",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "postcss": {
+          "declared_version": "^8.4.49",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "PostCSS build config (postcss.config.mjs)"
+        },
+        "react": {
+          "declared_version": "19.1.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "react-dom": {
+          "declared_version": "19.1.0",
+          "section": "dependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "Next.js peer/runtime dependency; not directly imported in client source"
+        },
+        "tailwindcss": {
+          "declared_version": "^3.4.17",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "typescript": {
+          "declared_version": "^5.7.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "typecheck/build CLI (not imported in source)"
+        },
+        "zod": {
+          "declared_version": "^3.24.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        }
+      }
+    },
+    {
+      "path": "apps/admin",
+      "name": "@insurance/admin",
+      "version": "0.1.0",
+      "private": true,
+      "scripts": {
+        "dev": "vite --port 5173",
+        "build": "tsc -b && vite build",
+        "preview": "vite preview --port 5173",
+        "typecheck": "tsc -b --pretty false",
+        "lint": "tsc -b --pretty false",
+        "test": "node --experimental-strip-types --test tests/format.test.mjs tests/design-tokens.test.mjs tests/form-schemas.test.mjs"
+      },
+      "entrypoints": [
+        "apps/admin/index.html",
+        "apps/admin/src/main.tsx"
+      ],
+      "source_files_scanned": 36,
+      "declared_dependency_count": 14,
+      "direct_imports_external_or_workspace": [
+        "@insurance/contracts",
+        "@vitejs/plugin-react",
+        "react",
+        "react-dom",
+        "react-router-dom",
+        "tailwindcss",
+        "vite"
+      ],
+      "dependencies": {
+        "@insurance/contracts": {
+          "declared_version": "workspace:*",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "type-only import in AuthContext.tsx"
+        },
+        "@types/node": {
+          "declared_version": "^22.20.8",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "@types/react": {
+          "declared_version": "^19.0.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "@types/react-dom": {
+          "declared_version": "^19.0.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "@vitejs/plugin-react": {
+          "declared_version": "^4.3.4",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "autoprefixer": {
+          "declared_version": "^10.4.20",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "PostCSS plugin config (postcss.config.cjs)"
+        },
+        "lucide-react": {
+          "declared_version": "^0.468.0",
+          "section": "dependencies",
+          "usage_status": "declared_unused_direct",
+          "usage_detail": "Declared dependency but no imports found in apps/admin/src or config (unused direct dependency)"
+        },
+        "postcss": {
+          "declared_version": "^8.4.49",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "PostCSS build config (postcss.config.cjs)"
+        },
+        "react": {
+          "declared_version": "19.1.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "react-dom": {
+          "declared_version": "19.1.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "react-router-dom": {
+          "declared_version": "^6.28.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "tailwindcss": {
+          "declared_version": "^3.4.17",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "typescript": {
+          "declared_version": "^5.7.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "typecheck/build CLI (not imported in source)"
+        },
+        "vite": {
+          "declared_version": "^6.0.5",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        }
+      }
+    },
+    {
+      "path": "apps/server",
+      "name": "@insurance/server",
+      "version": "0.1.0",
+      "private": true,
+      "scripts": {
+        "build": "nest build",
+        "dev": "nest start --watch",
+        "start": "node dist/main.js",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "lint": "tsc -p tsconfig.json --noEmit",
+        "prisma:generate": "prisma generate",
+        "prisma:migrate": "prisma migrate dev",
+        "create-admin": "tsx src/scripts/create-admin.ts"
+      },
+      "entrypoints": [
+        "apps/server/src/main.ts"
+      ],
+      "source_files_scanned": 33,
+      "declared_dependency_count": 21,
+      "direct_imports_external_or_workspace": [
+        "@fastify/cookie",
+        "@fastify/cors",
+        "@fastify/helmet",
+        "@insurance/contracts",
+        "@nestjs/common",
+        "@nestjs/config",
+        "@nestjs/core",
+        "@nestjs/platform-fastify",
+        "@prisma/client",
+        "dotenv",
+        "fastify",
+        "ioredis",
+        "reflect-metadata",
+        "vitest",
+        "zod"
+      ],
+      "dependencies": {
+        "@fastify/cookie": {
+          "declared_version": "^11.0.2",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@fastify/cors": {
+          "declared_version": "^10.0.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@fastify/helmet": {
+          "declared_version": "^13.0.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@insurance/contracts": {
+          "declared_version": "workspace:*",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@nestjs/cli": {
+          "declared_version": "^11.0.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "nest build/dev CLI"
+        },
+        "@nestjs/common": {
+          "declared_version": "^11.0.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@nestjs/config": {
+          "declared_version": "^4.0.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@nestjs/core": {
+          "declared_version": "^11.0.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@nestjs/platform-fastify": {
+          "declared_version": "^11.0.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@prisma/client": {
+          "declared_version": "^6.2.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "@types/node": {
+          "declared_version": "^22.10.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "ambient TypeScript types"
+        },
+        "dotenv": {
+          "declared_version": "^16.6.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "fastify": {
+          "declared_version": "^5.2.0",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "ioredis": {
+          "declared_version": "^5.4.2",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "prisma": {
+          "declared_version": "^6.2.0",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "Prisma schema/migration/generate CLI"
+        },
+        "reflect-metadata": {
+          "declared_version": "^0.2.2",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "rxjs": {
+          "declared_version": "^7.8.1",
+          "section": "dependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "NestJS peer/runtime dependency; not directly imported in source"
+        },
+        "tsx": {
+          "declared_version": "^4.23.16",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "create-admin script runner (package script create-admin)"
+        },
+        "typescript": {
+          "declared_version": "^5.7.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "typecheck/build CLI (not imported in source)"
+        },
+        "vitest": {
+          "declared_version": "^2.1.8",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "zod": {
+          "declared_version": "^3.24.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        }
+      }
+    },
+    {
+      "path": "packages/contracts",
+      "name": "@insurance/contracts",
+      "version": "0.1.0",
+      "private": true,
+      "scripts": {
+        "build": "tsup src/index.ts --format esm,cjs --dts --sourcemap --clean",
+        "typecheck": "tsc -p tsconfig.json --noEmit",
+        "test": "vitest run --passWithNoTests",
+        "lint": "tsc -p tsconfig.json --noEmit"
+      },
+      "entrypoints": [
+        "packages/contracts/src/index.ts"
+      ],
+      "source_files_scanned": 11,
+      "declared_dependency_count": 4,
+      "direct_imports_external_or_workspace": [
+        "vitest",
+        "zod"
+      ],
+      "dependencies": {
+        "tsup": {
+          "declared_version": "^8.5.1",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "bundle/build CLI in package script build"
+        },
+        "typescript": {
+          "declared_version": "^5.7.2",
+          "section": "devDependencies",
+          "usage_status": "build_tool_or_peer",
+          "usage_detail": "typecheck CLI"
+        },
+        "vitest": {
+          "declared_version": "^2.1.8",
+          "section": "devDependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        },
+        "zod": {
+          "declared_version": "^3.24.1",
+          "section": "dependencies",
+          "usage_status": "used_in_source",
+          "usage_detail": "direct import/reference found"
+        }
+      }
+    }
+  ],
+  "reference_observed_stack": [
+    {
+      "name": "React",
+      "version": "18.3.1",
+      "version_evidence": "runtime export window.__mods[0].version during browser evaluation",
+      "role": "UI runtime"
+    },
+    {
+      "name": "react-dom",
+      "version": "18.3.1-next-f1338f8080-20240426",
+      "version_evidence": "runtime export window.__mods[2].version",
+      "role": "DOM renderer"
+    },
+    {
+      "name": "react-router",
+      "version": "6.30.2",
+      "version_evidence": "embedded license banner in bundle",
+      "role": "routing"
+    },
+    {
+      "name": "@remix-run/router",
+      "version": "1.23.1",
+      "version_evidence": "embedded license banner in bundle",
+      "role": "router core"
+    },
+    {
+      "name": "socket.io-client",
+      "version": null,
+      "version_evidence": "embedded engine.io/socket.io client code and socket.io/engine.io paths",
+      "role": "chat/realtime"
+    },
+    {
+      "name": "@mui/material",
+      "version": null,
+      "version_evidence": "MuiButton/MuiDialog/MuiDrawer/MuiSelect/MuiLinearProgress etc class names in bundle/runtime",
+      "role": "UI components"
+    },
+    {
+      "name": "lucide icons",
+      "version": null,
+      "version_evidence": "lucide lucide-* SVG classes in rendered DOM",
+      "role": "icons"
+    },
+    {
+      "name": "@mediapipe/tasks-vision",
+      "version": "0.10.14",
+      "version_evidence": "explicit CDN URL in bundle (jsdelivr)",
+      "role": "face landmarker verification"
+    },
+    {
+      "name": "Tailwind CSS utility output",
+      "version": null,
+      "version_evidence": "utility class names and generated CSS (inferred; exact library/version not provable from obfuscated bundle)",
+      "role": "styling"
+    },
+    {
+      "name": "Vite production build",
+      "version": null,
+      "version_evidence": "hashed /assets entry names, module script HTML, /vite.svg reference (inferred build tool)",
+      "role": "build"
+    },
+    {
+      "name": "Google reCAPTCHA v3",
+      "version": null,
+      "version_evidence": "live script api.js?render=6LdBVyAtAAAAAGd0sLVB5wM2g-nFnvDCrZJyKGzE and recaptcha__ar.js",
+      "role": "anti-bot verification"
+    },
+    {
+      "name": "Cloudflare Turnstile",
+      "version": null,
+      "version_evidence": "explicit https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit URL + site key string; not observed requested in live capture",
+      "role": "alternate anti-bot provider"
+    },
+    {
+      "name": "Google Fonts",
+      "version": null,
+      "version_evidence": "4 CSS2 responses and 40 woff2 files captured/archived",
+      "role": "Arabic/Latin typography"
+    }
+  ],
+  "package_dependency_graph": {
+    "apps/client": [
+      "@insurance/contracts",
+      "next",
+      "react",
+      "react-dom",
+      "zod",
+      "tailwindcss/postcss build tooling"
+    ],
+    "apps/admin": [
+      "@insurance/contracts (type-only)",
+      "react",
+      "react-dom",
+      "react-router-dom",
+      "lucide-react (declared, unused)",
+      "vite/react plugin",
+      "tailwindcss/postcss build tooling"
+    ],
+    "apps/server": [
+      "@insurance/contracts",
+      "@nestjs/core/common/platform-fastify",
+      "@fastify/cookie/cors/helmet",
+      "@prisma/client",
+      "fastify",
+      "ioredis",
+      "dotenv",
+      "zod",
+      "reflect-metadata",
+      "rxjs",
+      "prisma CLI",
+      "tsx"
+    ],
+    "packages/contracts": [
+      "zod",
+      "tsup",
+      "typescript",
+      "vitest"
+    ]
+  },
+  "notes": [
+    "packages/config and packages/testing are README-only directories without package.json and are not lockfile importers.",
+    "Dependency usage is source-import based plus explicit build/config/peer classification; no application code changed."
+  ]
+}

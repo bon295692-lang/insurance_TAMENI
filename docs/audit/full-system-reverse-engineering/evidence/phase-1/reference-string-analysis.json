@@ -1,0 +1,60 @@
+{
+  "generated": "2026-12-30T13:28:04.927571+00:00",
+  "decoded_string_count": 11126,
+  "arabic_string_count": 358,
+  "endpoint_like_strings": [
+    "/socket.io"
+  ],
+  "url_like_strings_count": 7,
+  "url_like_strings_sample": [
+    "http://www.w3.org/1999/xlink",
+    "http://www.w3.org/2000/svg",
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",
+    "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+    "https://doctamworkerme.mysemitgo.workers.dev",
+    "https://mojaz.com.sa/mojaz/",
+    "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task"
+  ],
+  "storage_event_status_like_keys": [
+    "app-language-change",
+    "appLanguage",
+    "bcare_route_salt",
+    "bcare_vehicle_inquiry",
+    "formBlocklist:v1",
+    "form_blocklist_enabled",
+    "invalid.recaptcha",
+    "invoice",
+    "invoiceOfferEndsAt:v2",
+    "invoiceValuesSnapshot:v1",
+    "nafath-iam-session-v1",
+    "nafath-lab-face-fails",
+    "nafath-lab-face-started",
+    "nafath-lab-otp-deadline",
+    "nafath-lab-otp-fails",
+    "nafath-lab-session-id",
+    "nafath-lab-wizard-v1",
+    "nafath_face_b64",
+    "nafath_pin",
+    "salama:uuid-updated",
+    "salama_api_session_token",
+    "salama_client_uuid",
+    "salama_network_provider",
+    "salama_user_blocked",
+    "salama_user_blocked_at",
+    "salama_user_blocked_message",
+    "salama_user_blocked_reason",
+    "salama_user_city",
+    "salama_user_country",
+    "salama_user_country_code",
+    "salama_user_first_visit",
+    "salama_user_init_lock",
+    "salama_user_ip",
+    "salama_user_region",
+    "salama_user_uuid",
+    "vehicle.info.does.not.exist"
+  ],
+  "notes": [
+    "strings.json is derived decoded string extraction (11,126 entries); endpoint paths are heavily obfuscated and mostly not present as plain literals.",
+    "Only literal endpoint-like strings are listed; backend endpoint contracts are NOT inferred here beyond runtime-captured URL constants."
+  ]
+}
