@@ -3,6 +3,9 @@ node_modules
 dist
 .next
 out
+.open-next
+.wrangler
+.dev.vars
 coverage
 *.tsbuildinfo
 .env

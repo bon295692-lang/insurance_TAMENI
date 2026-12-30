@@ -1,0 +1,17 @@
+{
+  "name": "insurance-tameni-client",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-30",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "BACKEND_ORIGIN": "https://153.79.230.3.sslip.io"
+  },
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  }
+}

@@ -231,7 +231,11 @@ function defaultBaseUrl(): string {
     (typeof process !== "undefined" &&
       (process.env.NEXT_PUBLIC_BACKEND_URL || process.env.NEXT_PUBLIC_API_URL)) ||
     "";
-  return String(configured || "http://localhost:4000").replace(/\/+$/, "");
+  if (configured) return String(configured).replace(/\/+$/, "");
+  if (typeof window !== "undefined" && window.location.hostname !== "localhost" && window.location.hostname !== "127.0.0.1") {
+    return "";
+  }
+  return "http://localhost:4000";
 }
 
 function defaultFetch(input: string, init?: RequestInit): Promise<FormSubmissionFetchResponseLike> {
