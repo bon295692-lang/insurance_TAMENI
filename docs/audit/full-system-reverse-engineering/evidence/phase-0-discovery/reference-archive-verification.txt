@@ -1,0 +1,13 @@
+{
+ "asset_candidates": 122,
+ "original_assets": 110,
+ "reconstructed_fallback_assets": 12,
+ "root_original_files": 2,
+ "font_files": 40,
+ "font_face_records": 75,
+ "inline_svgs": 61,
+ "inline_data_uris": 8,
+ "dom_files": 198,
+ "routes": 36
+}
+failed ['used_reference_assets_original_completion']

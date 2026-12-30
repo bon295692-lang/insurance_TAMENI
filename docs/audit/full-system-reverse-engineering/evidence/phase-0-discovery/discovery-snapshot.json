@@ -1,0 +1,70 @@
+{
+  "generated": "2026-12-30T03:27:17.737871+00:00",
+  "commit": "8a15c9e21729c8059db07da16abd5aa68adfffd5",
+  "repository": {
+    "branch": "main",
+    "local_head": "8a15c9e21729c8059db07da16abd5aa68adfffd5",
+    "remote_main": "8a15c9e21729c8059db07da16abd5aa68adfffd5",
+    "head_matches_remote": true,
+    "working_tree_clean": true,
+    "ahead_behind_origin_main...HEAD": "0\t0",
+    "commit_count": 17,
+    "tags": []
+  },
+  "ci_latest": {
+    "id": 52669403166,
+    "head_sha": "8a15c9e21729c8059db07da16abd5aa68adfffd5",
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/bon295692-lang/insurance_TAMENI/actions/runs/52669403166"
+  },
+  "reference_archive": {
+    "bytes": 55643656,
+    "bundle_hashes": {
+      "index.html": "b3578afd892225fee3e180a2fe26271577fb637e5ccbc742c2350bd40aeb5de0",
+      "index-B6ijBjLX.js": "703d97fefed68b125f2a84caf20a46cc0c20c0be0f801414671629e4e860ea6e",
+      "index-22_yRkXo.css": "e8c40cf280ef3f1d78ae47872241b00d13c63113a04433184875895f979bea21"
+    },
+    "asset_inventory_rows": 202,
+    "fonts_unique": 40,
+    "font_faces": 75,
+    "inline_svgs": 61,
+    "inline_svgs_occurrences": 1950,
+    "inline_data_uris": 8,
+    "dom_files": 198,
+    "routes": 36,
+    "route_components": 36,
+    "bundle_module_slots": "Obfuscated single-bundle runtime with numeric VM/module loader; 971 export slots (0..970), 937 defined exports; 590 module values captured in prior filtered runtime_modules_full.json; full slot inventory in runtime/runtime_exports_index.json.",
+    "bundle_dynamic_chunks": 0,
+    "css_bytes": 138076,
+    "css_rules": 1698,
+    "css_selectors_commas": 864,
+    "css_keyframes": 37,
+    "css_media_queries": 40,
+    "css_custom_properties": 125,
+    "completeness_status": "pass_with_documented_unavailable_legacy_path",
+    "failed_checks": [
+      "used_reference_assets_original_completion"
+    ],
+    "reference_total_tree_files": 554,
+    "tamencar_vipsa2_files": 545
+  },
+  "current_app": {
+    "client_src_files": 78,
+    "client_views_tsx": 32,
+    "client_components_tsx": 9,
+    "client_page_and_route_files": 19,
+    "client_route_paths": 42,
+    "admin_src_files": 33,
+    "admin_pages": 17,
+    "admin_route_declarations": 20,
+    "server_src_files": 29,
+    "server_controllers": 5,
+    "server_endpoint_decorators": 33,
+    "contracts_src_files": 10
+  },
+  "public_asset_mirror": {
+    "files": 122,
+    "matches_reference_originals": 110
+  }
+}
