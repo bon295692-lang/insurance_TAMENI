@@ -202,7 +202,7 @@ export const VehicleCreateStatusSchema = z.enum([
   "failed",
 ]);
 
-export const VehicleCreateResponseSchema = z
+const VehicleCreateResponseObjectSchema = z
   .object({
     status: VehicleCreateStatusSchema,
     errorCode: z.string().optional(),
@@ -214,6 +214,37 @@ export const VehicleCreateResponseSchema = z
     ok: z.boolean().optional(),
   })
   .passthrough();
+
+/**
+ * Reference responses may be a single object or an array whose first item is
+ * the vehicle envelope. Older error envelopes may omit `status` and only carry
+ * the audited error message code, so infer the status before validating.
+ */
+export const VehicleCreateResponseSchema = z.preprocess((value) => {
+  let candidate = value;
+  if (Array.isArray(candidate)) candidate = candidate.length > 0 ? candidate[0] : undefined;
+  if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+    const record = candidate as Record<string, unknown>;
+    if (typeof record.status !== "string") {
+      const message = typeof record.message === "string" ? record.message : "";
+      const errorCode = typeof record.errorCode === "string" ? record.errorCode : "";
+      const inferred: Record<string, unknown> = { ...record };
+      if (message === "invalid.recaptcha" || errorCode === "invalid.recaptcha") {
+        inferred.status = "invalid_captcha";
+        inferred.errorCode = "invalid.recaptcha";
+      } else if (message === "vehicle.info.does.not.exist" || errorCode === "vehicle.info.does.not.exist") {
+        inferred.status = "vehicle_not_found";
+        inferred.errorCode = "vehicle.info.does.not.exist";
+      } else if (record.request && typeof record.request === "object") {
+        inferred.status = "success";
+      } else if (record.vehicle && typeof record.vehicle === "object") {
+        inferred.status = "success";
+      }
+      candidate = inferred;
+    }
+  }
+  return candidate;
+}, VehicleCreateResponseObjectSchema);
 
 export const IAM_ACTIONS = [
   "SubmitLogin",

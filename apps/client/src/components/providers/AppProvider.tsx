@@ -26,7 +26,7 @@ import {
   type PageKey,
 } from "@/lib/routes";
 import { RealtimeClient } from "@/lib/socket";
-import { insuranceApi, normalizeChatFlag } from "@/lib/api/client";
+import { ApiHttpError, insuranceApi, isGeoNotAllowedError, normalizeChatFlag } from "@/lib/api/client";
 import {
   STORAGE_KEYS,
   getOrCreateUuid,
@@ -62,6 +62,7 @@ interface AppContextValue {
   uuid: string | null;
   initReady: boolean;
   initError: string | null;
+  geoBlocked: boolean;
   retryInit: () => void;
   isBlocked: boolean;
   blockedMessage: string | null;
@@ -185,6 +186,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [initReady, setInitReady] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
+  const [geoBlocked, setGeoBlocked] = useState(false);
   const [initAttempt, setInitAttempt] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
@@ -214,6 +216,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const retryInit = useCallback(() => {
     setInitError(null);
+    setGeoBlocked(false);
     setInitReady(false);
     setInitAttempt((value) => value + 1);
   }, []);
@@ -373,7 +376,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         setInitError(null);
-        if (!(await insuranceApi.breinit())) throw new Error("breinit_failed");
+        const breinitOk = await insuranceApi.breinit();
+        if (!breinitOk) {
+          if (insuranceApi.lastBreinitGeoBlocked) {
+            if (active) {
+              setGeoBlocked(true);
+              setInitReady(true);
+            }
+            return;
+          }
+          throw new Error("breinit_failed");
+        }
         const data = await insuranceApi.initUser({ uuid, browserInfo: collectBrowserInfo() });
         if (!active) return;
         if (data.userInfo?.uuid) {
@@ -395,8 +408,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (Array.isArray(data.blockedCardPrefixes) && data.blockedCardPrefixes.length > 0) {
           persistBlockedCardPrefixes(data.blockedCardPrefixes);
         }
-      } catch {
+      } catch (error) {
         if (active) {
+          const geoRestricted =
+            (error instanceof ApiHttpError &&
+              (error.code === "geo_not_allowed" ||
+                error.code === "country_not_allowed" ||
+                isGeoNotAllowedError(error.body))) ||
+            /geo_not_allowed|country_not_allowed/.test(String(error));
+          if (geoRestricted) {
+            setGeoBlocked(true);
+            setInitReady(true);
+            return;
+          }
           setUserInfo(fallback);
           saveUuid(uuid, fallback.visitTime);
           persistUserProfile(fallback);
@@ -739,6 +763,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       uuid: userInfo?.uuid ?? null,
       initReady,
       initError,
+      geoBlocked,
       retryInit,
       isBlocked,
       blockedMessage,
@@ -773,7 +798,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       paymentGuard,
     }),
     [
-      hydrated, language, toggleLanguage, t, userInfo, initReady, initError, retryInit, isBlocked, blockedMessage, addBlocked,
+      hydrated, language, toggleLanguage, t, userInfo, initReady, initError, geoBlocked, retryInit, isBlocked, blockedMessage, addBlocked,
       socket, navigate, currentPage, currentAlias, hashRouteActive, pageName, sendPageNavigation, sendTypingStatus, submitBookingUpdate,
       sendPaymentUpdate, sendOTP, sendIpan, sendBirthdateData, sendPolicyData, sendPhoneData, toasts, showToast,
       dismissToast, application, ensureApplication, updateApplication, chatOpen, chatMessages, chatUnread,

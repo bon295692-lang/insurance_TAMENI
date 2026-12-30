@@ -160,6 +160,9 @@ export class InsuranceApiClient {
   private readonly initAttempts: number;
   private readonly sleep: (ms: number) => Promise<void>;
 
+  /** Set by the last breinit() call when the service answered with a geo restriction. */
+  lastBreinitGeoBlocked = false;
+
   constructor(options: InsuranceApiClientOptions = {}) {
     this.baseUrl = String(options.baseUrl ?? "").replace(/\/+$/, "");
     this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
@@ -299,6 +302,7 @@ export class InsuranceApiClient {
 
   /** GET /breinit with the audited 4-attempt retry schedule. */
   async breinit(): Promise<boolean> {
+    this.lastBreinitGeoBlocked = false;
     const attempts = Math.max(1, this.breinitDelays.length || 4);
     for (let index = 0; index < attempts; index += 1) {
       if (index > 0) {
@@ -316,6 +320,7 @@ export class InsuranceApiClient {
         );
         if (response.ok) {
           const text = await response.text();
+          this.lastBreinitGeoBlocked = false;
           try {
             const payload: unknown = text ? JSON.parse(text) : null;
             const parsed = BreinitSuccessSchema.safeParse(payload);
@@ -323,6 +328,15 @@ export class InsuranceApiClient {
           } catch {
             return true;
           }
+        }
+        const error = await this.parseError(response);
+        if (
+          error.code === "geo_not_allowed" ||
+          error.code === "country_not_allowed" ||
+          isGeoNotAllowedError(error.body) ||
+          /geo_not_allowed|country_not_allowed/.test(String(error.body ?? ""))
+        ) {
+          this.lastBreinitGeoBlocked = true;
         }
         if (index < attempts - 1) continue;
       } catch {

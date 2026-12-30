@@ -41,6 +41,7 @@ const NO_GLOBAL_HEADER_PAGES = new Set([
 
 const NO_FOOTER_PAGES = new Set([
   ...NO_GLOBAL_HEADER_PAGES,
+  "details",
   "pay",
   "otp",
   "pinu",
@@ -51,7 +52,7 @@ const NO_FOOTER_PAGES = new Set([
 ]);
 
 export function AppChrome({ children }: { children: ReactNode }) {
-  const { currentPage, isBlocked, blockedMessage, navigate, userInfo, t, initReady, initError, retryInit } = useApp();
+  const { currentPage, isBlocked, blockedMessage, navigate, userInfo, t, initReady, initError, geoBlocked, retryInit } = useApp();
   const mainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,6 +63,54 @@ export function AppChrome({ children }: { children: ReactNode }) {
     }
     return undefined;
   }, [currentPage]);
+
+  if (!initReady) {
+    return (
+      <div
+        className="fixed inset-0 bg-blue-100/50 flex items-center justify-center z-50"
+        role="status"
+        aria-label={t("جارٍ تحميل بيانات الجلسة")}
+      >
+        <div className="text-center">
+          <div className="mb-6" />
+          <div className="mb-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (geoBlocked) {
+    return (
+      <div className="fixed inset-0 bg-blue-100/50 flex items-center justify-center z-50">
+        <section className="flex justify-center items-center bg-[#f1f9ff] border-y border-slate-100 overflow-hidden p-6 lg:py-12">
+          <div className="box flex flex-col-reverse justify-between lg:flex-row gap-3 lg:gap-6 lg:items-center">
+            <div className="pt-4 pb-8 lg:py-12 lg:w-[56%] text-center">
+              <h1 className="text-xl lg:text-xl font-bold text-slate-900 mb-2 !leading-snug">طريقك إلى تغطية مطمئنة</h1>
+              <p className="text-slate-600 text-base lg:text-xl mb-6 leading-relaxed text-center">
+                حلول تأمين للمركبات تساعدك على اختيار التغطية المناسبة بسرعة، وبخطوات بسيطة.
+              </p>
+            </div>
+            <div className="w-full lg:w-[44%]">
+              <div className="relative flex justify-center items-center mx-auto">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/homehero.png"
+                  loading="eager"
+                  decoding="async"
+                  alt="المنصة الأذكى لمقارنة عروض تأمين السيارات في السعودية"
+                  width={900}
+                  height={1000}
+                  className="relative w-full h-auto rtl:scale-x-[-1] max-w-[280px] sm:max-w-[360px] md:max-w-[420px] lg:max-w-full geo-homehero"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   if (isBlocked) {
     return (
@@ -100,15 +149,6 @@ export function AppChrome({ children }: { children: ReactNode }) {
         {t("تخطي إلى المحتوى الرئيسي")}
       </a>
       {!hideHeader && <Header />}
-      {!initReady && !initError ? (
-        <div
-          className="h-1 w-full overflow-hidden bg-sky-100"
-          role="progressbar"
-          aria-label={t("جارٍ تحميل بيانات الجلسة")}
-        >
-          <div className="h-full w-1/3 animate-pulse bg-[#0088eb]" />
-        </div>
-      ) : null}
       {initError ? (
         <div className="mx-auto w-full max-w-7xl px-4 pt-3 sm:px-6 lg:px-8">
           <div className="taam-alert taam-alert--warning items-center justify-between gap-3" role="status">

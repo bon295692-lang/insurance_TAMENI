@@ -10,6 +10,7 @@ import type { AliasKey } from "@/lib/routes";
 import { RefreshCwIcon } from "@/components/ui/LucideIcons";
 import { Modal } from "@/components/ui/Modal";
 import { insuranceApi } from "@/lib/api/client";
+import { vehicleFromInquiry } from "@/lib/vehicle";
 import { captureFormSubmission } from "@/lib/form-submissions";
 
 type InsuranceKind = "new" | "transfer" | "customcard";
@@ -132,7 +133,6 @@ function StartField({
   type = "text",
   inputMode,
   maxLength,
-  direction = "ltr",
   icon,
 }: {
   id: string;
@@ -143,19 +143,18 @@ function StartField({
   type?: string;
   inputMode?: "numeric" | "tel" | "text";
   maxLength?: number;
-  direction?: "ltr" | "rtl";
   icon?: ReactNode;
 }) {
   const invalid = Boolean(error);
+  const filled = Boolean(value);
   return (
-    <div className="ins-field relative">
-      <label
-        htmlFor={id}
-        className="pointer-events-none absolute left-4 top-2 z-10 text-[11px] font-medium text-slate-500"
-      >
-        {label} *
+    <div
+      className={`ins-field start-field relative${invalid ? " invalid" : ""}${filled ? " is-filled" : ""}`}
+    >
+      <label htmlFor={id} className="start-field-label">
+        {label}
       </label>
-      <div className={`start-field-box flex h-20 items-center rounded-lg border bg-white${invalid ? " invalid" : ""}`}>
+      <div className={`start-field-box${invalid ? " invalid" : ""}`}>
         <input
           id={id}
           name={id}
@@ -165,13 +164,69 @@ function StartField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-invalid={invalid}
+          aria-describedby={invalid ? `${id}-error` : undefined}
           autoComplete="off"
-          dir={direction}
-          className="h-full w-full flex-1 bg-transparent px-4 pt-5 text-base text-slate-900 outline-none"
-          style={{ direction, textAlign: direction === "rtl" ? "right" : "left" }}
+          placeholder=" "
+          className="start-field-input"
         />
-        <div className="ms-1 me-3 shrink-0 text-primary">{icon}</div>
+        {icon ? <div className="start-field-icon">{icon}</div> : null}
       </div>
+      {invalid ? (
+        <p id={`${id}-error`} className="start-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function StartSelectField({
+  id,
+  label,
+  value,
+  onChange,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  error?: string;
+  children: ReactNode;
+}) {
+  const invalid = Boolean(error);
+  const filled = Boolean(value);
+  return (
+    <div
+      className={`ins-field start-field relative${invalid ? " invalid" : ""}${filled ? " is-filled" : ""}`}
+    >
+      <label htmlFor={id} className="start-field-label">
+        {label}
+      </label>
+      <div className={`start-field-box${invalid ? " invalid" : ""}`}>
+        <select
+          id={id}
+          name={id}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          aria-invalid={invalid}
+          aria-describedby={invalid ? `${id}-error` : undefined}
+          className="start-field-input start-field-select"
+        >
+          {children}
+        </select>
+        <span className="start-field-icon start-field-icon--select" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 10l5 5 5-5z" />
+          </svg>
+        </span>
+      </div>
+      {invalid ? (
+        <p id={`${id}-error`} className="start-field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -274,6 +329,11 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
     setErrors(nextErrors);
     setFormError("");
     if (Object.keys(nextErrors).length > 0) return;
+    if (captcha?.code && values.verificationCode.trim() !== captcha.code) {
+      setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
+      setTouched((prev) => ({ ...prev, verificationCode: true }));
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -304,7 +364,11 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
             setFormError(result.message || "تعذر التحقق من بيانات المركبة. يرجى المحاولة مرة أخرى.");
             return;
           }
-          vehicle = (result.vehicle as unknown as VehicleInfo | undefined) ?? null;
+          vehicle = vehicleFromInquiry(result);
+          if (!vehicle) {
+            setFormError("تعذر قراءة بيانات المركبة. يرجى المحاولة مرة أخرى.");
+            return;
+          }
           carInfo = { ...result, status: "success" };
           carInfoStatus = "success";
           writeJSON(STORAGE_KEYS.vehicleInquiry, result);
@@ -312,12 +376,6 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           setFormError("تعذر إرسال النموذج. يرجى المحاولة مرة أخرى.");
           return;
         }
-      }
-
-      if (captcha?.code && values.verificationCode.trim() !== captcha.code) {
-        setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
-        setTouched((prev) => ({ ...prev, verificationCode: true }));
-        return;
       }
 
       const data: MotorAppData = {
@@ -403,31 +461,32 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
             />
           ))}
         </div>
-        <div className="flex items-center justify-center gap-1.5 relative z-10 min-w-[96px]">
-          {captchaCode
-            ? captchaCode.split("").map((digit, index) => (
-                <span
-                  key={`${digit}-${index}`}
-                  className={`text-2xl font-bold ${CAPTCHA_COLORS[index % CAPTCHA_COLORS.length]}`}
-                  style={{
-                    transform: `translateY(${((index * 7) % 5) - 1}px) rotate(${((index * 11) % 13) - 6}deg)`,
-                    textShadow: "rgba(0, 0, 0, 0.3) 2px 2px 4px",
-                    filter: "contrast(1.2)",
-                  }}
-                >
-                  {digit}
-                </span>
-              ))
-            : captcha?.imageDataUrl
-              ? // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={captcha.imageDataUrl}
-                  alt={t("رمز التحقق")}
-                  className="h-12 w-auto max-w-[140px] rounded"
-                  dir="ltr"
-                />
-              : null}
-        </div>
+        {captchaCode ? (
+          <div className="flex items-center justify-center gap-1.5 relative z-10 min-w-[96px]">
+            {captchaCode.split("").map((digit, index) => (
+              <span
+                key={`${digit}-${index}`}
+                className={`text-2xl font-bold ${CAPTCHA_COLORS[index % CAPTCHA_COLORS.length]}`}
+                style={{
+                  transform: `translateY(${((index * 7) % 5) - 1}px) rotate(${((index * 11) % 13) - 6}deg)`,
+                  textShadow: "rgba(0, 0, 0, 0.3) 2px 2px 4px",
+                  filter: "contrast(1.2)",
+                }}
+              >
+                {digit}
+              </span>
+            ))}
+          </div>
+        ) : captcha?.imageDataUrl ? (
+          <div className="relative z-10 h-14 w-[136px] rounded-lg border border-primary-200 overflow-hidden bg-white flex items-center justify-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={captcha.imageDataUrl}
+              alt={t("رمز التحقق")}
+              className="h-full w-full bg-white"
+            />
+          </div>
+        ) : null}
         <button
           type="button"
           title={t("تحديث رمز التحقق")}
@@ -504,7 +563,7 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
             })}
           </div>
 
-          <form id="details-start-form" onSubmit={handleSubmit} noValidate className="space-y-4 mb-4  pb-28 md:pb-2">
+          <form id="details-start-form" onSubmit={handleSubmit} noValidate aria-busy={submitting} className="space-y-4 mb-4  pb-28 md:pb-2">
             {showTransferFields && (
               <>
                 <StartField
@@ -548,7 +607,6 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
               onChange={(value) => setField("documentOwnerName", value)}
               error={touched.documentOwnerName ? errors.documentOwnerName : ""}
               maxLength={100}
-              direction="rtl"
               icon={<UserFieldIcon />}
             />
             <StartField
@@ -565,29 +623,20 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
 
             {isCustomCard ? (
               <>
-                <div className="relative">
-                  <label
-                    htmlFor="modelYear"
-                    className="pointer-events-none absolute left-4 top-2 z-10 text-[11px] font-medium text-slate-500"
-                  >
-                    {t("سنة الموديل")} *
-                  </label>
-                  <select
-                    id="modelYear"
-                    value={values.modelYear}
-                    onChange={(event) => setField("modelYear", event.target.value)}
-                    className={`start-field-box h-20 w-full rounded-lg border bg-white px-4 pt-4 text-base outline-none${
-                      touched.modelYear && errors.modelYear ? " invalid" : ""
-                    }`}
-                  >
-                    <option value="" />
-                    {years.map((year) => (
-                      <option key={year} value={year}>
-                        {year}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <StartSelectField
+                  id="modelYear"
+                  label={t("سنة الموديل")}
+                  value={values.modelYear}
+                  onChange={(value) => setField("modelYear", value)}
+                  error={touched.modelYear ? errors.modelYear : ""}
+                >
+                  <option value="" />
+                  {years.map((year) => (
+                    <option key={year} value={year}>
+                      {year}
+                    </option>
+                  ))}
+                </StartSelectField>
                 <StartField
                   id="customCardNumber"
                   label={t("رقم البطاقة الجمركية")}
@@ -630,24 +679,24 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
             </div>
 
             {formError ? (
-              <p role="alert" className="px-2 text-center text-sm text-red-600">
+              <p role="alert" className="start-form-error-box">
                 {formError}
               </p>
             ) : null}
 
-            <div className="hidden md:flex gap-3 mt-4">{actionButtons}</div>
-          </form>
-
           {errorList.length > 0 ? (
-            <div role="alert" className="mt-3 px-2 text-sm text-red-600">
-              <p className="font-bold">{t("يرجى تصحيح الأخطاء التالية:")}</p>
-              <ul className="mt-1 space-y-1">
-                {errorList.map((message) => (
-                  <li key={message}>• {t(message)}</li>
+            <div role="alert" className="start-form-error-summary">
+              <p className="start-form-error-summary__title">{t("يرجى تصحيح الأخطاء التالية:")}</p>
+              <ul className="start-form-error-summary__list">
+                {errorList.map((message, index) => (
+                  <li key={`${index}-${message}`}>• {t(message)}</li>
                 ))}
               </ul>
             </div>
           ) : null}
+
+            <div className="hidden md:flex gap-3 mt-4">{actionButtons}</div>
+          </form>
 
           <div className="fixed bottom-0 left-0 right-0 bg-white p-4 md:hidden z-50 border-t border-slate-100 shadow-[0_-2px_8px_rgba(0,0,0,0.06)] safe-area-bottom">
             <div className="flex gap-3">{actionButtons}</div>
@@ -683,42 +732,39 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
 
 function IdFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="M7 10h4M7 14h10" strokeLinecap="round" />
+    <svg width="20" height="20" fill="none" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M6 14h2m3 0h5M3 7v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1" />
     </svg>
   );
 }
 
 function UserFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-      <circle cx="12" cy="8" r="4" />
-      <path d="M5 20c0-3.3 3.1-6 7-6s7 2.7 7 6" strokeLinecap="round" />
+    <svg width="20" height="20" fill="none" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke="currentColor" d="M7 17v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1a3 3 0 0 0-3-3h-4a3 3 0 0 0-3 3Zm8-9a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
     </svg>
   );
 }
 
 function PhoneFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-      <path d="M6.6 3.5c.6-.4 1.4-.2 1.8.4l2 3.1c.3.5.2 1.2-.2 1.6L8.7 10c.8 2.3 2.7 4.2 5 5l1.4-1.5c.4-.4 1.1-.5 1.6-.2l3.1 2c.6.4.8 1.2.4 1.8l-1.2 1.8c-.4.6-1.2.9-1.9.8C10 19 5 14 4 7.9c-.1-.7.2-1.5.8-1.9l1.8-1.2z" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="20" height="20" fill="none" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M18.427 14.768 17.2 13.542a1.733 1.733 0 0 0-2.45 0l-.613.613a1.73 1.73 0 0 1-2.45 0l-1.838-1.84a1.735 1.735 0 0 1 0-2.452l.612-.613a1.735 1.735 0 0 0 0-2.452L9.237 5.572a1.6 1.6 0 0 0-2.45 0c-3.223 3.2-1.702 6.896 1.519 10.117s6.914 4.745 10.12 1.535a1.6 1.6 0 0 0 0-2.456Z" />
     </svg>
   );
 }
 
 function SerialFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-      <path d="M3 7h18v11H3z" strokeLinejoin="round" />
-      <path d="M7 11h4M7 14h7" strokeLinecap="round" />
+    <svg width="20" height="20" fill="none" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M13 7h6l2 4m-8-4v8m0-8V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v9h2m8 0H9m4 0h2m4 0h2v-4m0 0h-5m3.5 5.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0m-10 0a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
     </svg>
   );
 }
 
 function CardFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="M3 10h18" />
     </svg>
@@ -727,9 +773,8 @@ function CardFieldIcon() {
 
 function LockFieldIcon() {
   return (
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5">
-      <rect x="5" y="10" width="14" height="10" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+    <svg width="20" height="20" fill="none" strokeWidth="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" d="M12 14v3m-3-6V7a3 3 0 1 1 6 0v4m-8 0h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1" />
     </svg>
   );
 }

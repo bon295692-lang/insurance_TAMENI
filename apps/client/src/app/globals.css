@@ -10744,3 +10744,228 @@ summary.list-none::-webkit-details-marker{display:none}
 .chat-widget-container{left:1rem;right:1rem;width:auto;max-width:none;height:min(500px,calc(100dvh - 100px))}
 .chat-widget-input{gap:.5rem;padding-left:12px;padding-right:12px}
 }
+
+/* ===== Reference parity: vehicle details start form fields ===== */
+.ins-field.start-field {
+  position: relative;
+  width: 100%;
+}
+
+.ins-field.start-field > .start-field-label {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-inline-end: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  max-width: calc(100% - 58px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 2px;
+  background: #fff;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: right;
+  pointer-events: none;
+  transition: top 0.15s ease, font-size 0.15s ease, padding 0.15s ease, color 0.15s ease;
+}
+
+.ins-field.start-field:focus-within > .start-field-label,
+.ins-field.start-field.is-filled > .start-field-label,
+.ins-field.start-field:has(.start-field-input:not(:placeholder-shown)) > .start-field-label {
+  top: 0;
+  padding: 0 4px;
+  font-size: 13px;
+}
+
+.ins-field.start-field:focus-within > .start-field-label {
+  color: #0088eb;
+}
+
+.ins-field.start-field.invalid > .start-field-label {
+  color: #ef4444;
+}
+
+.start-field-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 67px;
+  min-height: 67px;
+  padding: 0;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px;
+  background: #fff !important;
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.start-field-box:focus-within {
+  border-color: #0088eb !important;
+  box-shadow: 0 0 0 1px #0088eb;
+}
+
+.start-field-box.invalid,
+.start-field-box.invalid:focus-within,
+.ins-field.start-field.invalid .start-field-box:focus-within {
+  border-color: #ef4444 !important;
+  box-shadow: none;
+}
+
+.start-field-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  height: 100% !important;
+  margin: 0;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #0f172a !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  text-align: right !important;
+  direction: rtl !important;
+  box-shadow: none !important;
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.start-field-input::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+
+.start-field-select {
+  cursor: pointer;
+  padding-inline-end: 14px !important;
+  padding-inline-start: 14px !important;
+}
+
+.start-field-select option {
+  background: #fff;
+  color: #0f172a;
+}
+
+.start-field-input:focus,
+.start-field-select:focus {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.start-field-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  margin-inline-end: 14px;
+  color: #1d4ed8;
+  pointer-events: none;
+}
+
+.start-field-icon svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+}
+
+.start-field-icon--select {
+  color: #64748b;
+}
+
+/* Keep browser autofill from painting the mobile fields yellow. */
+.start-field-box input:-webkit-autofill,
+.start-field-box input:-webkit-autofill:hover,
+.start-field-box input:-webkit-autofill:focus,
+.start-field-box input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a;
+  background-color: #fff !important;
+  background-clip: content-box !important;
+  transition: background-color 9999s ease-out 0s;
+}
+
+.start-field-error {
+  margin: 3px 0 0;
+  padding: 0;
+  color: #ef4444;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: right;
+  direction: rtl;
+}
+
+.start-form-error-box {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 14px;
+  line-height: 1.7;
+  text-align: right;
+}
+
+.start-form-error-summary {
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 14px;
+  line-height: 1.75;
+  text-align: right;
+}
+
+.start-form-error-summary__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.start-form-error-summary__list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-form-error-summary__list li + li {
+  margin-top: 2px;
+}
+
+/* Mobile safe area: keep the header and tabs clear of the status bar while scrolling. */
+.app {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: #fff;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Reference geo-block fallback hero: mirrored artwork in RTL. */
+[dir="rtl"] .geo-homehero {
+  transform: scaleX(-1);
+}

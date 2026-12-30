@@ -10,6 +10,8 @@ import {
   saveMotorAppData,
 } from "@/lib/app-data";
 import { pad2, todayParts } from "@/lib/format";
+import { STORAGE_KEYS, readJSON } from "@/lib/storage";
+import { plateDisplayParts, vehicleFromInquiry } from "@/lib/vehicle";
 import type { MotorAppData, VehicleInfo } from "@/lib/types";
 import { DetailsStartForm } from "@/views/DetailsStartForm";
 
@@ -29,9 +31,10 @@ const LOADER_INSURERS = [
 
 function VehicleSummary({ vehicle }: { vehicle: VehicleInfo | null }) {
   const v = (vehicle ?? {}) as Partial<VehicleInfo>;
-  const plate = v.plateNumber || "";
-  const latinLetters = plate.replace(/[0-9]/g, "").trim().split("").filter((char) => char.trim());
-  const digits = plate.replace(/\D/g, "");
+  const parts = plateDisplayParts(v.plateNumber || v.plateInfo?.plateNumber || "");
+  const plate = parts.plate;
+  const latinLetters = parts.letters.split("").filter((char) => char.trim());
+  const digits = parts.digits;
   return (
     <div className="grid grid-cols-2 gap-4 rounded-xl border border-primary/20 bg-gradient-to-br from-primary/5 to-white p-4 shadow-sm">
       <div className="flex items-start gap-3">
@@ -44,14 +47,14 @@ function VehicleSummary({ vehicle }: { vehicle: VehicleInfo | null }) {
           </svg>
         </div>
         <div className="min-w-0 flex-1 text-right">
-          <p className="mt-1 text-sm font-bold text-slate-900">{v.make || ""}</p>
+          <p className="mt-1 text-sm font-bold text-slate-900">{v.make || v.vehicleMaker || "—"}</p>
           <p className="mt-1 text-sm font-bold text-slate-900">
-            {[v.model, v.year].filter(Boolean).join(" ") || "—"}
+            {[v.model || v.vehicleModel, v.year ?? v.modelYear].filter(Boolean).join(" ") || "—"}
           </p>
         </div>
       </div>
       <div className="flex items-center justify-center sm:justify-end">
-        {v.plateNumber ? (
+        {plate ? (
           <div
             id="plate-chars"
             className="inline-block rounded-[9px] border border-[#474747] bg-[#f6f6f6] pr-[18px] text-left"
@@ -65,13 +68,15 @@ function VehicleSummary({ vehicle }: { vehicle: VehicleInfo | null }) {
                       <span>{letter}</span>
                     </td>
                   ))}
-                  <td className="whitespace-nowrap border-b border-[#474747] px-2 text-center font-semibold tracking-[0.2em]" style={{ direction: "ltr" }}>
-                    {digits.split("").map((digit, index) => (
-                      <span key={`digit-${index}`} className="inline-block min-w-[0.65rem]">
-                        {digit}
-                      </span>
-                    ))}
-                  </td>
+                  {digits ? (
+                    <td className="whitespace-nowrap border-b border-[#474747] px-2 text-center font-semibold tracking-[0.2em]" style={{ direction: "ltr" }}>
+                      {digits.split("").map((digit, index) => (
+                        <span key={`digit-${index}`} className="inline-block min-w-[0.65rem]">
+                          {digit}
+                        </span>
+                      ))}
+                    </td>
+                  ) : null}
                 </tr>
               </tbody>
             </table>
@@ -121,7 +126,12 @@ export function DetailsPage() {
       return;
     }
     setStoredData(data);
-    const vehicleData = data.vicinfomainVehicle ?? null;
+    const storedInquiry = readJSON<unknown>(STORAGE_KEYS.vehicleInquiry, null);
+    const vehicleData =
+      vehicleFromInquiry(data.vicinfomainVehicle) ??
+      vehicleFromInquiry(data.vicinfomainCarInfo) ??
+      vehicleFromInquiry(data) ??
+      vehicleFromInquiry(storedInquiry);
     setVehicle(vehicleData);
     const now = todayParts();
     const iso = `${now.year}-${pad2(now.month)}-${pad2(now.day)}`;
