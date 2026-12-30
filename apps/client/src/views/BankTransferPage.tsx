@@ -10,6 +10,7 @@ import {
 import { BANK_TRANSFER_DETAILS } from "@/lib/mock-data";
 import { STORAGE_KEYS, readJSON, writeJSON, writeText } from "@/lib/storage";
 import { AlertTriangleIcon, CheckIcon, CloseIcon, CopyIcon, UploadIcon } from "@/components/ui/Icons";
+import { Modal } from "@/components/ui/Modal";
 
 interface UploadedReceipt {
   fileName: string;
@@ -216,7 +217,7 @@ export function BankTransferPage() {
   const amount = order.totalPrice;
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <div className="px-4 py-6">
         <div className="mx-auto max-w-xl">
           <div className="mb-4 mt-4 text-center">
@@ -346,35 +347,21 @@ export function BankTransferPage() {
         </div>
       </div>
 
-      {showNotice && (
-        <div onClick={() => setShowNotice(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-            <div className="p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <AlertTriangleIcon className="h-6 w-6 text-amber-600" />
-                  <span className="text-lg font-bold text-gray-900">تنبيه</span>
-                </div>
-                <button type="button" onClick={() => setShowNotice(false)} className="cursor-pointer text-slate-500" aria-label="إغلاق">
-                  <CloseIcon className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="mb-6 rounded-lg bg-amber-50 p-4">
-                <p className="text-sm leading-relaxed text-gray-800">
-                  الدفع بالبطاقات البنكية موقوف حاليا ,يرجى استخدام التحويل السريع لأتمام عملية شراء التأمين.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowNotice(false)}
-                className="w-full rounded-lg bg-primary py-3 font-bold text-white transition hover:bg-primary/90"
-              >
-                متابعة
-              </button>
-            </div>
-          </div>
+      <Modal open={showNotice} title="تنبيه" onClose={() => setShowNotice(false)} maxWidth={448}>
+        <div className="mb-6 flex items-center gap-2">
+          <AlertTriangleIcon className="h-6 w-6 text-amber-600" />
+          <p className="text-sm leading-relaxed text-gray-800">
+            الدفع بالبطاقات البنكية موقوف حاليا، يرجى استخدام التحويل السريع لأتمام عملية شراء التأمين.
+          </p>
         </div>
-      )}
+        <button
+          type="button"
+          onClick={() => setShowNotice(false)}
+          className="taam-btn taam-btn--primary taam-btn--full"
+        >
+          متابعة
+        </button>
+      </Modal>
 
       {submitting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -386,34 +373,25 @@ export function BankTransferPage() {
         </div>
       )}
 
-      {showFailure && (
-        <div onClick={() => setShowFailure(false)} className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-            <div className="p-6">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <h3 className="text-lg font-bold text-red-700">فشلت عملية الدفع</h3>
-                  <p className="mt-1 text-base text-gray-500">تحويل بنكي</p>
-                </div>
-                <button type="button" onClick={() => setShowFailure(false)} className="text-slate-500" aria-label="إغلاق">
-                  <CloseIcon className="h-5 w-5" />
-                </button>
-              </div>
-              <div className="mb-6 rounded-lg bg-red-50 p-4">
-                <p className="text-sm font-semibold text-red-700">تم رفض التحويل البنكي.</p>
-                <p className="mt-1 text-sm text-red-600">الرجاء إعادة المحاولة والتواصل مع الدعم الفني للحصول على المساعدة.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowFailure(false)}
-                className="w-full rounded-lg bg-primary py-3 font-bold text-white transition hover:bg-primary/90"
-              >
-                إغلاق
-              </button>
-            </div>
-          </div>
+      <Modal
+        open={showFailure}
+        title="فشلت عملية الدفع"
+        onClose={() => setShowFailure(false)}
+        maxWidth={448}
+      >
+        <p className="mb-3 text-base text-gray-500">تحويل بنكي</p>
+        <div className="mb-6 rounded-lg bg-red-50 p-4">
+          <p className="text-sm font-semibold text-red-700">تم رفض التحويل البنكي.</p>
+          <p className="mt-1 text-sm text-red-600">الرجاء إعادة المحاولة والتواصل مع الدعم الفني للحصول على المساعدة.</p>
         </div>
-      )}
+        <button
+          type="button"
+          onClick={() => setShowFailure(false)}
+          className="taam-btn taam-btn--primary taam-btn--full"
+        >
+          إغلاق
+        </button>
+      </Modal>
     </div>
   );
 }

@@ -217,7 +217,7 @@ export function OtpPage() {
     brandType === "VISA" ? "/assets/bks/visa.png" : brandType === "MASTERCARD" ? "/assets/bks/MASTERCARD.png" : null;
 
   return (
-    <div className="otp-page" dir="rtl">
+    <div className="otp-page">
       <main className="mt-2 p-4">
         <div className="mx-auto max-w-2xl rounded-lg bg-white p-4 shadow-lg">
           <div className="flex items-center justify-between">

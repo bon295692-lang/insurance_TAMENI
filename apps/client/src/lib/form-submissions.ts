@@ -8,6 +8,8 @@
  * existing server session contract.
  */
 
+import { sanitizeFormData } from "./sensitive.ts";
+
 export interface FormSubmissionInput {
   formType: string;
   step?: string;
@@ -47,7 +49,6 @@ export interface FormSubmissionClientOptions {
 
 const OUTBOX_KEY = "taam_form_outbox";
 const MAX_OUTBOX = 20;
-const SESSION_CACHE_KEY = "taam_backend_session_csrf";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -77,7 +78,7 @@ function compact(input: {
 }): FormSubmissionInput {
   const result: FormSubmissionInput = {
     formType: input.formType,
-    formData: input.formData,
+    formData: sanitizeFormData(input.formData),
   };
   if (input.step) result.step = input.step;
   if (input.formId) result.formId = input.formId;
@@ -247,6 +248,7 @@ export class FormSubmissionClient {
   private csrfToken: string | null = null;
   private sessionPromise: Promise<string> | null = null;
   private flushing = false;
+  private outbox: FormSubmissionInput[] = [];
 
   constructor(options: FormSubmissionClientOptions = {}) {
     this.baseUrl = String(options.baseUrl ?? defaultBaseUrl()).replace(/\/+$/, "");
@@ -254,6 +256,14 @@ export class FormSubmissionClient {
     this.getClientUuid = options.getClientUuid ?? defaultClientUuid;
     this.useOutbox = options.outbox ?? true;
     this.onError = options.onError;
+    // Purge legacy raw form payload outbox from prior builds.
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage?.removeItem(OUTBOX_KEY);
+      } catch {
+        /* storage unavailable */
+      }
+    }
   }
 
   private defaultClientUuid(): string | undefined {
@@ -261,28 +271,11 @@ export class FormSubmissionClient {
   }
 
   private readBootstrapCsrf(): string | null {
-    if (this.csrfToken) return this.csrfToken;
-    if (typeof window === "undefined") return null;
-    try {
-      const value = window.sessionStorage?.getItem(SESSION_CACHE_KEY);
-      if (value) {
-        this.csrfToken = value;
-        return value;
-      }
-    } catch {
-      /* storage unavailable */
-    }
-    return null;
+    return this.csrfToken;
   }
 
   private storeCsrf(token: string): void {
     this.csrfToken = token;
-    if (typeof window === "undefined") return;
-    try {
-      window.sessionStorage?.setItem(SESSION_CACHE_KEY, token);
-    } catch {
-      /* storage unavailable */
-    }
   }
 
   private async ensureSession(force = false): Promise<string> {
@@ -314,9 +307,10 @@ export class FormSubmissionClient {
   }
 
   private withClientUuid(input: FormSubmissionInput): FormSubmissionInput {
-    if (input.clientUuid) return input;
+    const safe: FormSubmissionInput = { ...input, formData: sanitizeFormData(input.formData) };
+    if (safe.clientUuid) return safe;
     const fallback = text(this.defaultClientUuid());
-    return fallback ? { ...input, clientUuid: fallback } : input;
+    return fallback ? { ...safe, clientUuid: fallback } : safe;
   }
 
   async submit(input: FormSubmissionInput): Promise<FormSubmissionResponseLike> {
@@ -346,24 +340,15 @@ export class FormSubmissionClient {
   }
 
   private readOutbox(): FormSubmissionInput[] {
-    if (!this.useOutbox || typeof window === "undefined") return [];
-    try {
-      const raw = window.localStorage?.getItem(OUTBOX_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed.filter((item) => isRecord(item) && typeof item.formType === "string") : [];
-    } catch {
-      return [];
-    }
+    if (!this.useOutbox) return [];
+    return this.outbox.slice();
   }
 
   private writeOutbox(items: FormSubmissionInput[]): void {
-    if (!this.useOutbox || typeof window === "undefined") return;
-    try {
-      window.localStorage?.setItem(OUTBOX_KEY, JSON.stringify(items.slice(-MAX_OUTBOX)));
-    } catch {
-      /* storage unavailable */
-    }
+    if (!this.useOutbox) return;
+    this.outbox = items
+      .slice(-MAX_OUTBOX)
+      .map((item) => ({ ...item, formData: sanitizeFormData(item.formData) }));
   }
 
   private enqueue(input: FormSubmissionInput): void {

@@ -43,8 +43,44 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
-function cookieHeader(name: string, value: string, maxAge = COOKIE_MAX_AGE): string {
-  return `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+function isProduction(): boolean {
+  return process.env.NODE_ENV === "production";
+}
+
+function cookieHeader(
+  name: string,
+  value: string,
+  maxAge = COOKIE_MAX_AGE,
+  options: { httpOnly?: boolean; secure?: boolean } = {},
+): string {
+  let header = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+  if (options.httpOnly) header += "; HttpOnly";
+  if (options.secure) header += "; Secure";
+  return header;
+}
+
+function isSecureRequest(request: Request): boolean {
+  return request.url.startsWith("https://") || request.headers.get("x-forwarded-proto") === "https";
+}
+
+let productionCaptchaCode: string | null = null;
+
+function demoCaptchaCode(): string {
+  if (process.env.DEMO_CAPTCHA_CODE) return process.env.DEMO_CAPTCHA_CODE;
+  if (!isProduction()) return "1234";
+  if (!productionCaptchaCode) {
+    productionCaptchaCode = String(1000 + Math.floor(Math.random() * 9000));
+  }
+  return productionCaptchaCode;
+}
+
+function isLocalRequest(request: Request): boolean {
+  try {
+    const hostname = new URL(request.url).hostname;
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]" || hostname === "::1";
+  } catch {
+    return false;
+  }
 }
 
 export function handleBreinit(): Response {
@@ -130,23 +166,27 @@ function respondUserInit(
 ): Response {
   const { userInfo, blockedCardPrefixes } = buildUser(request, body);
   const sessionToken = randomUUID();
+  const secure = isSecureRequest(request);
   const response = jsonResponse({
     ok: true,
     userInfo,
     isChatEnabled: userInfo.isChatEnabled,
     blockedCardPrefixes,
-    session: { uuid: userInfo.uuid, csrfToken: Buffer.from(userInfo.uuid).toString("base64url") },
+    session: { uuid: userInfo.uuid, csrfToken: randomUUID() },
   });
   response.headers.set(API_HEADERS.sessionToken, sessionToken);
-  response.headers.append("set-cookie", cookieHeader("salama_user_uuid", userInfo.uuid));
-  response.headers.append("set-cookie", cookieHeader("salama_user_first_visit", userInfo.visitTime));
+  response.headers.append("set-cookie", cookieHeader("salama_user_uuid", userInfo.uuid, COOKIE_MAX_AGE, { secure }));
   response.headers.append(
     "set-cookie",
-    cookieHeader("isChatEnabled", userInfo.isChatEnabled ? "true" : "false"),
+    cookieHeader("salama_user_first_visit", userInfo.visitTime, COOKIE_MAX_AGE, { httpOnly: true, secure }),
   );
   response.headers.append(
     "set-cookie",
-    cookieHeader("blockedCardPrefixes", JSON.stringify(blockedCardPrefixes)),
+    cookieHeader("isChatEnabled", userInfo.isChatEnabled ? "true" : "false", COOKIE_MAX_AGE, { httpOnly: true, secure }),
+  );
+  response.headers.append(
+    "set-cookie",
+    cookieHeader("blockedCardPrefixes", JSON.stringify(blockedCardPrefixes), COOKIE_MAX_AGE, { secure }),
   );
   return response;
 }
@@ -231,7 +271,7 @@ function buildCaptchaSvg(code: string): string {
 export function handleCaptchaGet(): Response {
   const sessionId = randomUUID();
   const captchaUuid = randomUUID();
-  const code = process.env.DEMO_CAPTCHA_CODE || "1234";
+  const code = demoCaptchaCode();
   const svg = buildCaptchaSvg(code);
   const imageB64 = Buffer.from(svg, "utf8").toString("base64");
   return jsonResponse({
@@ -241,7 +281,7 @@ export function handleCaptchaGet(): Response {
     captchaUuid,
     imageB64,
     imageDataUrl: `data:image/svg+xml;base64,${imageB64}`,
-    hint: code,
+    ...(isProduction() ? {} : { hint: code }),
   });
 }
 
@@ -340,8 +380,9 @@ export async function handleCreateRequestPost(request: Request): Promise<Respons
     });
   }
 
-  const expected = process.env.DEMO_CAPTCHA_CODE || "1234";
-  if (jcaptcha !== expected && jcaptcha !== "1234") {
+  const expected = demoCaptchaCode();
+  const localBypass = isLocalRequest(request) && jcaptcha === "1234";
+  if (jcaptcha !== expected && !localBypass) {
     return jsonResponse({
       status: "invalid_captcha",
       errorCode: "invalid.recaptcha",

@@ -32,7 +32,7 @@ export function HomePage() {
   const startQuote = () => navigate("/renew");
 
   return (
-    <main className="flex-1" dir="rtl">
+    <main className="flex-1">
       <div className="min-h-screen bg-background">
         <nav className="anim-fade-up [animation-delay:.1s] relative flex gap-6 border-b px-3 text-sm font-bold whitespace-nowrap">
           <button

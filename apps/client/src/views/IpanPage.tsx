@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useApp } from "@/components/providers/AppProvider";
+import { Modal } from "@/components/ui/Modal";
 
 export function IpanPage() {
   const { sendIpan, navigate, uuid, userInfo } = useApp();
@@ -30,7 +31,7 @@ export function IpanPage() {
   };
 
   return (
-    <div className="ipan-page" dir="rtl">
+    <div className="ipan-page">
       <main className="mt-2 p-4 max-w-3xl mx-auto w-full">
         <div className="flex flex-col w-full gap-4">
           <div className="flex items-center gap-4 w-full">
@@ -120,28 +121,23 @@ export function IpanPage() {
         </div>
       </main>
 
-      {infoOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
+      <Modal
+        open={infoOpen}
+        title="رقم الحساب البنكي (الآيبان)"
+        onClose={() => setInfoOpen(false)}
+        maxWidth={384}
+      >
+        <p className="text-sm leading-relaxed text-slate-600">
+          يرجى إدخال رقم الآيبان الخاص بصاحب الوثيقة. لن يتم استخدام هذا الآيبان في أي عمليات سحب أو دفع، وإنما سيتم استخدامه فقط في حال وجود مبالغ مستردة لخدمات ما بعد البيع.
+        </p>
+        <button
+          type="button"
           onClick={() => setInfoOpen(false)}
+          className="taam-btn taam-btn--primary taam-btn--full mt-4"
         >
-          <div className="w-full max-w-sm rounded-xl bg-white p-5 text-right shadow-xl" onClick={(event) => event.stopPropagation()}>
-            <h3 className="mb-2 text-base font-bold text-slate-900">رقم الحساب البنكي (الآيبان)</h3>
-            <p className="text-sm leading-relaxed text-slate-600">
-              يرجى إدخال رقم الآيبان الخاص بصاحب الوثيقة. لن يتم استخدام هذا الآيبان في أي عمليات سحب أو دفع، وإنما سيتم استخدامه فقط في حال وجود مبالغ مستردة لخدمات ما بعد البيع.
-            </p>
-            <button
-              type="button"
-              onClick={() => setInfoOpen(false)}
-              className="mt-4 w-full rounded-lg bg-primary py-2.5 font-bold text-white"
-            >
-              إغلاق
-            </button>
-          </div>
-        </div>
-      )}
+          إغلاق
+        </button>
+      </Modal>
     </div>
   );
 }

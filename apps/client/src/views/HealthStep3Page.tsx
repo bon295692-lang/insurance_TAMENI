@@ -115,7 +115,7 @@ export function HealthStep3Page() {
   const filteredMembers = search.trim() ? members.filter((member) => member.idNumber.includes(search.trim())) : members;
 
   return (
-    <div id="policySteps" role="application" className="wizard clearfix min-h-screen bg-white" dir="rtl">
+    <div id="policySteps" role="application" className="wizard clearfix min-h-screen bg-white">
       <div className="mx-auto max-w-5xl">
         <div className="m-4 rounded-2xl bg-white p-6 shadow-lg">
           <StepProgress

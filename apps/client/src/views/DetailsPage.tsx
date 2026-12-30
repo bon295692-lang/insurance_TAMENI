@@ -251,7 +251,7 @@ export function DetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-primary-50" dir="rtl">
+    <div className="min-h-screen bg-white text-primary-50">
       <div className="mx-auto max-w-2xl">
         <div className="p-4">
           <StepProgress
@@ -263,13 +263,13 @@ export function DetailsPage() {
             ]}
           />
 
-          <form className="mx-auto flex w-full max-w-md flex-col gap-y-3 pb-28 md:pb-2" onSubmit={handleSubmit} dir="rtl">
+          <form className="mx-auto flex w-full max-w-md flex-col gap-y-3 pb-28 md:pb-2" onSubmit={handleSubmit}>
             <VehicleSummary vehicle={vehicle} />
 
             <div className="space-y-1">
               <p className="mb-2 block text-right text-xs font-semibold text-slate-700">تاريخ بداية التأمين</p>
               <div className="grid grid-cols-3 gap-2">
-                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative" dir="rtl">
+                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative">
                   <label htmlFor="InsuranceStartDay" className="mb-2 block text-right text-xs font-semibold text-slate-700">
                     اليوم <span className="text-error-500">*</span>
                   </label>
@@ -307,7 +307,7 @@ export function DetailsPage() {
                     </div>
                   ) : null}
                 </div>
-                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative" dir="rtl">
+                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative">
                   <label htmlFor="InsuranceStartMonth" className="mb-2 block text-right text-xs font-semibold text-slate-700">
                     الشهر <span className="text-error-500">*</span>
                   </label>
@@ -345,7 +345,7 @@ export function DetailsPage() {
                     </div>
                   ) : null}
                 </div>
-                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative" dir="rtl">
+                <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative">
                   <label htmlFor="InsuranceStartYear" className="mb-2 block text-right text-xs font-semibold text-slate-700">
                     السنة <span className="text-error-500">*</span>
                   </label>
@@ -390,7 +390,7 @@ export function DetailsPage() {
               <label htmlFor="PurposeOfUse" className="mb-2 block text-right text-xs font-semibold text-slate-700">
                 غرض استخدام المركبة <span className="text-error-500">*</span>
               </label>
-              <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative" dir="rtl">
+              <div className="MuiFormControl-root MuiFormControl-fullWidth MuiTextField-root ins-field relative">
                 <button
                   type="button"
                   id="PurposeOfUse"

@@ -119,7 +119,7 @@ export function EditBookingPage({ mode }: { mode: BookingMode }) {
     }`;
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="container mx-auto py-10">
         <h1 className="mb-6 text-2xl font-bold text-main lg:text-5xl">خدمة الفحص الفني الدوري</h1>
         <h2 className="mb-10 text-2xl font-semibold text-main lg:text-4xl">

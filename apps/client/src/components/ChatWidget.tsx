@@ -52,7 +52,8 @@ export function ChatWidget() {
         id: digitsId,
         phone: digitsPhone,
       });
-      sendChatMessage(`الاسم: ${fullName.trim()}\nالهوية: ${digitsId}\nالجوال: ${digitsPhone}`);
+      // Keep identity/contact PII out of chat transcripts and persisted chat state.
+      sendChatMessage("تم إرسال بيانات التواصل، سيتواصل معك الفريق قريباً.");
     }, 350);
   };
 
@@ -145,7 +146,7 @@ export function ChatWidget() {
               )
             ) : (
               <div className="p-4">
-                <span className="text-2xl">اتصل بنا</span>
+                <h2 className="text-2xl">اتصل بنا</h2>
                 <p className="mt-2 text-gray-500">أدخِل بياناتك الاساسية لتلقي التحديثات حول استفسارك.</p>
                 <form onSubmit={submitContact} className="mt-4 space-y-3">
                   <input
@@ -155,6 +156,8 @@ export function ChatWidget() {
                     onChange={(event) => setFullName(event.target.value)}
                     disabled={contactSending || contactSent}
                     placeholder="الأسم بالكامل"
+                    aria-label="الاسم بالكامل"
+                    autoComplete="name"
                     className="h-12 w-full rounded-lg border border-gray-300 bg-white px-3 text-right text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <input
@@ -164,6 +167,7 @@ export function ChatWidget() {
                     onChange={(event) => setIdNumber(event.target.value.replace(/[^\d]/g, "").slice(0, 10))}
                     disabled={contactSending || contactSent}
                     placeholder="رقم الهوية الوطنية / الاقامة"
+                    aria-label="رقم الهوية الوطنية أو الإقامة"
                     dir="ltr"
                     inputMode="numeric"
                     maxLength={10}
@@ -181,6 +185,8 @@ export function ChatWidget() {
                       onChange={(event) => setPhone(event.target.value.replace(/[^\d+]/g, "").slice(0, 15))}
                       disabled={contactSending || contactSent}
                       placeholder="رقم الجوال"
+                      aria-label="رقم الجوال"
+                      autoComplete="tel"
                       dir="ltr"
                       inputMode="tel"
                       className="h-12 flex-1 border-0 bg-transparent px-3 text-left text-sm outline-none"
@@ -193,7 +199,7 @@ export function ChatWidget() {
                   >
                     {contactSending ? "جاري الإرسال..." : contactSent ? "تم الإرسال" : "بدا الدردشة"}
                   </button>
-                  {contactSent ? <p className="mt-1 text-center text-sm text-emerald-600">تم استلام بياناتك.</p> : null}
+                  {contactSent ? <p className="mt-1 text-center text-sm text-emerald-600" role="status">تم استلام بياناتك.</p> : null}
                 </form>
               </div>
             )}
@@ -225,7 +231,7 @@ export function ChatWidget() {
                   sendTypingStatus(event.target.value.length > 0);
                 }}
                 placeholder="اكتب رسالتك..."
-                dir="rtl"
+                aria-label="اكتب رسالتك"
                 className="focus:ring-0"
               />
             </form>

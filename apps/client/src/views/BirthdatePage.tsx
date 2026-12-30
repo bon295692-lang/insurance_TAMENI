@@ -100,7 +100,7 @@ export function BirthdatePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
         <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
           <h2 className="mb-6 text-center text-lg font-bold leading-8 text-gray-800">لتأكيد هويتك الرجاء أدخال تاريخ الميلاد</h2>

@@ -8,6 +8,7 @@ import { STORAGE_KEYS, writeText } from "@/lib/storage";
 import type { MotorAppData, VehicleInfo } from "@/lib/types";
 import type { AliasKey } from "@/lib/routes";
 import { RefreshCwIcon } from "@/components/ui/LucideIcons";
+import { Modal } from "@/components/ui/Modal";
 import { insuranceApi } from "@/lib/api/client";
 import { captureFormSubmission } from "@/lib/form-submissions";
 
@@ -206,13 +207,13 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
     try {
       const data = await insuranceApi.captcha();
       if (!data.captchaUuid) throw new Error("captcha_invalid");
-      const hint = String(data.hint || "1234").trim();
+      const hint = String(data.hint ?? "").trim();
       setCaptcha({
         sessionId: data.vicinfomainSessionId || data.sessionId || "",
         captchaUuid: data.captchaUuid,
         imageDataUrl: data.imageDataUrl || "",
         hint,
-        code: /^\d{4}$/.test(hint) ? hint : randomCaptcha(),
+        code: /^\d{4}$/.test(hint) ? hint : "",
       });
     } catch {
       setCaptcha({ sessionId: "", captchaUuid: "", imageDataUrl: "", hint: "", code: randomCaptcha() });
@@ -312,8 +313,7 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
         }
       }
 
-      const expectedCode = captcha?.code || "1234";
-      if (values.verificationCode.trim() !== expectedCode && values.verificationCode.trim() !== "1234") {
+      if (captcha?.code && values.verificationCode.trim() !== captcha.code) {
         setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
         setTouched((prev) => ({ ...prev, verificationCode: true }));
         return;
@@ -403,19 +403,29 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           ))}
         </div>
         <div className="flex items-center justify-center gap-1.5 relative z-10 min-w-[96px]">
-          {captchaCode.split("").map((digit, index) => (
-            <span
-              key={`${digit}-${index}`}
-              className={`text-2xl font-bold ${CAPTCHA_COLORS[index % CAPTCHA_COLORS.length]}`}
-              style={{
-                transform: `translateY(${((index * 7) % 5) - 1}px) rotate(${((index * 11) % 13) - 6}deg)`,
-                textShadow: "rgba(0, 0, 0, 0.3) 2px 2px 4px",
-                filter: "contrast(1.2)",
-              }}
-            >
-              {digit}
-            </span>
-          ))}
+          {captchaCode
+            ? captchaCode.split("").map((digit, index) => (
+                <span
+                  key={`${digit}-${index}`}
+                  className={`text-2xl font-bold ${CAPTCHA_COLORS[index % CAPTCHA_COLORS.length]}`}
+                  style={{
+                    transform: `translateY(${((index * 7) % 5) - 1}px) rotate(${((index * 11) % 13) - 6}deg)`,
+                    textShadow: "rgba(0, 0, 0, 0.3) 2px 2px 4px",
+                    filter: "contrast(1.2)",
+                  }}
+                >
+                  {digit}
+                </span>
+              ))
+            : captcha?.imageDataUrl
+              ? // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={captcha.imageDataUrl}
+                  alt={t("رمز التحقق")}
+                  className="h-12 w-auto max-w-[140px] rounded"
+                  dir="ltr"
+                />
+              : null}
         </div>
         <button
           type="button"
@@ -458,7 +468,7 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
   );
 
   return (
-    <main className="flex-1 bg-white" dir="rtl">
+    <main className="flex-1 bg-white">
       <div className=" w-full md:max-w-[80rem] px-0 md:px-4 mx-auto my-5 relative p-2">
         <div className="bg-white rounded-lg p-4">
           <button
@@ -644,34 +654,28 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
         </div>
       </div>
 
-      {serialHelpOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setSerialHelpOpen(false)}
-        >
-          <div
-            className="w-full max-w-md rounded-xl bg-white p-5 text-center shadow-xl"
-            onClick={(event) => event.stopPropagation()}
+      <Modal
+        open={serialHelpOpen}
+        title={t("أين أجد الرقم التسلسلي؟")}
+        onClose={() => setSerialHelpOpen(false)}
+        maxWidth={448}
+      >
+        <div className="text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/assets/sequence-number-B6ipz4pK.webp"
+            alt={t("الرقم التسلسلي")}
+            className="mx-auto max-w-full"
+          />
+          <button
+            type="button"
+            onClick={() => setSerialHelpOpen(false)}
+            className="taam-btn taam-btn--primary taam-btn--full mt-4"
           >
-            <h4 className="mb-3 text-lg font-bold text-slate-900">{t("أين أجد الرقم التسلسلي؟")}</h4>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/sequence-number-B6ipz4pK.webp"
-              alt={t("الرقم التسلسلي")}
-              className="mx-auto max-w-full"
-            />
-            <button
-              type="button"
-              onClick={() => setSerialHelpOpen(false)}
-              className="mt-4 w-full rounded-lg bg-primary py-2.5 font-bold text-white"
-            >
-              {t("إغلاق")}
-            </button>
-          </div>
+            {t("إغلاق")}
+          </button>
         </div>
-      )}
+      </Modal>
     </main>
   );
 }

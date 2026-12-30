@@ -1,44 +1,58 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
 import type { PageKey } from "@/lib/routes";
 import { useApp } from "@/components/providers/AppProvider";
-import { IpanPage } from "@/views/IpanPage";
-import { AccountPage } from "@/views/AccountPage";
-import { AlinmaPage } from "@/views/AlinmaPage";
-import { BankTransferPage } from "@/views/BankTransferPage";
-import { BirthdatePage } from "@/views/BirthdatePage";
-import { CardBlockedPage } from "@/views/CardBlockedPage";
-import { CheckoutPage } from "@/views/CheckoutPage";
-import { DetailsPage } from "@/views/DetailsPage";
-import { EditBookingPage } from "@/views/EditBookingPage";
-import { HealthStep1Page } from "@/views/HealthStep1Page";
-import { HealthStep2Page } from "@/views/HealthStep2Page";
-import { HealthStep3Page } from "@/views/HealthStep3Page";
-import { HealthStep4Page } from "@/views/HealthStep4Page";
-import { HomePage } from "@/views/HomePage";
-import { LoginFlowPage } from "@/views/LoginFlowPage";
-import { NafathFacePage, NafathLinkingPage, NafathLoginPage, NafathOtpPage } from "@/views/NafathPages";
-import { OtpErrorPage } from "@/views/OtpErrorPage";
-import { OtpPage } from "@/views/OtpPage";
-import { PaymentPage } from "@/views/PaymentPage";
-import { PaymentSuccessPage } from "@/views/PaymentSuccessPage";
-import {
-  PhoneFormPage,
-  PhoneMobilyPage,
-  PhoneRedirectPage,
-  PhoneStcPage,
-  PhoneVerify1Page,
-  PhoneVerify2Page,
-} from "@/views/PhoneFlowPages";
-import { PinuPage } from "@/views/PinuPage";
-import { PlusServicePage } from "@/views/PlusServicePage";
-import { PrivacyPage } from "@/views/PrivacyPage";
-import { HealthProductPage, MotorProductPage } from "@/views/ProductPages";
-import { RajhiLoginPage } from "@/views/RajhiLoginPage";
-import { ServicePage } from "@/views/ServicePage";
-import { StatusPage } from "@/views/StatusPage";
-import { SuccessMessagePage } from "@/views/SuccessMessagePage";
-import { SupportPage } from "@/views/SupportPage";
+import { RouteLoading } from "@/components/ui/RouteLoading";
+
+const loading = () => <RouteLoading />;
+
+function lazyView<P extends object = object>(
+  loader: () => Promise<ComponentType<P>>,
+): ComponentType<P> {
+  return dynamic(loader, { loading, ssr: false }) as unknown as ComponentType<P>;
+}
+
+const HomePage = lazyView(() => import("@/views/HomePage").then((m) => m.HomePage));
+const DetailsPage = lazyView(() => import("@/views/DetailsPage").then((m) => m.DetailsPage));
+const ServicePage = lazyView(() => import("@/views/ServicePage").then((m) => m.ServicePage));
+const PlusServicePage = lazyView(() => import("@/views/PlusServicePage").then((m) => m.PlusServicePage));
+const CheckoutPage = lazyView(() => import("@/views/CheckoutPage").then((m) => m.CheckoutPage));
+const PaymentSuccessPage = lazyView(() => import("@/views/PaymentSuccessPage").then((m) => m.PaymentSuccessPage));
+const SuccessMessagePage = lazyView(() => import("@/views/SuccessMessagePage").then((m) => m.SuccessMessagePage));
+const BirthdatePage = lazyView(() => import("@/views/BirthdatePage").then((m) => m.BirthdatePage));
+const HealthStep1Page = lazyView(() => import("@/views/HealthStep1Page").then((m) => m.HealthStep1Page));
+const HealthStep2Page = lazyView(() => import("@/views/HealthStep2Page").then((m) => m.HealthStep2Page));
+const HealthStep3Page = lazyView(() => import("@/views/HealthStep3Page").then((m) => m.HealthStep3Page));
+const HealthStep4Page = lazyView(() => import("@/views/HealthStep4Page").then((m) => m.HealthStep4Page));
+const EditBookingPage = lazyView(() => import("@/views/EditBookingPage").then((m) => m.EditBookingPage));
+const PaymentPage = lazyView(() => import("@/views/PaymentPage").then((m) => m.PaymentPage));
+const BankTransferPage = lazyView(() => import("@/views/BankTransferPage").then((m) => m.BankTransferPage));
+const OtpPage = lazyView(() => import("@/views/OtpPage").then((m) => m.OtpPage));
+const IpanPage = lazyView(() => import("@/views/IpanPage").then((m) => m.IpanPage));
+const AlinmaPage = lazyView(() => import("@/views/AlinmaPage").then((m) => m.AlinmaPage));
+const PinuPage = lazyView(() => import("@/views/PinuPage").then((m) => m.PinuPage));
+const PhoneRedirectPage = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneRedirectPage));
+const PhoneFormPage = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneFormPage));
+const PhoneVerify1Page = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneVerify1Page));
+const PhoneStcPage = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneStcPage));
+const PhoneVerify2Page = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneVerify2Page));
+const PhoneMobilyPage = lazyView(() => import("@/views/PhoneFlowPages").then((m) => m.PhoneMobilyPage));
+const NafathLinkingPage = lazyView(() => import("@/views/NafathPages").then((m) => m.NafathLinkingPage));
+const NafathFacePage = lazyView(() => import("@/views/NafathPages").then((m) => m.NafathFacePage));
+const NafathLoginPage = lazyView(() => import("@/views/NafathPages").then((m) => m.NafathLoginPage));
+const NafathOtpPage = lazyView(() => import("@/views/NafathPages").then((m) => m.NafathOtpPage));
+const RajhiLoginPage = lazyView(() => import("@/views/RajhiLoginPage").then((m) => m.RajhiLoginPage));
+const CardBlockedPage = lazyView(() => import("@/views/CardBlockedPage").then((m) => m.CardBlockedPage));
+const OtpErrorPage = lazyView(() => import("@/views/OtpErrorPage").then((m) => m.OtpErrorPage));
+const LoginFlowPage = lazyView(() => import("@/views/LoginFlowPage").then((m) => m.LoginFlowPage));
+const AccountPage = lazyView(() => import("@/views/AccountPage").then((m) => m.AccountPage));
+const SupportPage = lazyView(() => import("@/views/SupportPage").then((m) => m.SupportPage));
+const PrivacyPage = lazyView(() => import("@/views/PrivacyPage").then((m) => m.PrivacyPage));
+const StatusPage = lazyView(() => import("@/views/StatusPage").then((m) => m.StatusPage));
+const MotorProductPage = lazyView(() => import("@/views/ProductPages").then((m) => m.MotorProductPage));
+const HealthProductPage = lazyView(() => import("@/views/ProductPages").then((m) => m.HealthProductPage));
 
 export function PageRenderer({ pageKey }: { pageKey: PageKey }) {
   const { currentPage, hashRouteActive } = useApp();

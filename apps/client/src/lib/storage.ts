@@ -1,3 +1,5 @@
+import { isSensitiveStorageKey } from "./sensitive.ts";
+
 export const STORAGE_KEYS = {
   // Reference visitor identity keys
   userFirstVisit: "salama_user_first_visit",
@@ -51,7 +53,14 @@ export const STORAGE_KEYS = {
 
 const canUse = (): boolean => typeof window !== "undefined";
 
-export function readText(key: string): string | null {
+/**
+ * Sensitive flow state stays in memory for the active tab/module lifetime.
+ * Persistent browser storage is reserved for non-sensitive preferences and
+ * commercial flow summary data.
+ */
+const volatileStorage = new Map<string, string>();
+
+function readPersistent(key: string): string | null {
   if (!canUse()) return null;
   try {
     return window.localStorage.getItem(key);
@@ -60,7 +69,56 @@ export function readText(key: string): string | null {
   }
 }
 
+function removePersistent(key: string): void {
+  if (!canUse()) return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+function migrateLegacySensitive(key: string): void {
+  if (!canUse()) return;
+  try {
+    const legacy = window.localStorage.getItem(key);
+    if (legacy !== null) {
+      volatileStorage.set(key, legacy);
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+export function purgeSensitiveStorage(): void {
+  if (!canUse()) return;
+  try {
+    const keys: string[] = [];
+    for (let index = 0; index < window.localStorage.length; index += 1) {
+      const key = window.localStorage.key(index);
+      if (key && isSensitiveStorageKey(key)) keys.push(key);
+    }
+    for (const key of keys) window.localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function readText(key: string): string | null {
+  if (isSensitiveStorageKey(key)) {
+    if (!volatileStorage.has(key)) migrateLegacySensitive(key);
+    return volatileStorage.get(key) ?? null;
+  }
+  return readPersistent(key);
+}
+
 export function writeText(key: string, value: string): void {
+  if (isSensitiveStorageKey(key)) {
+    volatileStorage.set(key, value);
+    removePersistent(key);
+    return;
+  }
   if (!canUse()) return;
   try {
     window.localStorage.setItem(key, value);
@@ -70,12 +128,8 @@ export function writeText(key: string, value: string): void {
 }
 
 export function removeKey(key: string): void {
-  if (!canUse()) return;
-  try {
-    window.localStorage.removeItem(key);
-  } catch {
-    /* ignore */
-  }
+  volatileStorage.delete(key);
+  removePersistent(key);
 }
 
 export function readJSON<T>(key: string, fallback: T): T {
@@ -117,7 +171,8 @@ export function writeCookie(name: string, value: string, days = 365): void {
   if (typeof document === "undefined") return;
   try {
     const maxAge = days * 24 * 60 * 60;
-    document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax`;
+    const secure = typeof window !== "undefined" && window.location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
   } catch {
     /* ignore */
   }

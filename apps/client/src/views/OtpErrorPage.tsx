@@ -37,7 +37,7 @@ export function OtpErrorPage() {
   const close = () => navigate("pay");
 
   return (
-    <div className="otp-page min-h-screen bg-gray-100" dir="rtl">
+    <div className="otp-page min-h-screen bg-gray-100">
       <main className="mt-2 p-4">
         <div className="pointer-events-none mx-auto max-w-2xl select-none rounded-lg bg-white p-4 opacity-40 shadow-lg">
           <div className="flex items-center justify-between">

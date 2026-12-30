@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { CloseIcon, CoinIcon, TimerIcon } from "@/components/ui/Icons";
+import { Modal } from "@/components/ui/Modal";
 import {
   BAS_OFFERS,
   PLUS_OFFERS,
@@ -193,7 +194,7 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
   if (serviceKey === "plus") {
     const cheapest = visiblePlusOffers.length ? Math.min(...visiblePlusOffers.map((offer) => computeTotal(offer))) : 0;
     return (
-      <main className="min-h-screen bg-slate-50 pb-16" dir="rtl">
+      <main className="min-h-screen bg-slate-50 pb-16">
         <div className="border-b border-slate-200 bg-white">
           <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
             <button
@@ -499,24 +500,21 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
         </div>
 
         {detailOffer ? (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" onClick={() => setDetailOffer(null)}>
-            <div className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
-              <div className="sticky top-0 flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-white p-1">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={detailOffer.logo} alt={detailOffer.compname} className="h-full w-full object-contain" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="truncate text-base font-bold text-slate-900">{detailOffer.compname}</h3>
-                    <p className="text-xs text-slate-500">ضد الغير بلس</p>
-                  </div>
+          <Modal
+            open
+            title={detailOffer.compname}
+            onClose={() => setDetailOffer(null)}
+            maxWidth={640}
+          >
+            <div className="flex max-h-[75vh] flex-col overflow-hidden">
+              <div className="mb-3 flex min-w-0 items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-slate-100 bg-white p-1">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={detailOffer.logo} alt={detailOffer.compname} className="h-full w-full object-contain" />
                 </div>
-                <button type="button" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-100" onClick={() => setDetailOffer(null)} aria-label="إغلاق">
-                  ✕
-                </button>
+                <p className="text-xs text-slate-500">ضد الغير بلس</p>
               </div>
-              <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+              <div className="flex-1 space-y-4 overflow-y-auto">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                   <div className="text-3xl font-extrabold text-primary-700">
                     {computeTotal(detailOffer).toLocaleString("en-US")} <span className="text-lg">ر.س</span>
@@ -579,7 +577,7 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
                   </div>
                 </div>
               </div>
-              <div className="sticky bottom-0 flex items-center gap-3 border-t border-slate-200 bg-white p-4">
+              <div className="sticky bottom-0 flex items-center gap-3 border-t border-slate-200 bg-white pt-4">
                 <button
                   type="button"
                   disabled={Boolean(loadingCompany)}
@@ -597,7 +595,7 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
                 </button>
               </div>
             </div>
-          </div>
+          </Modal>
         ) : null}
       </main>
     );
@@ -606,7 +604,7 @@ export function ServicePage({ serviceKey }: { serviceKey: ServiceKey }) {
   const isBas = serviceKey === "bas";
   const countdownUrgent = isBas && seconds <= 60;
   return (
-    <div className="min-h-screen bg-[#eceef1]" dir="rtl">
+    <div className="min-h-screen bg-[#eceef1]">
       {isBas && (
         <div className={`mx-auto`}>
           <div className={`p-4 text-center shadow-md transition-all duration-300 ${countdownUrgent ? "animate-pulse-slow border-2 border-error-500 bg-error-50" : "bg-[#ffffe0]"}`}>

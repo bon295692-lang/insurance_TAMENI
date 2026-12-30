@@ -15,7 +15,9 @@ const config: Config = {
         }
       },
       fontFamily: {
-        sans: ["IBM Plex Sans Arabic", "Segoe UI", "Tahoma", "Arial", "sans-serif"]
+        sans: ["Readex Pro", "Cairo", "Noto Kufi Arabic", "IBM Plex Sans Arabic", "Segoe UI", "Tahoma", "Arial", "sans-serif"],
+        display: ["Cairo", "Readex Pro", "Noto Kufi Arabic", "Tahoma", "sans-serif"],
+        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "monospace"]
       }
     }
   },

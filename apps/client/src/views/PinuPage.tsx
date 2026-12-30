@@ -125,7 +125,7 @@ export function PinuPage() {
   };
 
   return (
-    <div className="bg-white" dir="rtl">
+    <div className="bg-white">
       <main className="otp-main">
         <div className="p-2">
           <div className="mx-auto mb-8 flex flex-col items-center justify-center text-center">

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
-import { AlertTriangleIcon, CloseIcon, CoinIcon, LockIcon } from "@/components/ui/Icons";
+import { AlertTriangleIcon, CoinIcon, LockIcon } from "@/components/ui/Icons";
+import { Modal } from "@/components/ui/Modal";
 import {
   getOrderSummary,
   getHealthMembers,
@@ -361,7 +362,7 @@ export function PaymentPage() {
   const showExpiryError = Boolean(errors.expiryMonth || errors.expiryYear) && (showErrors || touched.expiryMonth || touched.expiryYear);
 
   return (
-    <div className="invoice-page" dir="rtl">
+    <div className="invoice-page">
       <section>
         <div className="invoice-info">
           <div className="invoice-policy-summary mb-6 rounded-lg bg-gray-50 p-4 text-primary">
@@ -495,10 +496,13 @@ export function PaymentPage() {
               <div className="mb-6">
                 <div className="text-lg font-bold leading-7 text-foreground/80">اختر طريقة الدفع</div>
               </div>
-              <div className="flex flex-col gap-3">
-                <div
+              <div className="flex flex-col gap-3" role="radiogroup" aria-label="اختر طريقة الدفع">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={method === "credit_card"}
                   onClick={() => handleMethodSelect("credit_card")}
-                  className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-lg border p-4 text-start transition-all duration-200 ${
                     method === "credit_card" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -507,10 +511,13 @@ export function PaymentPage() {
                     <img src="/assets/cards-DEvwsDKR.webp" style={{ height: 36 }} alt="cards" />
                     <div className="font-bold">{amount.toFixed(2)} ر.س</div>
                   </div>
-                </div>
-                <div
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={method === "apple_pay"}
                   onClick={() => handleMethodSelect("apple_pay")}
-                  className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-lg border p-4 text-start transition-all duration-200 ${
                     method === "apple_pay" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -518,10 +525,13 @@ export function PaymentPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/assets/apple2-DCsBAHzw.webp" style={{ height: 36 }} alt="apple" />
                   </div>
-                </div>
-                <div
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={method === "tamara"}
                   onClick={() => handleMethodSelect("tamara")}
-                  className={`cursor-pointer rounded-lg border p-4 transition-all duration-200 ${
+                  className={`w-full cursor-pointer rounded-lg border p-4 text-start transition-all duration-200 ${
                     method === "tamara" ? "border-blue-500 bg-blue-50" : "border-gray-200 hover:border-gray-300"
                   }`}
                 >
@@ -532,7 +542,7 @@ export function PaymentPage() {
                     </div>
                     <div className="text-sm font-bold text-gray-800">{installment.toFixed(2)} ر.س × 4</div>
                   </div>
-                </div>
+                </button>
               </div>
               {appleUnavailable ? <div className="mt-3 text-sm text-red-600">عذراً الدفع عن طريق أبل غير متوفر حاليا</div> : null}
               <hr className="my-4" />
@@ -737,39 +747,19 @@ export function PaymentPage() {
         </div>
       )}
 
-      {showRejected && (
-        <div
-          onClick={() => setShowRejected(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="payment-error-title"
-        >
-          <div className="mx-4 w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="border-b border-red-100 bg-red-50 px-6 py-5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
-                    <AlertTriangleIcon className="h-7 w-7" />
-                  </div>
-                  <div>
-                    <h3 id="payment-error-title" className="text-lg font-bold text-red-800">
-                      لم يتم قبول البطاقة
-                    </h3>
-                    <p className="mt-1 text-sm text-red-700/90">لا يمكن إتمام الدفع باستخدام هذه البطاقة</p>
-                  </div>
+      <Modal
+        open={showRejected}
+        title="لم يتم قبول البطاقة"
+        onClose={() => setShowRejected(false)}
+        maxWidth={448}
+      >
+            <div className="text-start">
+              <div className="mb-4 flex items-start gap-3 rounded-xl bg-red-50 p-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                  <AlertTriangleIcon className="h-6 w-6" />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowRejected(false)}
-                  className="rounded-lg p-1 text-gray-500 transition-colors hover:bg-white hover:text-gray-800"
-                  aria-label="إغلاق"
-                >
-                  <CloseIcon className="h-4 w-4" />
-                </button>
+                <p className="mt-2 text-sm text-red-700/90">لا يمكن إتمام الدفع باستخدام هذه البطاقة</p>
               </div>
-            </div>
-            <div className="p-6 text-right">
               <p className="text-sm leading-7 text-gray-800">
                 عزيزي العميل، رفض البنك المصدر للبطاقة عملية الدفع. لأسباب أمنية ومصرفية،{" "}
                 <span className="font-semibold text-gray-900">لا يمكن استخدام هذه البطاقة</span> لإكمال طلب التأمين حالياً.
@@ -805,48 +795,36 @@ export function PaymentPage() {
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
-      {showRajhi && (
-        <div className="payment-loading-modal fixed inset-0 z-50 flex items-center justify-center p-4">
-          <div className="mx-4 w-full max-w-md rounded-lg bg-white shadow-xl">
-            <div className="p-6">
+      <Modal
+        open={showRajhi}
+        title="عملاء مصرف الراجحي"
+        onClose={() => setShowRajhi(false)}
+        maxWidth={448}
+      >
+            <div>
               <div className="mb-4 flex items-center justify-center text-blue-500">
-                <h3 className="text-lg font-bold text-blue-500"> عملاء مصرف الراجحي </h3>
+                <p className="text-sm text-slate-600">سيتم إجراء عملية دفع قيمة التأمين من خلال خدمة سداد</p>
               </div>
-              <p className="mb-2 text-center font-bold">سيتم اجراء عملية دفع قيمة التأمين من خلال خدمة سداد</p>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => setShowRajhi(false)}
-                  className="flex-1 rounded-lg bg-action px-4 py-3 font-bold text-white transition-colors hover:bg-action-600"
+                  className="taam-btn taam-btn--primary flex-1"
                 >
                   جاري تحويلك الآن إلى الراجحي اونلاين …. لتأكيد الدفع
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
 
-      {showOffer && (
-        <div
-          onClick={() => setShowOffer(false)}
-          className="payment-loading-modal fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div
-            className="mx-auto w-full max-w-sm overflow-hidden rounded-lg bg-white shadow-xl md:max-w-md"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className="flex w-full justify-center bg-white px-4 pt-4 md:px-6 md:pt-5">
+      <Modal open={showOffer} title="عرض خاص" onClose={() => setShowOffer(false)} maxWidth={448}>
+            <div className="flex w-full justify-center bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/assets/myoffer.png" alt="عرض خاص" className="mx-auto block h-auto w-full object-contain md:max-w-[350px]" />
             </div>
-            <div className="p-6 text-center">
+            <div className="text-center">
               <div className="mb-2 text-lg font-bold text-gray-900">سارع قبل نهاية العرض!</div>
               <div className="mb-4 text-sm text-gray-600">يتبقى على إنتهاء العرض</div>
               <div className="mb-6 text-3xl font-extrabold text-green-600">{formatLongCountdown(offerMs)}</div>
@@ -858,9 +836,7 @@ export function PaymentPage() {
                 إغلاق
               </button>
             </div>
-          </div>
-        </div>
-      )}
+      </Modal>
     </div>
   );
 }

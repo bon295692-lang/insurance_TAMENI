@@ -142,7 +142,7 @@ export function HealthStep1Page() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-gray-900" dir="rtl">
+    <div className="min-h-screen bg-white text-gray-900">
       <div className="mx-auto max-w-md">
         <div className="mobile-hero2 relative mt-4 h-[250px] overflow-hidden rounded-2xl">
           <div className="absolute inset-0 bg-primary-800/60" />
@@ -205,7 +205,7 @@ export function HealthStep1Page() {
                   type="text"
                   placeholder=" "
                   className="peer w-full rounded-lg border border-slate-300 px-4 pb-2 pt-6 text-left text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-primary-200"
-                  dir="rtl"
+
                   name="UID"
                   autoComplete="off"
                   value={uid}
@@ -227,7 +227,7 @@ export function HealthStep1Page() {
                   placeholder=" "
                   required
                   className="peer w-full rounded-lg border border-slate-300 px-4 pb-2 pt-6 text-left text-sm outline-none transition-all duration-200 focus:ring-2 focus:ring-primary-200"
-                  dir="rtl"
+
                   name="documentOwnerName"
                   autoComplete="off"
                   maxLength={100}
@@ -295,7 +295,7 @@ export function HealthStep1Page() {
                       value={dobMonth}
                       onChange={(event) => setDobMonth(event.target.value)}
                       className="health-hijri-select h-12 w-full min-w-0 rounded-lg border border-gray-200 pl-10 pr-3 text-right text-gray-800 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30"
-                      dir="rtl"
+
                     >
                       {months.map((month) => (
                         <option key={month.value} value={month.value} className="text-gray-900">

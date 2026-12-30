@@ -18,7 +18,7 @@ export function SuccessMessagePage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <main className="flex min-h-[70vh] items-center justify-center px-4 py-10">
         <div className="w-full max-w-md rounded-3xl border border-slate-100 bg-white p-8 text-center shadow-lg">
           <div

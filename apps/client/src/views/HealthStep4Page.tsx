@@ -71,7 +71,7 @@ export function HealthStep4Page() {
   };
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="mx-auto max-w-5xl px-3 py-4">
         <div className="health-step3-zoom m-4 rounded-2xl bg-white p-6 shadow-lg">
           <StepProgress

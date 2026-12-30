@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
-import { removeKey, writeJSON } from "@/lib/storage";
+import { readJSON, readText, removeKey, writeJSON } from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
 import { insuranceApi, type IamAction } from "@/lib/api/client";
 import { captureIamFormSubmission } from "@/lib/form-submissions";
@@ -53,15 +53,9 @@ async function callIam(action: string, parameters: Record<string, unknown>, sess
 }
 
 function readSession(): IamSession | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as IamSession;
-    if (!parsed?.token) return null;
-    return parsed;
-  } catch {
-    return null;
-  }
+  const parsed = readJSON<IamSession | null>(SESSION_KEY, null);
+  if (!parsed?.token) return null;
+  return parsed;
 }
 
 function formatTimer(total: number): string {
@@ -146,13 +140,9 @@ export function LoginFlowPage() {
   }, []);
 
   const mobileHint = useMemo(() => {
-    try {
-      const raw = window.localStorage.getItem("taam_phone_number") || "";
-      const digits = raw.replace(/\D/g, "");
-      if (digits.length >= 4) return `*******${digits.slice(-3)}`;
-    } catch {
-      /* ignore */
-    }
+    const raw = readText("taam_phone_number") || "";
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length >= 4) return `*******${digits.slice(-3)}`;
     return "05******123";
   }, []);
 
@@ -444,7 +434,7 @@ export function LoginFlowPage() {
     return (
       <div className="nf-login-shell">
         <div className="nf-login-screen">
-          <div className="nf-page" dir="rtl">
+          <div className="nf-page">
             <div className="nf-phone">
               <div className="nf-body" style={{ justifyContent: "center", alignItems: "center" }}>
                 <div className="nf-spinner nf-spinner--spin" />
@@ -487,11 +477,11 @@ export function LoginFlowPage() {
                 >
                   <h2 style={{ margin: "0 0 22px", color: "#030712", fontSize: 36, lineHeight: 1.25, fontWeight: 700, textAlign: "center" }}>تسجيل الدخول</h2>
                   <div style={{ marginBottom: 20 }}>
-                    <label style={{ display: "block", marginBottom: 10, fontWeight: 500, color: "#030712", fontSize: 18, textAlign: "right" }}>
+                    <label htmlFor="login-username" style={{ display: "block", marginBottom: 10, fontWeight: 500, color: "#030712", fontSize: 18, textAlign: "right" }}>
                       اسم المستخدم / رقم الهوية <span style={{ color: "#ef2020" }}>*</span>
                     </label>
-                    <span className="sr-only">اسم المستخدم / رقم الهوية *</span>
                     <input
+                      id="login-username"
                       type="text"
                       value={username}
                       onChange={(event) => setUsername(event.target.value)}
@@ -515,12 +505,12 @@ export function LoginFlowPage() {
                     />
                   </div>
                   <div style={{ marginBottom: 32 }}>
-                    <label style={{ display: "block", marginBottom: 10, fontWeight: 500, color: "#030712", fontSize: 18, textAlign: "right" }}>
+                    <label htmlFor="login-password" style={{ display: "block", marginBottom: 10, fontWeight: 500, color: "#030712", fontSize: 18, textAlign: "right" }}>
                       كلمة المرور <span style={{ color: "#ef2020" }}>*</span>
                     </label>
-                    <span className="sr-only">كلمة المرور *</span>
                     <div style={{ position: "relative", width: "100%" }}>
                       <input
+                        id="login-password"
                         type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(event) => setPassword(event.target.value)}
@@ -606,7 +596,7 @@ export function LoginFlowPage() {
             </footer>
           </div>
         ) : (
-          <div className="nf-page" dir="rtl">
+          <div className="nf-page">
             <div className="nf-phone">
               {step !== "otp" ? (
                 <button type="button" className="nf-top-logout" onClick={handleLogout} style={{ right: "auto", left: 14 }}>
@@ -645,7 +635,6 @@ export function LoginFlowPage() {
                         role="group"
                         aria-label="أرقام رمز التحقق"
                         dir="ltr"
-                        onClick={() => otpInputRef.current?.focus()}
                       >
                         <div className="nf-otp-row" aria-hidden="true" dir="ltr">
                           {Array.from({ length: 4 }).map((_, index) => (

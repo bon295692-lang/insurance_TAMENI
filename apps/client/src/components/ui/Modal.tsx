@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { CloseIcon } from "./Icons";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 export function Modal({
   open,
@@ -10,6 +11,7 @@ export function Modal({
   onClose,
   maxWidth = 520,
   hideClose = false,
+  closeOnBackdrop = true,
 }: {
   open: boolean;
   title?: string;
@@ -17,14 +19,39 @@ export function Modal({
   onClose?: () => void;
   maxWidth?: number;
   hideClose?: boolean;
+  closeOnBackdrop?: boolean;
 }) {
+  const titleId = useId();
+  const dialogRef = useFocusTrap<HTMLDivElement>(open, onClose);
   if (!open) return null;
   return (
-    <div className="taam-modal-backdrop" role="dialog" aria-modal="true" aria-label={title}>
-      <div className="taam-modal" style={{ maxWidth }}>
+    <div className="taam-modal-backdrop" role="presentation">
+      {closeOnBackdrop && onClose ? (
+        <button
+          type="button"
+          className="taam-modal-backdrop-button"
+          aria-label="إغلاق النافذة"
+          onClick={onClose}
+        />
+      ) : null}
+      <div
+        ref={dialogRef}
+        className="taam-modal"
+        style={{ maxWidth }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
+        tabIndex={-1}
+      >
         {(title || !hideClose) && (
           <div className="mb-4 flex items-center justify-between gap-4">
-            {title ? <h3 className="text-lg font-bold text-slate-900">{title}</h3> : <span />}
+            {title ? (
+              <h3 id={titleId} className="text-lg font-bold text-slate-900">
+                {title}
+              </h3>
+            ) : (
+              <span />
+            )}
             {!hideClose && onClose ? (
               <button
                 type="button"

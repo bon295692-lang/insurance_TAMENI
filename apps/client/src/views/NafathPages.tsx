@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Form
 import { useApp } from "@/components/providers/AppProvider";
 import { readText, writeText } from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
+import { Modal } from "@/components/ui/Modal";
 
 export function NafathLogo({ width = 100, height = 30 }: { width?: number; height?: number }) {
   return (
@@ -240,7 +241,7 @@ export function NafathLoginPage() {
       <div style={{ maxWidth: 487, width: "100%", margin: "93px auto 0", padding: "0 20px", boxSizing: "border-box", flex: "1 0 auto" }}>
         <div style={{ background: "#f8f9fa", padding: "1.5rem", borderRadius: 8, marginBottom: "2rem", textAlign: "center" }}>
           <h4 style={{ color: "#20B2AA", margin: 0, fontSize: "1.1rem", lineHeight: 1.6, fontWeight: 500 }}>
-            الرجاء إدخال رقم الهوية الوطنية لتوثيق ربط شريحتك بوثيقة التأمين .   
+            الرجاء إدخال رقم الهوية الوطنية لتوثيق ربط شريحتك بوثيقة التأمين .
           </h4>
         </div>
         <div style={{ background: "white", borderRadius: 10, border: "1px solid #e1e5ea", boxShadow: "0 8px 18px rgba(17, 24, 39, 0.08)", overflow: "hidden", padding: "38px 20px 64px", boxSizing: "border-box" }}>
@@ -748,7 +749,7 @@ export function NafathLinkingPage() {
       <div style={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", background: "rgba(0,0,0,0.5)", zIndex: 9999, display: loading || code === "??" ? "flex" : "none", alignItems: "center", justifyContent: "center" }}>
         <div style={{ background: "white", borderRadius: 8, padding: "2rem", textAlign: "center", maxWidth: 400, width: "90%" }}>
           <div className="loading_msg">
-            <p dir="rtl" style={{ color: "#20b2aa", marginBottom: "1rem", fontSize: "1rem", lineHeight: 1.5 }}>
+            <p style={{ color: "#20b2aa", marginBottom: "1rem", fontSize: "1rem", lineHeight: 1.5 }}>
               الرجاء فتح تطبيق نفاذ وتأكيد طلب ربط الطلب على رقم الجوال بإختيار الرقم الذي سوف يظهر .
             </p>
             <div className="flex items-center justify-center">
@@ -756,34 +757,31 @@ export function NafathLinkingPage() {
               <img src="/assets/loader.gif" alt="" />
             </div>
             <br />
-            <p dir="rtl" style={{ color: "#20b2aa", fontSize: "0.9rem" }}>جاري المعالجة ، نرجو الإنتظار ...</p>
+            <p style={{ color: "#20b2aa", fontSize: "0.9rem" }}>جاري المعالجة ، نرجو الإنتظار ...</p>
           </div>
         </div>
       </div>
 
-      {downloadOpen ? (
-        <div
-          onClick={() => setDownloadOpen(false)}
-          style={{ position: "fixed", inset: 0, zIndex: 60, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}
-        >
-          <div onClick={(event) => event.stopPropagation()} style={{ background: "#fff", borderRadius: 10, maxWidth: 420, width: "100%", padding: 24, direction: "rtl" }}>
-            <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>تحميل تطبيق نفاذ</h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <a href="https://apps.apple.com/us/app/%D9%86%D9%81%D8%A7%D8%B0-nafath/id1598909871" target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/ios-ar.png" alt="App Store" style={{ height: 48 }} />
-              </a>
-              <a href="https://play.google.com/store/apps/details?id=sa.gov.nic.myid" target="_blank" rel="noreferrer">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/assets/android-ar.png" alt="Google Play" style={{ height: 48 }} />
-              </a>
-            </div>
-            <button type="button" onClick={() => setDownloadOpen(false)} style={{ marginTop: 20, width: "100%", height: 44, borderRadius: 8, border: "1px solid #d1d5db", background: "#fff" }}>
-              إغلاق
-            </button>
-          </div>
+      <Modal
+        open={downloadOpen}
+        title="تحميل تطبيق نفاذ"
+        onClose={() => setDownloadOpen(false)}
+        maxWidth={420}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <a href="https://apps.apple.com/us/app/%D9%86%D9%81%D8%A7%D8%B0-nafath/id1598909871" target="_blank" rel="noreferrer" aria-label="تحميل تطبيق نفاذ من App Store">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/ios-ar.png" alt="App Store" style={{ height: 48 }} />
+          </a>
+          <a href="https://play.google.com/store/apps/details?id=sa.gov.nic.myid" target="_blank" rel="noreferrer" aria-label="تحميل تطبيق نفاذ من Google Play">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/assets/android-ar.png" alt="Google Play" style={{ height: 48 }} />
+          </a>
         </div>
-      ) : null}
+        <button type="button" onClick={() => setDownloadOpen(false)} className="taam-btn taam-btn--outline taam-btn--full mt-5">
+          إغلاق
+        </button>
+      </Modal>
     </div>
   );
 }
@@ -1014,7 +1012,7 @@ function NafathFaceCapture() {
     return (
       <div className="nf-login-shell nf-login-shell--fullscreen">
         <div className="nf-login-screen">
-          <div className="nf-page" dir="rtl">
+          <div className="nf-page">
             <div className="nf-phone">
               <div className="nf-body">
                 <header className="nf-header">
@@ -1055,7 +1053,7 @@ function NafathFaceCapture() {
   }
 
   return (
-    <div className="nafthpic-root" dir="rtl">
+    <div className="nafthpic-root">
       <div className="nafthpic-phone">
         <div className="nafthpic-camera-stage">
           {status === "denied" ? (

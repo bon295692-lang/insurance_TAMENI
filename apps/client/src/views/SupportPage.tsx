@@ -14,7 +14,7 @@ export function SupportPage() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <section className="bg-primary-800 py-12 text-white">
         <div className="container mx-auto px-4 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/10">

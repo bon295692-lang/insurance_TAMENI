@@ -124,7 +124,7 @@ export function AlinmaPage() {
   };
 
   return (
-    <div className="alinma-page" dir="rtl">
+    <div className="alinma-page">
       <header className="alinma-header">
         <div className="alinma-header-logos">
           {/* eslint-disable-next-line @next/next/no-img-element */}

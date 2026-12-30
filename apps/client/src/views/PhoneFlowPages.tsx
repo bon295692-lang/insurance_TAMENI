@@ -168,14 +168,14 @@ export function PhoneFormPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-white" dir="rtl">
+      <div className="min-h-screen bg-white">
         <LoadingOverlay text="يرجى الانتظار جاري التأكد من صحة البيانات المدخلة..." />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="flex items-center justify-center px-3 pt-5">
         <div className="relative w-full max-w-lg overflow-hidden rounded-xl border-2 p-6 sm:w-[550px]">
           <div className="mb-6 flex items-center justify-start">
@@ -417,7 +417,7 @@ export function PhoneVerify1Page() {
   };
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="flex items-center justify-center px-3 pt-5">
         <div className="relative w-full max-w-lg overflow-hidden rounded-xl border-2 p-6 sm:w-[550px]">
           <div className="relative mx-auto flex max-w-lg flex-col gap-2 rounded-2xl">
@@ -544,7 +544,7 @@ export function PhoneStcPage() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="flex items-center justify-center pt-5">
         <div className="mb-6 flex items-center justify-between p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -585,7 +585,7 @@ export function PhoneMobilyPage() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-white" dir="rtl">
+    <div className="min-h-screen bg-white">
       <div className="flex items-center justify-center pt-5">
         <div className="mb-6 flex items-center justify-between p-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -677,7 +677,7 @@ export function PhoneVerify2Page() {
   const networkLogo = identity.networkProvider === "Mobily" ? "/assets/mobilyy.png" : "/assets/stc.png";
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <div className="flex items-center justify-center pt-5">
         <div className="container max-w-4xl p-3">
           <div className="mb-6 flex items-center justify-between">

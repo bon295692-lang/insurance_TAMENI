@@ -90,7 +90,7 @@ export function AccountPage() {
   const action = primaryAction();
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <section className="bg-primary-800 py-10 text-white">
         <div className="container mx-auto px-4">
           <p className="mb-2 text-sm text-primary-100">منصة تأميني</p>

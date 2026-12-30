@@ -48,7 +48,7 @@ export function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen bg-primary-800 text-primary-50" dir="rtl">
+    <div className="min-h-screen bg-primary-800 text-primary-50">
       <div className="container mx-auto max-w-2xl px-4 py-6">
         <div className="rounded-2xl bg-primary-400 p-6 shadow-lg">
           <div className="mb-4 flex justify-center">

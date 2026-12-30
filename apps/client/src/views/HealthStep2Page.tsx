@@ -20,7 +20,7 @@ export function HealthStep2Page() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-white text-gray-900" dir="rtl">
+    <div className="min-h-screen bg-white text-gray-900">
       <div className="mx-auto max-w-md px-4 pb-10">
         <div className="mt-10 flex flex-col items-center rounded-2xl border border-gray-100 bg-gradient-to-b from-sky-50 to-white p-8 text-center shadow-md">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-primary">

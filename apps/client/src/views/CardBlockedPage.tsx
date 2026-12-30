@@ -11,7 +11,7 @@ export function CardBlockedPage() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <main className="container max-w-4xl p-4">
         <div className="rounded-lg bg-white p-6 text-center shadow-lg">
           <h2 className="mb-2 text-xl font-bold">تم رفض طريقة الدفع</h2>

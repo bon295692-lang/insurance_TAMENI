@@ -14,7 +14,7 @@ export function MotorProductPage() {
   }, [sendPageNavigation]);
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <section className="mobile-hero relative overflow-hidden py-14 text-white">
         <div className="absolute inset-0 bg-primary-800/70" />
         <div className="container relative z-10 mx-auto px-4 text-center">
@@ -108,7 +108,7 @@ export function HealthProductPage() {
   const minPrice = Math.min(...HEALTH_QUOTES.map((quote) => quote.totalWithoutVat * (1 + quote.vatRate)));
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <section className="mobile-hero2 relative overflow-hidden py-14 text-white">
         <div className="absolute inset-0 bg-primary-800/70" />
         <div className="container relative z-10 mx-auto px-4 text-center">

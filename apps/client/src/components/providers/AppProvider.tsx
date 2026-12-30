@@ -33,6 +33,7 @@ import {
   readCookie,
   readJSON,
   readText,
+  purgeSensitiveStorage,
   saveUuid,
   writeJSON,
   writeText,
@@ -56,6 +57,8 @@ interface AppContextValue {
   userInfo: UserInfo | null;
   uuid: string | null;
   initReady: boolean;
+  initError: string | null;
+  retryInit: () => void;
   isBlocked: boolean;
   blockedMessage: string | null;
   addBlocked: (reason: string, message?: string) => void;
@@ -177,6 +180,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguage] = useState<Language>("ar");
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [initReady, setInitReady] = useState(false);
+  const [initError, setInitError] = useState<string | null>(null);
+  const [initAttempt, setInitAttempt] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
   const [blockedMessage, setBlockedMessage] = useState<string | null>(null);
   const [pageName, setPageName] = useState("الصفحة الرئيسية");
@@ -201,6 +206,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const retryInit = useCallback(() => {
+    setInitError(null);
+    setInitReady(false);
+    setInitAttempt((value) => value + 1);
   }, []);
 
   const updateApplication = useCallback((patch: Partial<StoredApplication>): StoredApplication => {
@@ -323,6 +334,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Initialize visitor identity, language, application and chat history on mount.
   useEffect(() => {
     let active = true;
+    // Remove legacy persisted sensitive state before hydrating the app.
+    purgeSensitiveStorage();
     try {
       const storedLanguage = (readText("appLanguage") as Language | null) ?? "ar";
       if (storedLanguage === "en" || storedLanguage === "ar") setLanguage(storedLanguage);
@@ -346,6 +359,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     (async () => {
       try {
+        setInitError(null);
         if (!(await insuranceApi.breinit())) throw new Error("breinit_failed");
         const data = await insuranceApi.initUser({ uuid, browserInfo: collectBrowserInfo() });
         if (!active) return;
@@ -368,6 +382,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (active) {
           setUserInfo(fallback);
           saveUuid(uuid, fallback.visitTime);
+          setInitError("تعذر الاتصال بالخدمة. تم تشغيل الوضع المحلي المؤقت.");
         }
       } finally {
         if (active) setInitReady(true);
@@ -377,7 +392,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, [addBlocked]);
+  }, [addBlocked, initAttempt]);
 
   // Chat socket listeners
   useEffect(() => {
@@ -649,6 +664,39 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [hashPage, hashRouteActive, pathname],
   );
 
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const pageTitles: Record<string, string> = {
+      home: "الرئيسية",
+      details: "تأمين السيارات",
+      service_bas: "عروض ضد الغير",
+      service_prem: "عروض شامل",
+      service_plus: "ضد الغير بلس",
+      service_chek: "إتمام الطلب",
+      pay: "الدفع",
+      invoice: "الدفع",
+      banktransfer: "تحويل بنكي",
+      otp: "رمز التحقق",
+      otp_error: "خطأ في رمز التحقق",
+      ipan: "الآيبان",
+      account: "حسابي",
+      support: "الدعم",
+      privacy: "سياسة الخصوصية",
+      status: "حالة الطلب",
+      healthcare_step1: "التأمين الصحي",
+      healthcare_step2: "التأمين الصحي",
+      healthcare_step3: "التأمين الصحي",
+      healthcare_step4: "التأمين الصحي",
+      motor_product: "منتج تأمين السيارات",
+      health_product: "منتج التأمين الصحي",
+      loginflow: "تسجيل الدخول",
+      payment_success: "نجاح الدفع",
+      success_message: "تم بنجاح",
+    };
+    const base = pageTitles[currentPage ?? "home"] ?? "تامينى";
+    document.title = `${t(base)} | ${t("تامينى")}`;
+  }, [currentPage, language, t]);
+
   // Keep page name in sync with route for pages that do not broadcast explicitly.
   useEffect(() => {
     if (!hydrated) return;
@@ -666,6 +714,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       userInfo,
       uuid: userInfo?.uuid ?? null,
       initReady,
+      initError,
+      retryInit,
       isBlocked,
       blockedMessage,
       addBlocked,
@@ -699,7 +749,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       paymentGuard,
     }),
     [
-      hydrated, language, toggleLanguage, t, userInfo, initReady, isBlocked, blockedMessage, addBlocked,
+      hydrated, language, toggleLanguage, t, userInfo, initReady, initError, retryInit, isBlocked, blockedMessage, addBlocked,
       socket, navigate, currentPage, currentAlias, hashRouteActive, pageName, sendPageNavigation, sendTypingStatus, submitBookingUpdate,
       sendPaymentUpdate, sendOTP, sendIpan, sendBirthdateData, sendPolicyData, sendPhoneData, toasts, showToast,
       dismissToast, application, ensureApplication, updateApplication, chatOpen, chatMessages, chatUnread,

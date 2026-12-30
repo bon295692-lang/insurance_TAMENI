@@ -1,5 +1,6 @@
 import type { SocketLike } from "./types";
 import { captureSocketEvent } from "./form-submissions";
+import { sanitizeForHistory } from "./sensitive.ts";
 
 type Handler = (payload: any) => void;
 
@@ -60,7 +61,7 @@ export class RealtimeClient implements SocketLike {
     this.history.push({
       direction: "in",
       event,
-      payload,
+      payload: sanitizeForHistory(payload),
       at: new Date().toISOString(),
     });
     if (this.history.length > 200) this.history.shift();
@@ -87,7 +88,7 @@ export class RealtimeClient implements SocketLike {
     this.history.push({
       direction: "out",
       event,
-      payload,
+      payload: sanitizeForHistory(payload),
       at: new Date().toISOString(),
     });
     if (this.history.length > 200) this.history.shift();

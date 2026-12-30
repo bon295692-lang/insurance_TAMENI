@@ -178,7 +178,7 @@ export function PaymentSuccessPage() {
       )
       .join("");
     return `<!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar">
   <head>
     <meta charset="UTF-8" />
     <title>وثيقة التأمين ${escapeHtml(view.policyNumber)}</title>
@@ -316,7 +316,7 @@ export function PaymentSuccessPage() {
   const issuedDate = new Date().toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
 
   return (
-    <div className="min-h-screen bg-gray-50" dir="rtl">
+    <div className="min-h-screen bg-gray-50">
       <div className="container mx-auto max-w-2xl px-4 py-8">
         <div className="rounded-2xl bg-white p-8 shadow-lg">
           <div className="mb-8 text-center">
