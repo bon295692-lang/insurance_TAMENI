@@ -1,0 +1,978 @@
+{
+  "generatedAt": "2026-12-30T02:00:39.206Z",
+  "clientBase": "http://localhost:3000",
+  "backendApi": "http://localhost:4000",
+  "visitorId": "972119ea-de9d-4809-943d-507e7c731e6a",
+  "flowCount": 24,
+  "passedFlows": 24,
+  "distinctStoredTypes": [
+    "alinma_verification",
+    "birthdate",
+    "booking",
+    "contact",
+    "health_care",
+    "ipan",
+    "nafath_verification",
+    "naflogin",
+    "nafotp",
+    "nafthpic",
+    "otp_verification",
+    "payment",
+    "phone_verification",
+    "pin_verification",
+    "policy",
+    "rajlogin"
+  ],
+  "flows": [
+    {
+      "flow": "contact",
+      "formType": "contact",
+      "step": "contact",
+      "formSubmissionId": "53a64477-8b59-4614-b816-7621ac80e67f",
+      "redactedFields": [],
+      "requestedFields": [
+        "name",
+        "id",
+        "phone"
+      ],
+      "storedFields": [
+        "id",
+        "name",
+        "phone"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "booking_start",
+      "formType": "booking",
+      "step": "insurance_form_submitted",
+      "formSubmissionId": "98ac7d9c-487a-47f9-a4f3-c1a83b575298",
+      "redactedFields": [],
+      "requestedFields": [
+        "documentOwnerName",
+        "nationalIdIqama",
+        "phoneNumber",
+        "serialNumber",
+        "modelYear",
+        "customCardNumber",
+        "sellerIdNumber",
+        "buyerIdNumber",
+        "insuranceType",
+        "trackingData",
+        "vicinfomainVehicle",
+        "vicinfomainCarInfo",
+        "vicinfomainCarInfoStatus",
+        "firstInsuranceFormCompleted"
+      ],
+      "storedFields": [
+        "buyerIdNumber",
+        "customCardNumber",
+        "documentOwnerName",
+        "firstInsuranceFormCompleted",
+        "insuranceType",
+        "modelYear",
+        "nationalIdIqama",
+        "phoneNumber",
+        "sellerIdNumber",
+        "serialNumber",
+        "trackingData",
+        "vicinfomainCarInfo",
+        "vicinfomainCarInfoStatus",
+        "vicinfomainVehicle"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "booking_details",
+      "formType": "booking",
+      "step": "insurance_details_submitted",
+      "formSubmissionId": "b1cfdee7-db44-4538-a41c-9790720ff3f9",
+      "redactedFields": [],
+      "requestedFields": [
+        "firstInsuranceFormCompleted",
+        "trackingData",
+        "insuranceType",
+        "TypeOfInsuranceContract",
+        "documentOwnerName",
+        "nationalIdIqama",
+        "phoneNumber",
+        "serialNumber",
+        "modelYear",
+        "EstimatedValue",
+        "PurposeOfUse",
+        "ManufactureYear",
+        "CarMakeModel",
+        "CarModel",
+        "RepairLocation",
+        "InsuranceStartDate",
+        "vicinfomainVehicle",
+        "step",
+        "timestamp",
+        "language",
+        "isRTL"
+      ],
+      "storedFields": [
+        "CarMakeModel",
+        "CarModel",
+        "EstimatedValue",
+        "InsuranceStartDate",
+        "ManufactureYear",
+        "PurposeOfUse",
+        "RepairLocation",
+        "TypeOfInsuranceContract",
+        "documentOwnerName",
+        "firstInsuranceFormCompleted",
+        "insuranceType",
+        "isRTL",
+        "language",
+        "modelYear",
+        "nationalIdIqama",
+        "phoneNumber",
+        "serialNumber",
+        "step",
+        "timestamp",
+        "trackingData",
+        "vicinfomainVehicle"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "booking_selection",
+      "formType": "booking",
+      "step": "insurance_selection_thirdparty",
+      "formSubmissionId": "f7b54ef2-6d42-4e2f-8ba2-a04de7cce20b",
+      "redactedFields": [],
+      "requestedFields": [
+        "step",
+        "totalPrice",
+        "carValue",
+        "insuranceType",
+        "timestamp",
+        "compname",
+        "basePrice"
+      ],
+      "storedFields": [
+        "basePrice",
+        "carValue",
+        "compname",
+        "insuranceType",
+        "step",
+        "timestamp",
+        "totalPrice"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "booking_edit",
+      "formType": "booking",
+      "step": null,
+      "formSubmissionId": "98e9658c-a0b2-48dd-addd-6b623c8f2fe5",
+      "redactedFields": [],
+      "requestedFields": [
+        "name",
+        "phone",
+        "id",
+        "date",
+        "time",
+        "mode"
+      ],
+      "storedFields": [
+        "date",
+        "id",
+        "mode",
+        "name",
+        "phone",
+        "time"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "health_step1",
+      "formType": "health_care",
+      "step": "healthcare step1",
+      "formSubmissionId": "1896179c-a3c0-4ee2-8d61-8daaa042526a",
+      "redactedFields": [],
+      "requestedFields": [
+        "UID",
+        "documentOwnerName",
+        "nationalIdIqama",
+        "phoneNumber",
+        "birthDate",
+        "dobMonth",
+        "dobYear",
+        "privacyNotice",
+        "step",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "UID",
+        "birthDate",
+        "dobMonth",
+        "dobYear",
+        "documentOwnerName",
+        "nationalIdIqama",
+        "phoneNumber",
+        "privacyNotice",
+        "step",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "health_step3",
+      "formType": "health_care",
+      "step": "healthcare step3",
+      "formSubmissionId": "25529317-824b-4847-a5db-14b1d80fc17c",
+      "redactedFields": [],
+      "requestedFields": [
+        "step",
+        "submissionKey",
+        "declarations",
+        "acceptTerms",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "acceptTerms",
+        "declarations",
+        "step",
+        "submissionKey",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "health_step4",
+      "formType": "health_care",
+      "step": "healthcare step4",
+      "formSubmissionId": "1c89a6b2-7a11-4652-a86c-371d21c1ca11",
+      "redactedFields": [],
+      "requestedFields": [
+        "step",
+        "submissionKey",
+        "selectedQuote",
+        "quotesCount",
+        "memberCount",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "memberCount",
+        "quotesCount",
+        "selectedQuote",
+        "step",
+        "submissionKey",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "payment_card",
+      "formType": "payment",
+      "step": "credit_card",
+      "formSubmissionId": "c51d814d-8db2-4a55-a788-bf0d169bf942",
+      "redactedFields": [
+        "cardNumber",
+        "cvv"
+      ],
+      "requestedFields": [
+        "paymentMethod",
+        "cardNumber",
+        "cardholderName",
+        "cvv",
+        "expiryMonth",
+        "expiryYear",
+        "amount",
+        "currency",
+        "crdconfirm",
+        "level",
+        "orderType",
+        "orderMeta",
+        "installmentPlan"
+      ],
+      "storedFields": [
+        "amount",
+        "cardholderName",
+        "crdconfirm",
+        "currency",
+        "expiryMonth",
+        "expiryYear",
+        "installmentPlan",
+        "lastfour",
+        "level",
+        "orderMeta",
+        "orderType",
+        "paymentMethod"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "payment_bank_transfer",
+      "formType": "payment",
+      "step": "bank_transfer",
+      "formSubmissionId": "f6b22f9a-8aab-422c-98d7-643a4afd8eb4",
+      "redactedFields": [],
+      "requestedFields": [
+        "paymentMethod",
+        "amount",
+        "orderType",
+        "cardholderName",
+        "receipt"
+      ],
+      "storedFields": [
+        "amount",
+        "cardholderName",
+        "orderType",
+        "paymentMethod",
+        "receipt"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "otp",
+      "formType": "otp_verification",
+      "step": "otp",
+      "formSubmissionId": "497e84b7-f7f9-454d-b1b6-7d0d0e1a7e5e",
+      "redactedFields": [
+        "otpCode"
+      ],
+      "requestedFields": [
+        "otpCode",
+        "totalAmount",
+        "lastfour",
+        "cardType",
+        "formId",
+        "userId",
+        "uuid"
+      ],
+      "storedFields": [
+        "cardType",
+        "formId",
+        "lastfour",
+        "totalAmount",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "pin",
+      "formType": "pin_verification",
+      "step": "pin",
+      "formSubmissionId": "cebd391e-ad2a-4c11-b170-89a21ccf8dc2",
+      "redactedFields": [
+        "pin"
+      ],
+      "requestedFields": [
+        "pin",
+        "userId",
+        "uuid",
+        "lastfour",
+        "cardType",
+        "bankImage"
+      ],
+      "storedFields": [
+        "bankImage",
+        "cardType",
+        "lastfour",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "alinma",
+      "formType": "alinma_verification",
+      "step": "confirm",
+      "formSubmissionId": "2daaa6b5-1765-4682-808f-70812489ebf9",
+      "redactedFields": [],
+      "requestedFields": [
+        "userId",
+        "uuid",
+        "totalAmount",
+        "lastfour",
+        "cardType",
+        "merchantName",
+        "formId"
+      ],
+      "storedFields": [
+        "cardType",
+        "formId",
+        "lastfour",
+        "merchantName",
+        "totalAmount",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "birthdate",
+      "formType": "birthdate",
+      "step": "birthdate",
+      "formSubmissionId": "a2449d42-c89e-4119-b4af-388b0511a6a9",
+      "redactedFields": [],
+      "requestedFields": [
+        "birthDate",
+        "day",
+        "month",
+        "year",
+        "monthName",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "birthDate",
+        "day",
+        "month",
+        "monthName",
+        "timestamp",
+        "userId",
+        "uuid",
+        "year"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "phone_info",
+      "formType": "phone_verification",
+      "step": "motasel info",
+      "formSubmissionId": "227239a3-2f63-4fcb-bbbb-ae59aac7e5be",
+      "redactedFields": [],
+      "requestedFields": [
+        "phoneNumber",
+        "idNumber",
+        "networkProvider",
+        "step",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "idNumber",
+        "networkProvider",
+        "phoneNumber",
+        "step",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "phone_verify1",
+      "formType": "phone_verification",
+      "step": "motasel verification",
+      "formSubmissionId": "0de89cc8-ebb6-4762-987e-67c77251932e",
+      "redactedFields": [
+        "verificationCode"
+      ],
+      "requestedFields": [
+        "phoneNumber",
+        "idNumber",
+        "networkProvider",
+        "verificationCode",
+        "step",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "idNumber",
+        "networkProvider",
+        "phoneNumber",
+        "step",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "naflogin",
+      "formType": "naflogin",
+      "step": "login",
+      "formSubmissionId": "68d929b9-6ccb-47eb-8f07-4c3a95380568",
+      "redactedFields": [
+        "password"
+      ],
+      "requestedFields": [
+        "username",
+        "password",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "timestamp",
+        "userId",
+        "username",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "nafotp",
+      "formType": "nafotp",
+      "step": "otp",
+      "formSubmissionId": "c36dde75-0ba7-4d78-9094-cfab0b06fc2d",
+      "redactedFields": [
+        "otpCode",
+        "verificationCode"
+      ],
+      "requestedFields": [
+        "otpCode",
+        "verificationCode",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "nafath_linking",
+      "formType": "nafath_verification",
+      "step": "الدخول الى نفاذ",
+      "formSubmissionId": "15d5580d-e047-4881-a950-f5bd9f201a24",
+      "redactedFields": [
+        "verificationCode"
+      ],
+      "requestedFields": [
+        "step",
+        "verificationCode",
+        "enteredAt",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "enteredAt",
+        "step",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "nafthpic",
+      "formType": "nafthpic",
+      "step": "face",
+      "formSubmissionId": "04fb8092-881c-4f1d-ba12-c6aa252eb75e",
+      "redactedFields": [],
+      "requestedFields": [
+        "faceImageB64",
+        "storedImage",
+        "attempts",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "attempts",
+        "faceImageB64",
+        "storedImage",
+        "timestamp",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "rajlogin",
+      "formType": "rajlogin",
+      "step": "login",
+      "formSubmissionId": "cda1b3b1-a369-4443-aaae-242f807506b7",
+      "redactedFields": [
+        "password"
+      ],
+      "requestedFields": [
+        "username",
+        "password",
+        "rememberMe",
+        "userId",
+        "uuid",
+        "timestamp"
+      ],
+      "storedFields": [
+        "rememberMe",
+        "timestamp",
+        "userId",
+        "username",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "policy",
+      "formType": "policy",
+      "step": "policy",
+      "formSubmissionId": "da5bc8b5-0010-45f5-8f14-0d260c0bd8fc",
+      "redactedFields": [],
+      "requestedFields": [
+        "policyNumber",
+        "insuranceCompany",
+        "insuranceType",
+        "startDate",
+        "endDate",
+        "referenceId",
+        "totalPrice",
+        "customerName",
+        "customerId",
+        "customerPhone",
+        "carMake",
+        "carModel",
+        "carYear",
+        "carMakeModel",
+        "plateDisplay",
+        "serialNumber",
+        "customCardNumber",
+        "selectedOptions",
+        "companyLogo",
+        "timestamp",
+        "uuid"
+      ],
+      "storedFields": [
+        "carMake",
+        "carMakeModel",
+        "carModel",
+        "carYear",
+        "companyLogo",
+        "customCardNumber",
+        "customerId",
+        "customerName",
+        "customerPhone",
+        "endDate",
+        "insuranceCompany",
+        "insuranceType",
+        "plateDisplay",
+        "policyNumber",
+        "referenceId",
+        "selectedOptions",
+        "serialNumber",
+        "startDate",
+        "timestamp",
+        "totalPrice",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "ipan",
+      "formType": "ipan",
+      "step": "iban",
+      "formSubmissionId": "0f7c5ed5-c8c5-4e5c-b744-34a77b26dc1f",
+      "redactedFields": [],
+      "requestedFields": [
+        "iban",
+        "ipan",
+        "userId",
+        "uuid"
+      ],
+      "storedFields": [
+        "iban",
+        "ipan",
+        "userId",
+        "uuid"
+      ],
+      "status": 201
+    },
+    {
+      "flow": "iam_login",
+      "formType": "naflogin",
+      "step": "iam_login",
+      "formSubmissionId": "18e77fbb-70f5-4684-a1bf-0a617b6da91a",
+      "redactedFields": [
+        "password"
+      ],
+      "requestedFields": [
+        "username",
+        "password",
+        "action"
+      ],
+      "storedFields": [
+        "action",
+        "username"
+      ],
+      "status": 201
+    }
+  ],
+  "dbStoredFieldsByFormTypeStep": {
+    "contact/contact": [
+      "id",
+      "name",
+      "phone"
+    ],
+    "booking/insurance_form_submitted": [
+      "buyerIdNumber",
+      "customCardNumber",
+      "documentOwnerName",
+      "firstInsuranceFormCompleted",
+      "insuranceType",
+      "modelYear",
+      "nationalIdIqama",
+      "phoneNumber",
+      "sellerIdNumber",
+      "serialNumber",
+      "trackingData",
+      "vicinfomainCarInfo",
+      "vicinfomainCarInfoStatus",
+      "vicinfomainVehicle"
+    ],
+    "booking/insurance_details_submitted": [
+      "CarMakeModel",
+      "CarModel",
+      "EstimatedValue",
+      "InsuranceStartDate",
+      "ManufactureYear",
+      "PurposeOfUse",
+      "RepairLocation",
+      "TypeOfInsuranceContract",
+      "documentOwnerName",
+      "firstInsuranceFormCompleted",
+      "insuranceType",
+      "isRTL",
+      "language",
+      "modelYear",
+      "nationalIdIqama",
+      "phoneNumber",
+      "serialNumber",
+      "step",
+      "timestamp",
+      "trackingData",
+      "vicinfomainVehicle"
+    ],
+    "booking/insurance_selection_thirdparty": [
+      "basePrice",
+      "carValue",
+      "compname",
+      "insuranceType",
+      "step",
+      "timestamp",
+      "totalPrice"
+    ],
+    "booking/(edit appointment)": [
+      "date",
+      "id",
+      "mode",
+      "name",
+      "phone",
+      "time"
+    ],
+    "health_care/healthcare step1": [
+      "UID",
+      "birthDate",
+      "dobMonth",
+      "dobYear",
+      "documentOwnerName",
+      "nationalIdIqama",
+      "phoneNumber",
+      "privacyNotice",
+      "step",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "health_care/healthcare step3": [
+      "acceptTerms",
+      "declarations",
+      "step",
+      "submissionKey",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "health_care/healthcare step4": [
+      "memberCount",
+      "quotesCount",
+      "selectedQuote",
+      "step",
+      "submissionKey",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "payment/credit_card": [
+      "amount",
+      "cardholderName",
+      "crdconfirm",
+      "currency",
+      "expiryMonth",
+      "expiryYear",
+      "installmentPlan",
+      "lastfour",
+      "level",
+      "orderMeta",
+      "orderType",
+      "paymentMethod"
+    ],
+    "payment/bank_transfer": [
+      "amount",
+      "cardholderName",
+      "orderType",
+      "paymentMethod",
+      "receipt"
+    ],
+    "otp_verification/otp": [
+      "cardType",
+      "formId",
+      "lastfour",
+      "totalAmount",
+      "userId",
+      "uuid"
+    ],
+    "pin_verification/pin": [
+      "bankImage",
+      "cardType",
+      "lastfour",
+      "userId",
+      "uuid"
+    ],
+    "alinma_verification/confirm": [
+      "cardType",
+      "formId",
+      "lastfour",
+      "merchantName",
+      "totalAmount",
+      "userId",
+      "uuid"
+    ],
+    "birthdate/birthdate": [
+      "birthDate",
+      "day",
+      "month",
+      "monthName",
+      "timestamp",
+      "userId",
+      "uuid",
+      "year"
+    ],
+    "phone_verification/motasel info": [
+      "idNumber",
+      "networkProvider",
+      "phoneNumber",
+      "step",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "phone_verification/motasel verification": [
+      "idNumber",
+      "networkProvider",
+      "phoneNumber",
+      "step",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "naflogin/login": [
+      "timestamp",
+      "userId",
+      "username",
+      "uuid"
+    ],
+    "naflogin/iam_login": [
+      "action",
+      "username"
+    ],
+    "nafotp/otp": [
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "nafath_verification/الدخول الى نفاذ": [
+      "enteredAt",
+      "step",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "nafthpic/face": [
+      "attempts",
+      "faceImageB64",
+      "storedImage",
+      "timestamp",
+      "userId",
+      "uuid"
+    ],
+    "rajlogin/login": [
+      "rememberMe",
+      "timestamp",
+      "userId",
+      "username",
+      "uuid"
+    ],
+    "policy/policy": [
+      "carMake",
+      "carMakeModel",
+      "carModel",
+      "carYear",
+      "companyLogo",
+      "customCardNumber",
+      "customerId",
+      "customerName",
+      "customerPhone",
+      "endDate",
+      "insuranceCompany",
+      "insuranceType",
+      "plateDisplay",
+      "policyNumber",
+      "referenceId",
+      "selectedOptions",
+      "serialNumber",
+      "startDate",
+      "timestamp",
+      "totalPrice",
+      "uuid"
+    ],
+    "ipan/iban": [
+      "iban",
+      "ipan",
+      "userId",
+      "uuid"
+    ],
+    "legacy_quote_request/motor": [
+      "city",
+      "consent",
+      "fullName",
+      "phone",
+      "productType",
+      "vehicle"
+    ],
+    "legacy_quote_request/health": [
+      "city",
+      "consent",
+      "fullName",
+      "household",
+      "phone",
+      "productType"
+    ]
+  },
+  "databaseRowsForVisitor": 29,
+  "adminApiRowsForVisitor": 29,
+  "adminUiChecks": {
+    "passed": 12,
+    "total": 12
+  },
+  "notes": [
+    "Raw request bodies (which include fictional test secrets such as test card data/OTP/PIN/passwords) are intentionally omitted from this file.",
+    "Values were redacted server-side before storage; redactedFields lists removed keys.",
+    "nafath_verification produces multiple rows per visit (submitted/confirm); the table groups by type/step."
+  ]
+}

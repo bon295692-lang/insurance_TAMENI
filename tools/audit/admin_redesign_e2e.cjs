@@ -309,7 +309,13 @@ const routes = ['/dashboard','/visitors','/forms','/leads','/leads/lead-1a2b3c4d
   await page.locator('.visitor-item').first().click();
   await page.waitForTimeout(300);
   const formModal = page.getByRole('dialog');
-  check('form detail modal shows JSON', await formModal.isVisible() && (await formModal.locator('pre').innerText()).includes('أحمد العتيبي'));
+  check(
+    'form detail modal shows dynamic data card',
+    (await formModal.isVisible()) &&
+      (await formModal.locator('[data-form-card]').count()) === 1 &&
+      (await formModal.innerText()).includes('أحمد العتيبي') &&
+      (await formModal.innerText()).includes('الاسم الكامل')
+  );
   await formModal.locator('button[aria-label="إغلاق"]').click();
   // payments blocked cards
   await page.goto(`${BASE}/payments`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500);
