@@ -3,6 +3,8 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
+import { FormDataCard } from "../components/FormDataCard";
+import type { AdminFormRecord } from "../lib/formSchemas";
 import { Alert, EmptyState, ui } from "../components/AdminUI";
 import {
   BookmarkIcon, CheckBubbleIcon, ChatIcon, CloseIcon, EyeOffIcon, PinIcon, RefreshIcon,
@@ -30,7 +32,7 @@ type VisitorItem = {
   currentPage: string;
   statusNote: string;
 };
-type VisitorForm = { id: string; title: string; step: string; createdAt: string; status: string; formData?: unknown };
+type VisitorForm = AdminFormRecord & { id: string; title?: string; step?: string; createdAt?: string; status?: string };
 type VisitorsResponse = { items: VisitorItem[] };
 
 const statusLabels: Record<string, string> = { active: "نشط", blocked: "محظور", archived: "مؤرشف" };
@@ -456,17 +458,9 @@ export function VisitorsPage() {
                     <div className="empty-state">لا توجد نماذج مقدمة من هذا المستخدم</div>
                   </div>
                 ) : (
-                  <div className="border border-gray-200 rounded-md overflow-hidden">
+                  <div className="visitor-form-cards">
                     {selectedForms.map((form) => (
-                      <div key={form.id} className="border-b border-gray-200 last:border-0 p-3">
-                        <div className="flex items-center justify-between gap-2 flex-wrap">
-                          <div className="font-semibold text-gray-900 text-sm">{form.title}</div>
-                          <div className="text-xs text-gray-500">{form.step} · {formatDateTime(form.createdAt)}</div>
-                        </div>
-                        {form.formData ? (
-                          <pre className="ui-json mt-2">{JSON.stringify(form.formData, null, 2)}</pre>
-                        ) : null}
-                      </div>
+                      <FormDataCard key={form.id} record={form} />
                     ))}
                   </div>
                 )}

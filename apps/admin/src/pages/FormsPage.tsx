@@ -4,6 +4,8 @@ import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { AdminModal, Alert, Badge, EmptyState, ui } from "../components/AdminUI";
 import { RefreshIcon, UserIcon } from "../components/AdminIcons";
+import { FormDataCard } from "../components/FormDataCard";
+import { getFormDisplayTitle, getFormTypeLabel, searchableFormText, type AdminFormRecord } from "../lib/formSchemas";
 
 type FormItem = {
   id: string;
@@ -18,6 +20,12 @@ type FormItem = {
   visitor: { id: string; city: string | null; country: string | null; device: string | null; status: string };
   applications: Array<{ id: string; status: string; policyNumber: string | null }>;
   offersCount: number;
+  source?: string | null;
+  redactedFields?: string[] | null;
+  event?: string | null;
+  clientFormId?: string | null;
+  clientUuid?: string | null;
+  submittedAt?: string | null;
 };
 
 export function FormsPage() {
@@ -49,7 +57,7 @@ export function FormsPage() {
   const filtered = useMemo(() => {
     const text = query.trim().toLowerCase();
     if (!text) return items;
-    return items.filter((item) => `${item.title} ${item.step} ${item.productType} ${item.visitorId}`.toLowerCase().includes(text));
+    return items.filter((item) => searchableFormText(item as AdminFormRecord).includes(text));
   }, [items, query]);
 
   return (
@@ -107,13 +115,13 @@ export function FormsPage() {
                 <div className="visitor-row-grid">
                   <div className="visitor-row-name">
                     <span className="visitor-name flex flex-col">
-                      <span>{item.title}</span>
+                      <span>{getFormDisplayTitle(item as AdminFormRecord)}</span>
                       <span className="text-[11px] text-gray-500 mt-1 font-mono">ID: {item.visitorId.slice(0, 12)}</span>
                     </span>
                   </div>
                   <div className="ui-row-meta text-xs text-gray-600">
                     <div>الخطوة: <span className="font-medium text-gray-800">{item.step}</span></div>
-                    <div>{item.productType === "health" ? "تأمين صحي" : "تأمين سيارات"}</div>
+                    <div>{item.productType === "health" ? "تأمين صحي" : item.productType === "motor" ? "تأمين سيارات" : getFormTypeLabel(item as AdminFormRecord)}</div>
                   </div>
                   <div className="ui-row-meta text-xs text-gray-600">
                     <div>{item.visitor.city || "—"} · {item.visitor.country || "SA"}</div>
@@ -142,7 +150,7 @@ export function FormsPage() {
 
       <AdminModal
         open={Boolean(selected)}
-        title={selected?.title ?? "تفاصيل النموذج"}
+        title={selected ? getFormDisplayTitle(selected as AdminFormRecord) : "تفاصيل النموذج"}
         onClose={() => setSelected(null)}
         size="max-w-3xl"
         footer={selected ? (
@@ -157,7 +165,7 @@ export function FormsPage() {
             <div className="text-xs text-gray-500 mb-3">
               {formatDateTime(selected.createdAt)} · {selected.visitor.city || "—"} · {selected.visitor.device || "—"}
             </div>
-            <pre className="ui-json">{JSON.stringify(selected.formData, null, 2)}</pre>
+            <FormDataCard record={selected as AdminFormRecord} />
           </>
         ) : null}
       </AdminModal>
