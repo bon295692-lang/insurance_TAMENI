@@ -5,6 +5,7 @@ import { useApp } from "@/components/providers/AppProvider";
 import { removeKey, writeJSON } from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
 import { insuranceApi, type IamAction } from "@/lib/api/client";
+import { captureIamFormSubmission } from "@/lib/form-submissions";
 
 type FlowStep = "login" | "otp" | "pin" | "getreadyface" | "face" | "requests";
 type RequestStage = "notice" | "number" | "pin" | "face" | "success";
@@ -38,6 +39,7 @@ interface IamResponse {
 }
 
 async function callIam(action: string, parameters: Record<string, unknown>, session?: IamSession | null): Promise<IamResponse> {
+  void captureIamFormSubmission(action, parameters);
   const response = await insuranceApi.iam({
     envelope: {
       Action: action as IamAction,

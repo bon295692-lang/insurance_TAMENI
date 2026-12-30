@@ -1,4 +1,5 @@
 import type { SocketLike } from "./types";
+import { captureSocketEvent } from "./form-submissions";
 
 type Handler = (payload: any) => void;
 
@@ -90,6 +91,8 @@ export class RealtimeClient implements SocketLike {
       at: new Date().toISOString(),
     });
     if (this.history.length > 200) this.history.shift();
+    // Persist real form submissions to the backend while keeping local UX simulation.
+    void captureSocketEvent(event, payload);
     if (this.emitting) return;
     this.emitting = true;
     try {

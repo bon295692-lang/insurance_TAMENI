@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { ChatIcon, CloseIcon } from "@/components/ui/Icons";
+import { submitContactForm } from "@/lib/form-submissions";
 
 export function ChatWidget() {
   const {
@@ -46,6 +47,11 @@ export function ChatWidget() {
     window.setTimeout(() => {
       setContactSending(false);
       setContactSent(true);
+      void submitContactForm({
+        name: fullName.trim(),
+        id: digitsId,
+        phone: digitsPhone,
+      });
       sendChatMessage(`الاسم: ${fullName.trim()}\nالهوية: ${digitsId}\nالجوال: ${digitsPhone}`);
     }, 350);
   };

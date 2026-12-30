@@ -9,6 +9,7 @@ import type { MotorAppData, VehicleInfo } from "@/lib/types";
 import type { AliasKey } from "@/lib/routes";
 import { RefreshCwIcon } from "@/components/ui/LucideIcons";
 import { insuranceApi } from "@/lib/api/client";
+import { captureFormSubmission } from "@/lib/form-submissions";
 
 type InsuranceKind = "new" | "transfer" | "customcard";
 
@@ -344,6 +345,14 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
         firstInsuranceFormCompleted: true,
       };
       saveMotorAppData(data);
+      void captureFormSubmission({
+        formType: "booking",
+        step: "insurance_form_submitted",
+        event: "booking:update",
+        formId: `start-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        submittedAt: new Date().toISOString(),
+        formData: data as unknown as Record<string, unknown>,
+      });
       writeText(STORAGE_KEYS.lastPage, "/");
       showToast("تم حفظ البيانات الأساسية بنجاح", "success");
       navigate("details");
