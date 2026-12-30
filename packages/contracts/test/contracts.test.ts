@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { QuoteRequestInputSchema, RealtimeEnvelopeSchema } from "../src/index.js";
+import { FormSubmissionInputSchema, FormSubmissionResponseSchema, QuoteRequestInputSchema, RealtimeEnvelopeSchema } from "../src/index.js";
 
 const validMotorQuote = {
   productType: "motor",
@@ -33,6 +33,63 @@ describe("shared contracts", () => {
       type: "notification:new",
       ts: "2026-12-27T20:00:00.000Z",
       payload: { title: "hello" }
+    });
+    expect(result.success).toBe(true);
+  });
+
+  it("accepts a generic form submission envelope with preserved extra fields", () => {
+    const result = FormSubmissionInputSchema.safeParse({
+      formType: "payment",
+      step: "credit_card",
+      event: "payment:update",
+      formId: "form-1",
+      clientUuid: "client-1",
+      submittedAt: "2026-12-30T00:00:00.000Z",
+      formData: {
+        paymentMethod: "credit_card",
+        amount: 499,
+        customNested: { futureField: true }
+      }
+    });
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.formData.customNested).toEqual({ futureField: true });
+    }
+  });
+
+  it("rejects invalid form submission envelopes and non-object formData", () => {
+    expect(
+      FormSubmissionInputSchema.safeParse({
+        formType: "bad type!",
+        formData: {}
+      }).success
+    ).toBe(false);
+    expect(
+      FormSubmissionInputSchema.safeParse({
+        formType: "payment",
+        formData: ["not", "an", "object"]
+      }).success
+    ).toBe(false);
+    expect(
+      FormSubmissionInputSchema.safeParse({
+        formType: "payment",
+        formData: {},
+        unexpectedTopLevel: true
+      }).success
+    ).toBe(false);
+  });
+
+  it("validates the form submission response contract", () => {
+    const result = FormSubmissionResponseSchema.safeParse({
+      formSubmission: {
+        id: "11111111-1111-4111-8111-111111111111",
+        visitorId: "22222222-2222-4222-8222-222222222222",
+        formType: "payment",
+        step: "credit_card",
+        createdAt: "2026-12-30T00:00:00.000Z",
+        submittedAt: null,
+        redactedFields: ["cardNumber", "cvv"]
+      }
     });
     expect(result.success).toBe(true);
   });

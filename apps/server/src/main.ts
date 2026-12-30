@@ -11,6 +11,7 @@ import { AppModule } from "./app.module";
 async function bootstrap(): Promise<void> {
   const adapter = new FastifyAdapter({
     trustProxy: true,
+    bodyLimit: 10 * 1024 * 1024,
     logger: {
       level: env.LOG_LEVEL,
       redact: ["req.headers.cookie", "req.headers.authorization", "res.headers['set-cookie']"]

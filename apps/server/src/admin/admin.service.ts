@@ -5,6 +5,7 @@ import { Prisma, QuoteRequestStatus } from "@prisma/client";
 import { randomBytes } from "node:crypto";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
+import { deriveProductType, extractProfileFields, titleForFormSubmission } from "../forms/normalization";
 import { sha256 } from "./admin.auth.guard";
 import { hashPassword, verifyPassword } from "./password";
 import { verifyTotp } from "./totp";
@@ -347,15 +348,22 @@ export class AdminService {
             }
           }
         },
-        _count: { select: { quoteRequests: true, chatThreads: true } }
+        formSubmissions: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { id: true, formType: true, step: true, formData: true, createdAt: true, clientUuid: true }
+        },
+        _count: { select: { quoteRequests: true, formSubmissions: true, chatThreads: true } }
       }
     });
     const items = rows.map((visitor) => {
       const payments = visitor.quoteRequests.flatMap((request) => request.applications.flatMap((application) => application.payments));
       const latestPayment = payments[0] ?? null;
       const latestRequest = visitor.quoteRequests[0] ?? null;
+      const latestSubmission = visitor.formSubmissions[0] ?? null;
       const input = (latestRequest?.inputJson ?? {}) as Record<string, unknown>;
-      const profile = (input.vicinfomainCarInfo ?? input) as Record<string, unknown>;
+      const profile = extractProfileFields(latestSubmission?.formData ?? input);
+      const quoteProfile = extractProfileFields(input);
       return {
         id: visitor.id,
         createdAt: visitor.createdAt.toISOString(),
@@ -366,7 +374,7 @@ export class AdminService {
         device: visitor.device,
         status: visitor.status,
         hasSession: visitor.sessions.length > 0 && !visitor.sessions[0]?.revokedAt,
-        formsCount: visitor._count.quoteRequests,
+        formsCount: visitor._count.quoteRequests + visitor._count.formSubmissions,
         chatsCount: visitor._count.chatThreads,
         hasPaymentCard: Boolean(latestPayment?.last4),
         card: latestPayment
@@ -378,12 +386,14 @@ export class AdminService {
               createdAt: latestPayment.createdAt.toISOString()
             }
           : null,
-        name: String(profile.documentOwnerName ?? input.name ?? ""),
-        phone: String(profile.phoneNumber ?? input.phoneNumber ?? ""),
-        nationalId: String(profile.nationalIdIqama ?? input.nationalIdIqama ?? ""),
-        productType: latestRequest?.productType ?? null,
-        currentPage: String(input.page ?? input.currentPage ?? ""),
-        statusNote: String(input.statusNote ?? "")
+        name: profile.name || quoteProfile.name,
+        phone: profile.phone || quoteProfile.phone,
+        nationalId: profile.nationalId || quoteProfile.nationalId,
+        productType: latestSubmission
+          ? deriveProductType(latestSubmission.formType, latestSubmission.formData) || latestRequest?.productType || null
+          : latestRequest?.productType ?? null,
+        currentPage: profile.currentPage || quoteProfile.currentPage,
+        statusNote: profile.statusNote || quoteProfile.statusNote
       };
     });
     return { items };
@@ -445,7 +455,28 @@ export class AdminService {
         _count: { select: { offers: true } }
       }
     });
-    return rows.map((row) => ({
+    const submissions = await this.prisma.formSubmission.findMany({
+      where: {
+        ...(input.visitorId ? { visitorId: input.visitorId } : {}),
+        ...(query
+          ? {
+              OR: [
+                { id: { contains: query, mode: "insensitive" as const } },
+                { formType: { contains: query, mode: "insensitive" as const } },
+                { step: { contains: query, mode: "insensitive" as const } },
+                { visitorId: { contains: query, mode: "insensitive" as const } },
+                { clientUuid: { contains: query, mode: "insensitive" as const } }
+              ]
+            }
+          : {})
+      },
+      take,
+      orderBy: { createdAt: "desc" },
+      include: {
+        visitor: { select: { id: true, city: true, country: true, device: true, status: true } }
+      }
+    });
+    const legacyForms = rows.map((row) => ({
       id: row.id,
       visitorId: row.visitorId,
       formType: row.productType === "health" ? "health_care" : "motor",
@@ -457,8 +488,39 @@ export class AdminService {
       formData: row.inputJson,
       visitor: row.visitor,
       applications: row.applications,
-      offersCount: row._count.offers
+      offersCount: row._count.offers,
+      source: "quote_request",
+      redactedFields: [] as string[],
+      event: null,
+      clientFormId: null,
+      clientUuid: null,
+      submittedAt: null
     }));
+    const submittedForms = submissions.map((row) => ({
+      id: row.id,
+      visitorId: row.visitorId,
+      formType: row.formType,
+      title: titleForFormSubmission(row.formType, row.step, row.formData),
+      step: row.step ?? "",
+      productType: deriveProductType(row.formType, row.formData),
+      status: "submitted",
+      createdAt: row.createdAt.toISOString(),
+      formData: row.formData,
+      visitor: row.visitor,
+      applications: [],
+      offersCount: 0,
+      source: "form_submission",
+      redactedFields: Array.isArray(row.redactedFields)
+        ? row.redactedFields.filter((item): item is string => typeof item === "string")
+        : [],
+      event: row.event,
+      clientFormId: row.clientFormId,
+      clientUuid: row.clientUuid,
+      submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null
+    }));
+    return [...legacyForms, ...submittedForms]
+      .sort((left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt))
+      .slice(0, take);
   }
 
   async listArchivedVisitors(query?: string) {

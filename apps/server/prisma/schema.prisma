@@ -62,7 +62,31 @@ model Visitor {
   status        String         @default("active")
   sessions      VisitorSession[]
   quoteRequests QuoteRequest[]
+  formSubmissions FormSubmission[]
   chatThreads   ChatThread[]
+}
+
+model FormSubmission {
+  id             String    @id @default(uuid())
+  visitorId      String
+  formType       String
+  step           String?
+  formData       Json
+  redactedFields Json?
+  source         String    @default("client")
+  event          String?
+  clientFormId   String?
+  clientUuid     String?
+  submittedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  visitor        Visitor   @relation(fields: [visitorId], references: [id], onDelete: Restrict)
+
+  @@unique([visitorId, clientFormId])
+  @@index([visitorId])
+  @@index([clientUuid])
+  @@index([formType])
+  @@index([createdAt])
 }
 
 model VisitorSession {
