@@ -87,7 +87,7 @@ def main() -> None:
         lines.append(
             f"| {slot} | {s['export_count']} | {clean(', '.join(idx_sample[:5]))}, … | "
             f"{clean(', '.join(s['exports'][:5]))}, … | Captured-value keys retained (36); index sample NOT merged. "
-            f"Archived snapshots differ (different salted path table); exact reason Inferred; both raw sources preserved. |"
+            f"Archived snapshots differ; cause Unknown (not proven); both raw sources preserved. |"
         )
     lines.append("")
     lines.append("## Appendix C — Undefined slots (34)")
@@ -119,13 +119,11 @@ def main() -> None:
 
     appendix = "\n".join(lines)
     doc = DOC.read_text()
-    begin = "<!-- BEGIN APPENDIX A -->"
-    end = "<!-- END APPENDIX A -->"
-    if begin not in doc or end not in doc:
-        raise SystemExit("Appendix markers missing in runtime-module-inventory.md")
-    start = doc.index(begin)
-    stop = doc.index(end) + len(end)
-    doc = doc[:start] + appendix + doc[stop:]
+    marker = "## Appendix A — Full 971-slot registry"
+    if marker not in doc:
+        raise SystemExit("Appendix A heading missing in runtime-module-inventory.md")
+    start = doc.index(marker)
+    doc = doc[:start] + appendix
     DOC.write_text(doc)
     print(f"Appended {len(slots)} rows; doc bytes={len(doc.encode())}")
 

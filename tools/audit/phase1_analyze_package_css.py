@@ -176,6 +176,7 @@ def parse_css(path: Path):
         "media_query_occurrences": len(media_all),
         "keyframes": sorted(set(keyframes)),
         "keyframes_occurrences": len(keyframes),
+        "keyframe_duplicate_names": {k: v for k, v in sorted(Counter(keyframes).items()) if v > 1},
         "class_tokens": sorted(classes),
         "selectors_file_count": 1546,
     }
@@ -288,6 +289,10 @@ def main() -> None:
             "current_extra_class_tokens": len(cur_classes - ref_classes),
             "shared_keyframes": len(ref_keyframes & cur_keyframes),
             "missing_reference_keyframes": sorted(ref_keyframes - cur_keyframes),
+            "extra_current_keyframe_names": sorted(cur_keyframes - ref_keyframes),
+            "extra_current_keyframe_occurrence_count": sum((Counter(re.findall(r"@keyframes\s+([\w-]+)", cur_css_path.read_text(encoding="utf-8", errors="ignore"))) - Counter(re.findall(r"@keyframes\s+([\w-]+)", ref_css_path.read_text(encoding="utf-8", errors="ignore")))).values()),
+            "extra_current_keyframe_occurrences_by_name": dict((Counter(re.findall(r"@keyframes\s+([\w-]+)", cur_css_path.read_text(encoding="utf-8", errors="ignore"))) - Counter(re.findall(r"@keyframes\s+([\w-]+)", ref_css_path.read_text(encoding="utf-8", errors="ignore")))).most_common()),
+            "missing_reference_keyframe_occurrences_by_name": dict((Counter(re.findall(r"@keyframes\s+([\w-]+)", ref_css_path.read_text(encoding="utf-8", errors="ignore"))) - Counter(re.findall(r"@keyframes\s+([\w-]+)", cur_css_path.read_text(encoding="utf-8", errors="ignore")))).most_common()),
             "current_media_queries_unique": len(cur_css["media_queries"]),
             "reference_media_queries_unique": len(ref_css["media_queries"]),
             "reference_media_queries_present_in_current": len(set(ref_css["media_queries"]) & set(cur_css["media_queries"])),
@@ -312,6 +317,7 @@ def main() -> None:
             "Reference CSS is a single minified production bundle; no SCSS/source map exists.",
             "Class-to-route mapping is based on exact class tokens in reference DOM snapshots; it does not prove dynamic class toggles.",
             "All 966 reference CSS class tokens and all 125 custom property names are present in current client globals.css; this is coverage evidence, not computed-style parity.",
+            "Keyframes are counted two ways: unique names and actual @keyframes definition blocks. Reference has 36 unique names / 37 blocks (spin duplicated); current has 38 unique names / 40 blocks (pulse and spin duplicated); current adds 2 unique names (taam-spin, taam-loader-bar) and 3 extra definition blocks (taam-spin, taam-loader-bar, second pulse).",
         ],
     }
     (OUT_DIR / "css-analysis.json").write_text(json.dumps(css_analysis, ensure_ascii=False, indent=2) + "\n")

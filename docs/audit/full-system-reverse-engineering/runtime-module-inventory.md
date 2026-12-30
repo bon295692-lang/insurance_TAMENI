@@ -32,6 +32,7 @@ All numeric runtime slots `0..970` are covered exactly once **971 times**; the 9
 - `evidence/phase-1/runtime-slots-analysis.json` — every slot `0..970` with type/typeTag, key count, full/partial key list, capture flag, preview, role classification, confidence, evidence and relations.
 - `evidence/phase-1/runtime-exports-937.json` — every one of the 937 defined slots with its export surface and status.
 - `evidence/phase-1/runtime-module-summary.json` — aggregate counts and classification breakdown.
+- `evidence/phase-1/runtime-snapshot-consistency.json` — documented differences between archived index and captured-value snapshots; cause Unknown where not proven.
 
 ---
 
@@ -42,7 +43,8 @@ All numeric runtime slots `0..970` are covered exactly once **971 times**; the 9
 3. Every defined slot is registered with its type/typeTag, property count/keys, call/arity/name metadata where present, and capture state. **Absence of information is preserved as Unknown**; no module name/function/component role is filled in by pattern matching unless direct evidence says so.
 4. Roles marked **Confirmed** are direct value/surface facts (e.g., React API keys, MUI class-name tokens, route table maps, Arabic dictionary, literal URLs/asset paths, storage-key strings). Roles marked **Inferred** rely on recorded call results or cross-referenced stack evidence. All other slots are explicitly `export_surface_documented_semantic_unknown`.
 5. Truncation: three slots (`0`, `1`, `598`) have only first 30 keys in the archived index; their full key lists cannot be reconstructed without re-running the captured runtime (not done here). `598` is a metadata-only Window object with `keyCount=3150`; only 30 keys were archived.
-6. Semantics of observed asset paths/URLs/dictionary entries do **not** prove page behavior or endpoint behavior; those are linked to evidence but not converted into invented business logic.
+6. Snapshot differences are recorded without assuming causes: 91 slots have index keys absent from the captured JSON (88 omit `$$typeof`, slot 969 omits `nonce`, slots 690/950 have a different 36-path key set); 26 slots have index `type=function` with `full.kind=fn-object` representation. See `runtime-snapshot-consistency.json`; causes are **Unknown** where not proven.
+7. Semantics of observed asset paths/URLs/dictionary entries do **not** prove page behavior or endpoint behavior; those are linked to evidence but not converted into invented business logic.
 
 ---
 
@@ -112,13 +114,13 @@ rajlogin, cardblocked, otperror, loginflow
 | Slot | Captured value shape | Confirmed / Inferred role | Notes |
 |---:|---|---|---|
 | 684 | array of 36 strings | Route-key list | Canonical order |
-| 685 | array of 36 paths | Route path list | Alternate/legacy salted path table |
-| 686 | object 36 entries | Route-key → legacy salted path map | Values are `/…` paths |
-| 687 | object 36 entries | Salted path → numeric index map | Includes decoy entries per archived router evidence |
+| 685 | array of 36 paths | Route path list (second 36-path array) | Distinct from the 684 route-key list |
+| 686 | object 36 entries | Route-key → path map (36 entries) | Values are `/…` paths captured at this slot |
+| 687 | object 36 entries | Path → numeric index map (36 entries) | Includes decoy entries per archived router evidence |
 | 688 | string `bcare_route_salt` | LocalStorage salt-key constant | Matches `bundle_inventory.json` |
-| 689 | object 36 entries | Route-key → salted path map | Current salt table |
-| 690 | object 36 entries | Salted path → route-key lookup | Captured value has 36 keys; index sample differs (snapshot-key conflict, not merged) |
-| 950 | object 36 entries | Salted path → route-key lookup | Same captured table as 690; index sample conflicts, not merged |
+| 689 | object 36 entries | Route-key → path map (36 entries) | Distinct 36-path set from slot 686 |
+| 690 | object 36 entries | Path → route-key lookup (36 entries) | Captured value has 36 keys; index key sample differs; cause Unknown; not merged |
+| 950 | object 36 entries | Path → route-key lookup (36 entries) | Same captured value as 690; index key sample differs; cause Unknown; not merged |
 | 691, 949 | Set (`{}` captured) | **Inferred** empty Set snapshots; purpose Unknown | Members not captured |
 | 692 | array of 4 strings | Route alias keys: `start`, `renew`, `cartobuy`, `customcard` | — |
 | 693 | object 4 entries | Alias path → key map: `/start`, `/renew`, `/cartobuy`, `/customcard` | — |
@@ -128,7 +130,7 @@ rajlogin, cardblocked, otperror, loginflow
 
 The archived bundle inventory additionally records 38 decoy paths and the router salt algorithm (dual 32-bit FNV over `salt|key|bcare`, base36 10 chars); that is recorded in `reference/tamencar-vipsa2/audit/bundle_inventory.json` and is not re-derived here.
 
-**Snapshot discrepancy on slots 690/950 (Confirmed data difference; cause Inferred):** the archived `runtime_exports_index.json` key sample for both slots starts with `/1qt1crw1cy…`, while the captured value in `runtime_modules_full.json` maps a different 36-path set starting with `/1eo167u1m3…` (matching the captured `689` route-key map). Phase 1 retains the 36 captured-value keys and does **not** merge the two sets; the conflict is flagged `index_keys_conflict: true`. The likely cause is two evaluation snapshots with different salted path tables (salt is stored in `bcare_route_salt`), but the exact cause is not proven from the archive alone.
+**Snapshot discrepancies (Confirmed data differences; causes Unknown where not proven):** the archived `runtime_exports_index.json` key sample for slots 690/950 starts with `/1qt1crw1cy…`, while the captured values in `runtime_modules_full.json` map a different 36-path set starting with `/1eo167u1m3…`; the captured 690 and 950 values are identical to each other. Phase 1 retains the 36 captured-value keys and does **not** merge the two sets; the conflicts are flagged `index_keys_conflict: true`. The archive does not establish why the snapshots differ, so the cause is recorded as **Unknown** (no salt/session explanation is asserted). Separately, **88 slots** index a `$$typeof` key omitted from captured JSON and **slot 969** indexes `nonce` omitted from captured JSON; **26 slots** have index `type=function` while `full.kind=fn-object` with captured function properties (representation difference; no behavior inferred). All counts, slot IDs and handling are in `evidence/phase-1/runtime-snapshot-consistency.json`.
 
 ### 4.3 MUI / styling subsystem (52 slots)
 
@@ -180,6 +182,7 @@ The archived bundle inventory additionally records 38 decoy paths and the router
 
 - Every one of the **937 defined slots** has exactly one entry in `runtime-exports-937.json` and one row in `runtime-slots-analysis.json`.
 - **414 defined slots** have one or more property keys (2,847 keys in the archived index sample; **3,640 keys** in the registry after using captured-value key lists and handling the 690/950 conflict); **523** are keyless/primitive/function exports without property lists (keyCount absent/0).
+- Snapshot consistency evidence: **91 slots** have index keys absent from captured JSON (88 `$$typeof` + 1 `nonce` + 2 path-set conflicts at 690/950); **89 slots** have captured object key counts below index `keyCount`; **26 slots** are `function` vs `fn-object` representation differences; legacy 590 captured IDs match full captured IDs exactly. Causes are **Unknown** where not proven.
 - The 937 records retain `type`, `type_tag`, `export_count`, keys (where available), `metadata_only`, `value_captured`, `serialized_len`, `arity`, `function_name`, `call_result`, and semantic status. No export has been dropped or duplicated.
 - Long key lists are complete for **934/937**; only slots 0, 1 and 598 remain truncated in the archived data, with explicit `export_keys_truncated: true` flags.
 
@@ -191,7 +194,7 @@ The archived bundle inventory additionally records 38 decoy paths and the router
 2. Exact source names/components for 937 exports are **Not Accessible** without source maps/original source; `pretty.js` is beautified but still minified/obfuscated.
 3. The 741 semantic-unknown slots (313 metadata-only + 428 opaque captured) require route/DOM/API cross-evidence in later phases; they are not claimed as understood modules.
 4. Live backend response behavior and some runtime state-dependent modules remain **Not Verified/Not Accessible** (geo-blocked; guard-empty routes).
-5. Slots 690/950 have different key sets between the archived index sample and captured value (different salted path snapshots); both raw archives are preserved and the conflict is not silently unified.
+5. Slots 690/950 have different key sets between the archived index sample and captured value; **cause Unknown** (not proven by archive). Both raw archives are preserved and the conflict is not silently unified. Other documented snapshot differences: 88 `$$typeof` + 1 `nonce` omissions and 26 fn-object representation differences.
 6. MUI/socket.io/lucide/Tailwind/Vite exact versions remain **Unknown** beyond evidence recorded in `package-analysis.md` (no package manifests inside reference archive).
 
 ---
@@ -1188,8 +1191,8 @@ Generated from `evidence/phase-1/runtime-slots-analysis.json`; every slot appear
 
 | Slot | keyCount | Index key sample (30 of 36) | Captured-value keys (36) | Handling |
 |---:|---:|---|---|---|
-| 690 | 36 | /, /1qt1crw1cy, /7yj7a81ity, /1lrfgn8aj3, /b649mw1i48, … | /, /1eo167u1m3, /1nu3o1ys3z, /1vosivmcin, /1kah2hi1r9, … | Captured-value keys retained (36); index sample NOT merged. Archived snapshots differ (different salted path table); exact reason Inferred; both raw sources preserved. |
-| 950 | 36 | /, /1qt1crw1cy, /7yj7a81ity, /1lrfgn8aj3, /b649mw1i48, … | /, /1eo167u1m3, /1nu3o1ys3z, /1vosivmcin, /1kah2hi1r9, … | Captured-value keys retained (36); index sample NOT merged. Archived snapshots differ (different salted path table); exact reason Inferred; both raw sources preserved. |
+| 690 | 36 | /, /1qt1crw1cy, /7yj7a81ity, /1lrfgn8aj3, /b649mw1i48, … | /, /1eo167u1m3, /1nu3o1ys3z, /1vosivmcin, /1kah2hi1r9, … | Captured-value keys retained (36); index sample NOT merged. Archived snapshots differ; cause Unknown (not proven); both raw sources preserved. |
+| 950 | 36 | /, /1qt1crw1cy, /7yj7a81ity, /1lrfgn8aj3, /b649mw1i48, … | /, /1eo167u1m3, /1nu3o1ys3z, /1vosivmcin, /1kah2hi1r9, … | Captured-value keys retained (36); index sample NOT merged. Archived snapshots differ; cause Unknown (not proven); both raw sources preserved. |
 
 ## Appendix C — Undefined slots (34)
 

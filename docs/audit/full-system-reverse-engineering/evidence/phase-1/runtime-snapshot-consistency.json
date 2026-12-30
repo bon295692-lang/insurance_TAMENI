@@ -1,0 +1,456 @@
+{
+  "generated": "2026-12-30T14:07:09.692169+00:00",
+  "purpose": "Phase 1 closeout — record differences between archived runtime snapshots without asserting unproven causes.",
+  "cause_policy": "Where the archive does not prove why two snapshots differ, cause is recorded as Unknown; no speculative cause is asserted.",
+  "sources": [
+    "reference/tamencar-vipsa2/runtime_exports_index.json",
+    "reference/tamencar-vipsa2/runtime_modules_full.json",
+    "reference/tamencar-vipsa2/runtime/runtime_modules_values_legacy_590.json",
+    "docs/audit/full-system-reverse-engineering/evidence/phase-1/runtime-slots-analysis.json"
+  ],
+  "counts": {
+    "index_defined_slots": 937,
+    "full_captured_slots": 590,
+    "legacy_values_slots": 590,
+    "legacy_ids_equal_full_captured_ids": true,
+    "full_metadata_only_slots": 347,
+    "slots_with_index_key_not_in_captured_json": 91,
+    "slots_with_captured_key_count_below_index_key_count": 89,
+    "slots_with_hidden_or_omitted_index_key": 89,
+    "type_representation_difference_slots": 26,
+    "path_key_conflict_slots": 2
+  },
+  "legacy_capture_consistency": {
+    "ids_match_full_captured_exactly": true,
+    "legacy_count": 590,
+    "full_captured_count": 590
+  },
+  "key_list_conflicts": {
+    "path_set_conflicts": [
+      {
+        "slot": 690,
+        "index_key_count": 36,
+        "captured_object_key_count": 36,
+        "index_keys_not_in_captured_value_count": 29,
+        "index_keys_sample": [
+          "/",
+          "/1qt1crw1cy",
+          "/7yj7a81ity",
+          "/1lrfgn8aj3",
+          "/b649mw1i48",
+          "/60e0j31omw",
+          "/2mx6es99nz",
+          "/cl6ny11q3i"
+        ],
+        "captured_keys_sample": [
+          "/",
+          "/1eo167u1m3",
+          "/1nu3o1ys3z",
+          "/1vosivmcin",
+          "/1kah2hi1r9",
+          "/16k7am110k",
+          "/18gjole1dr",
+          "/t8xkav4558"
+        ],
+        "shared_key_count": 1,
+        "captured_value_preview": "{\"/\":\"home\",\"/1eo167u1m3\":\"details\",\"/1nu3o1ys3z\":\"service_bas\",\"/1vosivmcin\":\"service_prem\",\"/1kah2hi1r9\":\"service_plus\",\"/16k7am110k\":\"service_chek\",\"/18gjole1dr\":\"payment_success\",\"/t8xkav4558\":\"success_message\",\"/i7q2ohf9r1\":\"birthdate\",\"/1sluclf8jz\":\"healthcare_step1\",\"/ye19vq14nl\":\"healthcare_",
+        "cause": "Unknown",
+        "handling": "Captured-value keys retained; index key sample not merged; conflict flagged in runtime registry.",
+        "evidence": [
+          "reference/tamencar-vipsa2/runtime/runtime_exports_index.json",
+          "reference/tamencar-vipsa2/runtime_modules_full.json"
+        ]
+      },
+      {
+        "slot": 950,
+        "index_key_count": 36,
+        "captured_object_key_count": 36,
+        "index_keys_not_in_captured_value_count": 29,
+        "index_keys_sample": [
+          "/",
+          "/1qt1crw1cy",
+          "/7yj7a81ity",
+          "/1lrfgn8aj3",
+          "/b649mw1i48",
+          "/60e0j31omw",
+          "/2mx6es99nz",
+          "/cl6ny11q3i"
+        ],
+        "captured_keys_sample": [
+          "/",
+          "/1eo167u1m3",
+          "/1nu3o1ys3z",
+          "/1vosivmcin",
+          "/1kah2hi1r9",
+          "/16k7am110k",
+          "/18gjole1dr",
+          "/t8xkav4558"
+        ],
+        "shared_key_count": 1,
+        "captured_value_preview": "{\"/\":\"home\",\"/1eo167u1m3\":\"details\",\"/1nu3o1ys3z\":\"service_bas\",\"/1vosivmcin\":\"service_prem\",\"/1kah2hi1r9\":\"service_plus\",\"/16k7am110k\":\"service_chek\",\"/18gjole1dr\":\"payment_success\",\"/t8xkav4558\":\"success_message\",\"/i7q2ohf9r1\":\"birthdate\",\"/1sluclf8jz\":\"healthcare_step1\",\"/ye19vq14nl\":\"healthcare_",
+        "cause": "Unknown",
+        "handling": "Captured-value keys retained; index key sample not merged; conflict flagged in runtime registry.",
+        "evidence": [
+          "reference/tamencar-vipsa2/runtime/runtime_exports_index.json",
+          "reference/tamencar-vipsa2/runtime_modules_full.json"
+        ]
+      }
+    ],
+    "slots_690_950_captured_values_identical": true,
+    "slots_690_950_index_sample_keys_identical": true,
+    "slot_690_shared_keys_between_index_sample_and_captured_value": [
+      "/"
+    ],
+    "slot_950_shared_keys_between_index_sample_and_captured_value": [
+      "/"
+    ],
+    "cause": "Unknown — archive contains different key sets; cause not proven by available evidence."
+  },
+  "omitted_index_keys_in_captured_json": {
+    "total_slots": 89,
+    "by_key": {
+      "$$typeof": 88,
+      "nonce": 1
+    },
+    "slots_with_dollar_dollar_typeof_omitted": [
+      21,
+      32,
+      35,
+      37,
+      39,
+      41,
+      43,
+      45,
+      47,
+      49,
+      51,
+      53,
+      55,
+      57,
+      59,
+      61,
+      63,
+      65,
+      67,
+      69,
+      71,
+      73,
+      75,
+      77,
+      79,
+      81,
+      83,
+      85,
+      87,
+      89,
+      91,
+      93,
+      95,
+      97,
+      99,
+      101,
+      103,
+      105,
+      246,
+      255,
+      270,
+      275,
+      280,
+      287,
+      288,
+      291,
+      300,
+      301,
+      305,
+      308,
+      312,
+      320,
+      323,
+      333,
+      347,
+      358,
+      367,
+      372,
+      375,
+      384,
+      389,
+      393,
+      398,
+      404,
+      408,
+      413,
+      419,
+      423,
+      442,
+      447,
+      451,
+      458,
+      467,
+      473,
+      481,
+      490,
+      497,
+      505,
+      510,
+      932,
+      933,
+      934,
+      935,
+      936,
+      937,
+      938,
+      939,
+      940
+    ],
+    "slots_with_nonce_omitted": [
+      969
+    ],
+    "cause": "Unknown — captured JSON does not include these index-listed keys; serialization cause not proven in this audit."
+  },
+  "type_representation_differences": {
+    "total_slots": 26,
+    "slots": [
+      {
+        "slot": 180,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 229,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 232,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 348,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 522,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 547,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 551,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 552,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 560,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 561,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 564,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 565,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 568,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 597,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 662,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 669,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 670,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 671,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 672,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 673,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 707,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 710,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 924,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 948,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 964,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      },
+      {
+        "slot": 965,
+        "index_type": "function",
+        "index_typeTag": "[object Function]",
+        "captured_kind": "fn-object",
+        "captured_value_shape": "JSON object of function properties",
+        "handling": "Index type 'function' retained; captured property keys merged; no semantic role assumed from this representation."
+      }
+    ],
+    "note": "Index and captured metadata use different representations (e.g., index type 'function' vs full.kind 'fn-object' with captured function properties). Recorded, not treated as loss; no behavior inferred."
+  },
+  "truncated_archived_key_lists": {
+    "slots": [
+      {
+        "slot": 0,
+        "index_key_count": 36,
+        "archived_key_count": 30
+      },
+      {
+        "slot": 1,
+        "index_key_count": 37,
+        "archived_key_count": 30
+      },
+      {
+        "slot": 598,
+        "index_key_count": 3150,
+        "archived_key_count": 30
+      }
+    ],
+    "cause": "Archive limit — only first 30 keys retained for these metadata-only slots; remaining keys not available."
+  },
+  "registry_handling_confirmation": {
+    "slots_flagged_index_keys_conflict": [
+      690,
+      950
+    ],
+    "matches_path_conflict_slots": true,
+    "slots_flagged_truncated": [
+      0,
+      1,
+      598
+    ]
+  }
+}

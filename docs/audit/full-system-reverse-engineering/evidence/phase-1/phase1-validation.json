@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-30T13:34:22.074644+00:00",
+  "generated": "2026-12-30T14:10:11.143300+00:00",
   "phase": "Phase 1 — Package, Bundle & Runtime Reverse Engineering",
-  "checks_total": 77,
-  "checks_passed": 77,
+  "checks_total": 83,
+  "checks_passed": 83,
   "checks_failed": 0,
   "overall_status": "PASS",
   "errors": [],
@@ -45,7 +45,7 @@
     {
       "name": "asset_manifest_statuses_valid",
       "passed": true,
-      "detail": "{'Reconstructed', 'Derived', 'Original'}"
+      "detail": "{'Reconstructed', 'Original', 'Derived'}"
     },
     {
       "name": "asset_manifest_recorded_hash_matches",
@@ -288,6 +288,11 @@
       "detail": "{'reference_class_tokens_present_in_current': 966, 'shared_custom_property_names': 125, 'shared_keyframes': 36}"
     },
     {
+      "name": "css_keyframe_arithmetic_corrected",
+      "passed": true,
+      "detail": "{'pulse': 1, 'taam-spin': 1, 'taam-loader-bar': 1}"
+    },
+    {
       "name": "css_admin_reference_mismatch",
       "passed": true,
       "detail": ""
@@ -298,14 +303,34 @@
       "detail": "{'decoded_string_count': 11126, 'arabic_string_count': 358, 'endpoint_like_strings': ['/socket.io']}"
     },
     {
+      "name": "snapshot_consistency_evidence",
+      "passed": true,
+      "detail": "{'index_defined_slots': 937, 'full_captured_slots': 590, 'legacy_values_slots': 590, 'legacy_ids_equal_full_captured_ids': True, 'full_metadata_only_slots': 347, 'slots_with_index_key_not_in_captured_json': 91, 'slots_with_captured_key_count_below_index_key_count': 89, 'slots_with_hidden_or_omitted_index_key': 89, 'type_representation_difference_slots': 26, 'path_key_conflict_slots': 2}"
+    },
+    {
+      "name": "snapshot_conflict_causes_unknown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dependency_audit_evidence",
+      "passed": true,
+      "detail": "{'moderate': 37, 'critical': 8, 'high': 24, 'low': 4}"
+    },
+    {
+      "name": "phase1_closeout_consistency_pass",
+      "passed": true,
+      "detail": "45/45"
+    },
+    {
       "name": "required_file_package-analysis.md",
       "passed": true,
-      "detail": "bytes=28958"
+      "detail": "bytes=31931"
     },
     {
       "name": "required_file_runtime-module-inventory.md",
       "passed": true,
-      "detail": "bytes=240486"
+      "detail": "bytes=241963"
     },
     {
       "name": "required_file_asset-manifest.json",
@@ -331,6 +356,11 @@
       "name": "package_doc_no_placeholders",
       "passed": true,
       "detail": ""
+    },
+    {
+      "name": "phase1_closeout_docs_consistency",
+      "passed": true,
+      "detail": "closeout docs assertions"
     },
     {
       "name": "evidence_package-dependency-analysis.json",

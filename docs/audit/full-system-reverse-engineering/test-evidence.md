@@ -140,3 +140,20 @@ Phase 1 changed **no** application code, API contract, auth, RBAC, database or r
 - No execution of the reference JS bundle or live-reference backend re-probe was performed in Phase 1 (bundle semantics use archived runtime evidence; live backend remains geo-blocked / Not Verified).
 - No browser computed-style/responsive parity matrix (Phase 5), no admin RBAC/API matrix (Phase 3), no backend contract probes (Phase 4).
 - No physical-device tests; no production deployment (no target exists).
+
+---
+
+## 9. Phase 1 closeout verification — conditional approval follow-up
+
+Audit-only; no operational code, database, API contracts, auth/RBAC, dependency lockfile or reference files changed.
+
+| Check | Command | Result | Status |
+|---|---|---|---|
+| Snapshot consistency documentation | `python3 tools/audit/phase1_snapshot_consistency.py` | exit 0; **91** slots with index keys absent from captured JSON (88 `$$typeof`, 1 `nonce` slot 969, 2 path-set conflicts slots 690/950); **89** key-count mismatches; **26** `function` vs `fn-object` representation differences; 590 legacy IDs equal full captured IDs; causes **Unknown** where not proven | Confirmed |
+| Phase 1 closeout consistency verifier | `python3 tools/audit/phase1_consistency_check.py` | exit 0; **45/45 checks passed**; recomputes package/CSS/runtime/snapshot/asset/string/dependency-audit/doc assertions; corrected keyframe arithmetic (**2 extra unique keyframes, 3 extra definition blocks**) | Confirmed |
+| Dependency security audit | `pnpm audit --json` (pnpm 10.34.10, repo root) | exit 1 due reported vulnerabilities; JSON parsed: **73 advisories** = 4 low / 37 moderate / 24 high / 8 critical; 663 dependencies; no install/update/delete; lockfile/package.json SHA-256 unchanged. Advisory snapshot Confirmed; reachability/exploitability **Not Verified**; remediation not applied. | Confirmed tool snapshot / Not Verified applicability |
+| Expanded Phase 1 validator | `python3 tools/audit/verify_phase1.py` | exit 0; updated checks include closeout evidence, snapshot consistency, dependency audit, docs consistency, scope checks | Confirmed |
+| Reference archive verifier | `python3 tools/audit/verify_reference_archive.py` | exit 0; only known `/assets/bks/mada.png` original limitation | Confirmed |
+| No operational-code / archive change | `git status --porcelain=v1` + scope checks (in consistency verifier) | only `docs/audit/full-system-reverse-engineering/` and `tools/audit/` changed; no `apps/`, `packages/`, `reference/`, lockfile or root manifest changes; reference hashes unchanged | Confirmed |
+
+**Closeout note:** unknown runtime modules remain **741 semantic-unknown** (313 metadata-only + 428 captured opaque); no unknown module was reclassified as recovered or functionally understood. The dependency audit advisories are recorded without upgrading or modifying packages because this phase is audit-only.

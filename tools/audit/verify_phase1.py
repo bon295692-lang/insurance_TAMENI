@@ -149,9 +149,17 @@ def main() -> int:
     check("css_reference_tokens", len(rcss["class_tokens"]) == 966 and rcss["custom_properties_count"] == 125 and len(rcss["keyframes"]) == 36 and rcss["keyframes_occurrences"] == 37 and len(rcss["media_queries"]) == 16 and rcss["media_query_occurrences"] == 41, str({k: rcss[k] for k in ("custom_properties_count", "keyframes_occurrences", "media_query_occurrences")}))
     comp = css["current_client_css_comparison"]
     check("css_current_coverage", comp["reference_class_tokens_present_in_current"] == 966 and comp["missing_reference_class_tokens"] == [] and comp["shared_custom_property_names"] == 125 and comp["missing_custom_property_names"] == [] and comp["shared_keyframes"] == 36 and comp["missing_reference_keyframes"] == [], str({k: comp[k] for k in ("reference_class_tokens_present_in_current", "shared_custom_property_names", "shared_keyframes")}))
+    check("css_keyframe_arithmetic_corrected", comp.get("extra_current_keyframe_names") == ["taam-loader-bar", "taam-spin"] and comp.get("extra_current_keyframe_occurrence_count") == 3 and comp.get("extra_current_keyframe_occurrences_by_name") == {"pulse": 1, "taam-spin": 1, "taam-loader-bar": 1} and rcss.get("keyframe_duplicate_names") == {"spin": 2} and comp["current_client_css"].get("keyframe_duplicate_names") == {"pulse": 2, "spin": 2}, str(comp.get("extra_current_keyframe_occurrences_by_name")))
     check("css_admin_reference_mismatch", css["admin_css_comparison"]["identical_admin_reference_to_tamencar_vipsa2_css"] is False and css["admin_css_comparison"]["identical_admin_reference_to_hellopeloha_decompiled"] is True)
     strings = load(EV / "reference-string-analysis.json")
     check("strings_11126_358", strings["decoded_string_count"] == 11126 and strings["arabic_string_count"] == 358 and strings["endpoint_like_strings"] == ["/socket.io"], str({k: strings[k] for k in ("decoded_string_count", "arabic_string_count", "endpoint_like_strings")}))
+    snap = load(EV / "runtime-snapshot-consistency.json")
+    check("snapshot_consistency_evidence", snap["counts"] == {"index_defined_slots": 937, "full_captured_slots": 590, "legacy_values_slots": 590, "legacy_ids_equal_full_captured_ids": True, "full_metadata_only_slots": 347, "slots_with_index_key_not_in_captured_json": 91, "slots_with_captured_key_count_below_index_key_count": 89, "slots_with_hidden_or_omitted_index_key": 89, "type_representation_difference_slots": 26, "path_key_conflict_slots": 2}, str(snap["counts"]))
+    check("snapshot_conflict_causes_unknown", "Unknown" in snap["key_list_conflicts"]["cause"] and all(x["cause"] == "Unknown" for x in snap["key_list_conflicts"]["path_set_conflicts"]) and snap["omitted_index_keys_in_captured_json"]["by_key"] == {"$$typeof": 88, "nonce": 1})
+    dep_audit = load(EV / "dependency-security-audit.json")
+    check("dependency_audit_evidence", dep_audit["advisory_count"] == 73 and dep_audit["severity_counts"] == {"moderate": 37, "critical": 8, "high": 24, "low": 4} and "Not Verified" in dep_audit["status"] and "Not applied" in dep_audit["remediation_status"], str(dep_audit["severity_counts"]))
+    consistency = load(EV / "phase1-consistency-verification.json")
+    check("phase1_closeout_consistency_pass", consistency["overall_status"] == "PASS" and consistency["checks_failed"] == 0 and consistency["checks_total"] >= 45, f"{consistency['checks_passed']}/{consistency['checks_total']}")
 
     # --- Docs completeness and links
     for fname in ["package-analysis.md", "runtime-module-inventory.md", "asset-manifest.json"]:
@@ -166,6 +174,7 @@ def main() -> int:
     check("runtime_doc_has_conflict_and_truncation_notes", "index_keys_conflict" in runtime_md and "3/598" not in runtime_md and "B.1 Truncated" in runtime_md and "B.2 Captured" in runtime_md)
     pkg_md = (DOCS / "package-analysis.md").read_text(encoding="utf-8")
     check("package_doc_no_placeholders", "2,322?" not in pkg_md and "TBD" not in pkg_md and "Pending" not in pkg_md)
+    check("phase1_closeout_docs_consistency", "2 extra unique keyframes" in pkg_md and "3 extra definition blocks" in pkg_md and "73 advisories" in pkg_md and "4 low / 37 moderate / 24 high / 8 critical" in pkg_md and "runtime-snapshot-consistency.json" in runtime_md and "not claimed as understood" in runtime_md and "likely cause" not in runtime_md and "Phase 1 closeout" in (DOCS / "final-audit-report.md").read_text(encoding="utf-8") and "Phase 1 closeout" in (DOCS / "test-evidence.md").read_text(encoding="utf-8"), "closeout docs assertions")
     # Check referenced event evidence files exist
     for fname in ["package-dependency-analysis.json", "css-analysis.json", "reference-string-analysis.json", "runtime-module-summary.json", "runtime-slots-analysis.json", "runtime-exports-937.json", "asset-manifest-summary.json", "asset-usage-summary.json"]:
         check(f"evidence_{fname}", (EV / fname).exists() and (EV / fname).stat().st_size > 100)

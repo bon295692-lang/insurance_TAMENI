@@ -1,0 +1,251 @@
+{
+  "generated": "2026-12-30T14:10:11.464593+00:00",
+  "phase": "Phase 1 closeout verification",
+  "overall_status": "PASS",
+  "checks_total": 45,
+  "checks_passed": 45,
+  "checks_failed": 0,
+  "errors": [],
+  "checks": [
+    {
+      "name": "pkg_4_packages",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pkg_34_unique_51_declarations",
+      "passed": true,
+      "detail": "34/51"
+    },
+    {
+      "name": "pkg_status_28_21_2",
+      "passed": true,
+      "detail": "{'declared_unused_direct': 2, 'build_tool_or_peer': 21, 'used_in_source': 28}"
+    },
+    {
+      "name": "pkg_lock_656_6218",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "pkg_declared_counts_12_14_21_4",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_ref_bytes_hash",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_ref_counts",
+      "passed": true,
+      "detail": "ref counts"
+    },
+    {
+      "name": "css_cur_counts",
+      "passed": true,
+      "detail": "current counts"
+    },
+    {
+      "name": "css_duplicates",
+      "passed": true,
+      "detail": "ref={'spin': 2} cur={'pulse': 2, 'spin': 2}"
+    },
+    {
+      "name": "css_ref_coverage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_extra_classes_181",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "css_extra_keyframes_2_unique_3_blocks",
+      "passed": true,
+      "detail": "['taam-loader-bar', 'taam-spin'] 3"
+    },
+    {
+      "name": "css_admin_identity",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_slots",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_capture_metadata",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_semantic",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_unknown_741_313_428",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_buckets_sum",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_exports",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_truncated_conflicts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_known_relations",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "snapshot_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "snapshot_conflicts_91_2_89_26",
+      "passed": true,
+      "detail": "{\"index_defined_slots\": 937, \"full_captured_slots\": 590, \"legacy_values_slots\": 590, \"legacy_ids_equal_full_captured_ids\": true, \"full_metadata_only_slots\": 347, \"slots_with_index_key_not_in_captured_json\": 91, \"slots_with_captured_key_count_below_index_key_count\": 89, \"slots_with_hidden_or_omitted_index_key\": 89, \"type_representation_difference_slots\": 26, \"path_key_conflict_slots\": 2}"
+    },
+    {
+      "name": "snapshot_omitted_keys_88_typeof_1_nonce",
+      "passed": true,
+      "detail": "{'$$typeof': 88, 'nonce': 1}"
+    },
+    {
+      "name": "snapshot_path_conflicts_690_950_cause_unknown",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "snapshot_registry_flags_match",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "assets_545",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "assets_statuses",
+      "passed": true,
+      "detail": "{'Derived': 282, 'Original': 249, 'Reconstructed': 14}"
+    },
+    {
+      "name": "assets_categories",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "assets_legacy_missing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "assets_hashes_mirror",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "strings_counts",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dep_audit_counts",
+      "passed": true,
+      "detail": "n=73 sev={'moderate': 37, 'critical': 8, 'high': 24, 'low': 4}"
+    },
+    {
+      "name": "dep_audit_snapshot_locked",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "dep_audit_not_remediated",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_keyframes_corrected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_no_stale_arithmetic",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_runtime_counts_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_runtime_no_speculation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_snapshot_counts_documented",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_dependency_audit_documented",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "doc_phase1_closeout_present",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "runtime_appendix_971_rows",
+      "passed": true,
+      "detail": "971"
+    },
+    {
+      "name": "scope_no_app_or_reference_changes",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "name": "reference_hashes_unchanged",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "evidence_sha256_at_verification": {
+    "asset-manifest-summary.json": "ac36743a502f8fdc037bfd629a8c2b5f61d69646374ed439842712a85b3ec645",
+    "asset-usage-summary.json": "f4337a184270742c57e90075e82afe5685946f7abb7cb6c191d4252f07a46320",
+    "css-analysis.json": "0c53bd7fa2d1abd9a22b8a46980ae088de5d8546be6f09d57ce90c63a1b501d4",
+    "dependency-security-audit.json": "06c10c6ca68379dc90024cf12e186d39ff8ba688e8a1e33c545c1203cb11fdd6",
+    "package-dependency-analysis.json": "326e6bb3adb838d69be1b28dd52cb954b20bd4d2dcc5769c35da89b7b2d68371",
+    "phase1-consistency-verification.json": "9922c66e64f13f0a210c4b587c174d38acf7fd47efa63da3166aefc823b1dfa7",
+    "phase1-validation.json": "8d6ddada0f0c0110ae906cace73f312824b3b2fed49221a1a61185b568be501f",
+    "reference-string-analysis.json": "0552ed8f49d931cff42db70fd415dba117d490b0b4c5a8a7e3fec339d501f67f",
+    "runtime-exports-937.json": "7c67a836ce30c1c4f8cc536102910cbf8588d97b9cb0fb128e10482bf7204750",
+    "runtime-module-summary.json": "a198191b5bffeea8449d6c1babab0d90663e1ad840d771881923b0125dbf03b0",
+    "runtime-slots-analysis.json": "a864ab32afea9f59a1945010b0bc29ffa86afaf60a5677ffb4ec3b2d48cc14fb",
+    "runtime-snapshot-consistency.json": "75394f29fea26210f1d86ebbf694facf72f1e7d363f6e8e62803a41f62e90d24",
+    "verification-summary.json": "5db6862fb1bda2d718b4dea002e6512b5af9849e933ed584180440abd9bc86fc"
+  }
+}

@@ -3,7 +3,7 @@
 **Project:** `insurance_TAMENI`
 **Phase:** 1 — Package, Bundle & Runtime Reverse Engineering
 **Application baseline commit:** `8a15c9e21729c8059db07da16abd5aa68adfffd5` (local = remote `main` before audit commits)
-**Audit commits:** `c6fb7c6` (Phase 0) + this Phase 1 local commit (see Git log; **not pushed**)
+**Audit commits:** `c6fb7c6` (Phase 0), `6ee7101` (Phase 1), plus the Phase 1 closeout local commit (see Git log; **not pushed**)
 **Code changes:** none in this phase. Audit scripts/docs only; application code, contracts, auth, RBAC, DB and reference archive are untouched.
 
 > Status labels: **Confirmed** = directly verified from files/hashes/commands; **Inferred** = supported by indirect evidence; **Unknown**; **Not Accessible**; **Not Verified**. Build/test success is not treated as reference parity.
@@ -22,10 +22,13 @@ This phase analyzed every workspace package directory, every declared dependency
 | `runtime-module-summary.json` | 971-slot reconciliation and semantic classification summary |
 | `runtime-slots-analysis.json` | One record for **every** slot `0..970` with type/surface/capture/classification/evidence |
 | `runtime-exports-937.json` | One record for **each** of the 937 defined exports with export keys and status |
+| `runtime-snapshot-consistency.json` | Documented differences between archived runtime index and captured-value snapshots, with cause recorded as Unknown where not proven |
+| `dependency-security-audit.json` | Read-only `pnpm audit --json` snapshot (73 advisories) with severity/path counts and integrity hashes; no updates applied |
+| `phase1-consistency-verification.json` | Phase 1 closeout arithmetic/documentation consistency verifier output |
 | `asset-manifest-summary.json` | Asset manifest validation/reconciliation summary |
 | `asset-usage-summary.json` | Asset usage/component-linkage statistics (generated from the manifest) |
 
-**Generators (audit-only, reusable):** `tools/audit/phase1_build_manifest.py`, `tools/audit/phase1_analyze_runtime.py`, `tools/audit/phase1_analyze_package_css.py`, `tools/audit/verify_phase1.py`.
+**Generators (audit-only, reusable):** `tools/audit/phase1_build_manifest.py`, `tools/audit/phase1_analyze_runtime.py`, `tools/audit/phase1_analyze_package_css.py`, `tools/audit/phase1_snapshot_consistency.py`, `tools/audit/phase1_consistency_check.py`, `tools/audit/verify_phase1.py`.
 
 **Reference archive baseline:** 545 physical files under `reference/tamencar-vipsa2/`; `tools/audit/verify_reference_archive.py` was re-run after Phase 1 outputs and remains exit 0 with only the documented `/assets/bks/mada.png` original-completion limitation. Reference bundle hashes were recomputed in Phase 0 and are unchanged.
 
@@ -144,6 +147,14 @@ The workspace has **7 directories** to examine: root workspace + 4 implemented p
 
 - No direct dependency conflict was found; the duplicates are transitive dependency graph variants. `packages/config` and `packages/testing` are absent from lockfile importers (Confirmed).
 
+### 3.6 Dependency security audit — Phase 1 closeout
+
+**Read-only command:** `pnpm audit --json` (pnpm `10.34.10`, repository root). No package was installed, updated, or removed; `pnpm-lock.yaml` and `package.json` SHA-256 values were unchanged after the command.
+
+**Confirmed advisory snapshot (2026-12-30):** exit code 1 because the tool reported vulnerabilities; JSON output parsed successfully: **73 advisories** = **4 low / 37 moderate / 24 high / 8 critical**; tool metadata reports 663 dependencies. Affected declared roots by path: `apps/client > next` (45 advisories), `apps/server > vitest` (16), `apps/admin > react-router-dom` (4), `apps/server > @nestjs/cli` (4), `apps/server > prisma` (2), `packages/contracts > tsup` (1), `apps/client > zod` (1). Full advisory list, vulnerable/patched ranges, CVEs/GHSA IDs and paths are in `evidence/phase-1/dependency-security-audit.json`.
+
+**Classification:** the advisory report against the current lockfile is **Confirmed** as tool output; **reachability/exploitability in this application is Not Verified** (no runtime penetration test or production target; dev/transitive vs runtime use not asserted by the tool). **No remediation was applied** (audit-only). Dependency updates require separate approval and regression testing.
+
 ---
 
 ## 4. Current build, entry points and module loading — Confirmed
@@ -224,8 +235,8 @@ Detailed token tables are in `evidence/phase-1/css-analysis.json`.
 
 ### 6.2 Current CSS comparison
 
-- Current client `apps/client/src/app/globals.css`: **235,143 bytes**, **1,147 class tokens**, **128 custom-property names**, **38 unique keyframes**.
-- Reference coverage in current client: **all 966/966 reference class tokens present**, **all 125/125 reference custom-property names present**, **all 36/36 reference keyframe names present**, plus **181 extra class tokens** and 3 extra keyframes in current CSS. This is token/macro coverage evidence only; it does **not** prove computed-style, layout, responsive or runtime parity (Phase 5).
+- Current client `apps/client/src/app/globals.css`: **235,143 bytes**, **1,147 class tokens**, **128 custom-property names**, **38 unique keyframe names / 40 `@keyframes` definition blocks**.
+- Reference coverage in current client: **all 966/966 reference class tokens present**, **all 125/125 reference custom-property names present**, **all 36/36 unique reference keyframe names present**, plus **181 extra class tokens**. Keyframe arithmetic: reference has 36 unique names / 37 definition blocks (`spin` duplicated); current has 38 unique names / 40 definition blocks (`pulse` and `spin` duplicated), which is **2 extra unique keyframes** (`taam-loader-bar`, `taam-spin`) and **3 extra definition blocks** (those two plus a second `pulse`). This is token/macro coverage evidence only; it does **not** prove computed-style, layout, responsive or runtime parity (Phase 5).
 - Reference `@media` conditions vs current: only 1 exact condition string shared out of 16 reference / 20 current unique strings; these are formatting-sensitive counts and require computed-style/responsive verification in Phase 5.
 - Admin `reference.css` is byte-identical to the hellopeloha decompiled reference (177,035 bytes) and differs from the tamencar-vipsa2 CSS (138,076 bytes); `admin-theme.css` is 28,931 bytes (mobile drawer overrides etc.). Admin styling provenance is therefore mixed and documented separately.
 
@@ -279,10 +290,11 @@ All original mirror files: `apps/client/public/assets` has **122 files**; **110 
 ## 8. Phase 1 unresolved / evidence gaps
 
 1. **Runtime semantics:** 741 of 937 defined slots remain semantic-unknown (export surface documented only; 313 metadata-only + 428 captured opaque values). 162 defined slots have a confirmed role as a value/surface/constant/library mapping, and 34 are Inferred; 34 slots are undefined. Exact original component/function names for obfuscated slots are **Unknown** (no source map / no original source).
-2. **Truncated export samples:** 3 slots have key lists truncated in the archived index (`slot 0`: 30 of 36, `slot 1`: 30 of 37, `slot 598`: 30 of 3,150 metadata-only Window keys). All other 934 defined slots have complete key lists in the registry; missing entries are explicitly flagged, not filled in by guessing.
+2. **Runtime snapshot conflicts/limits:** 3 slots have key lists truncated in the archived index (`slot 0`: 30 of 36, `slot 1`: 30 of 37, `slot 598`: 30 of 3,150 metadata-only Window keys). Between archived snapshots, **91 slots** have index keys not present in the captured JSON: **88 slots** omit `$$typeof`, **1 slot** (`969`) omits `nonce`, and **2 slots** (`690`, `950`) contain a different 36-path key set between index sample and captured value. **26 slots** show representation differences (`index type=function` with `full.kind=fn-object`). The cause of the snapshot differences is **Unknown**; both raw sources are preserved, and `runtime-snapshot-consistency.json` documents all counts without speculative causes. No unknown module is classified as recovered/understood.
 3. **Reference live host:** backend success responses remain **Not Accessible / Not Verified** due geo `403 geo_not_allowed`; no bypass attempted.
 4. **Guard-empty routes:** 6 routes have 23-byte placeholder captures; full reference UI remains Unknown/Not Accessible.
 5. **Asset originals:** 12 legacy original binaries unavailable; 1 external capture failed; reconstructed fallbacks must not be used as original proof.
 6. **Typography/CSS parity:** token coverage is confirmed, but computed style/responsive parity is **Not Verified** until Phase 5. Only 413/966 CSS classes are observed in captured static DOM; 553 are unobserved in snapshots (dynamic/unvisited states not proven).
 7. **Reference library versions:** MUI, socket.io-client, lucide, Tailwind and Vite exact versions are **Unknown** (only evidence/inference recorded).
 8. **Installed-but-unused / declared-only deps:** `lucide-react` in admin and `@insurance/contracts` in client have no direct source import; their practical runtime effect is Confirmed absent from current source, but whether they were intended future hooks is Unknown.
+9. **Dependency security:** 73 advisories were reported by `pnpm audit --json` against the current lockfile (4 low / 37 moderate / 24 high / 8 critical). Reachability/exploitability is **Not Verified**; no dependency changes were made. Remediation requires an approved dependency-upgrade phase with regression tests.

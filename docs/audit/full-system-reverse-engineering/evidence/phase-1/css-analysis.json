@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-30T13:28:04.889781+00:00",
+  "generated": "2026-12-30T14:06:51.222902+00:00",
   "reference_css": {
     "path": "reference/tamencar-vipsa2/index-22_yRkXo.css",
     "bytes": 138076,
@@ -499,6 +499,9 @@
       "truck"
     ],
     "keyframes_occurrences": 37,
+    "keyframe_duplicate_names": {
+      "spin": 2
+    },
     "class_tokens": [
       "MuiBadge-badge",
       "MuiFormLabel-root",
@@ -2166,6 +2169,10 @@
         "truck"
       ],
       "keyframes_occurrences": 40,
+      "keyframe_duplicate_names": {
+        "pulse": 2,
+        "spin": 2
+      },
       "class_tokens": [
         "MuiBadge-badge",
         "MuiFormLabel-root",
@@ -3324,6 +3331,17 @@
     "current_extra_class_tokens": 181,
     "shared_keyframes": 36,
     "missing_reference_keyframes": [],
+    "extra_current_keyframe_names": [
+      "taam-loader-bar",
+      "taam-spin"
+    ],
+    "extra_current_keyframe_occurrence_count": 3,
+    "extra_current_keyframe_occurrences_by_name": {
+      "pulse": 1,
+      "taam-spin": 1,
+      "taam-loader-bar": 1
+    },
+    "missing_reference_keyframe_occurrences_by_name": {},
     "current_media_queries_unique": 20,
     "reference_media_queries_unique": 16,
     "reference_media_queries_present_in_current": 1
@@ -3356,6 +3374,7 @@
   "notes": [
     "Reference CSS is a single minified production bundle; no SCSS/source map exists.",
     "Class-to-route mapping is based on exact class tokens in reference DOM snapshots; it does not prove dynamic class toggles.",
-    "All 966 reference CSS class tokens and all 118 custom property names are present in current client globals.css; this is coverage evidence, not computed-style parity."
+    "All 966 reference CSS class tokens and all 125 custom property names are present in current client globals.css; this is coverage evidence, not computed-style parity.",
+    "Keyframes are counted two ways: unique names and actual @keyframes definition blocks. Reference has 36 unique names / 37 blocks (spin duplicated); current has 38 unique names / 40 blocks (pulse and spin duplicated); current adds 2 unique names (taam-spin, taam-loader-bar) and 3 extra definition blocks (taam-spin, taam-loader-bar, second pulse)."
   ]
 }
