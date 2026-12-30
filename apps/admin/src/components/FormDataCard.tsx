@@ -6,7 +6,6 @@ import {
   getFormStepLabel,
   getFormTypeLabel,
   getOrderedFieldEntries,
-  getRedactedFieldLabels,
   isRecord,
   isSafeHttpUrl,
   isSafeImageDataUrl,
@@ -62,25 +61,6 @@ const LTR_FIELDS = new Set([
   "formId"
 ]);
 
-const SENSITIVE_RAW_KEYS = new Set([
-  "password",
-  "pass",
-  "cvv",
-  "cvc",
-  "pin",
-  "cardnumber",
-  "card_number",
-  "pan",
-  "otpcode",
-  "otp_code",
-  "verificationcode",
-  "verification_code",
-  "verificationcode2",
-  "verification_code2",
-  "otp",
-  "code"
-]);
-
 function safeRawValue(value: unknown, depth = 0): unknown {
   if (depth > 8) return String(value);
   if (typeof value === "string") {
@@ -91,11 +71,7 @@ function safeRawValue(value: unknown, depth = 0): unknown {
   if (isRecord(value)) {
     const result: Record<string, unknown> = {};
     for (const [key, entry] of Object.entries(value)) {
-      if (SENSITIVE_RAW_KEYS.has(key.toLowerCase())) {
-        result[key] = "***";
-      } else {
-        result[key] = safeRawValue(entry, depth + 1);
-      }
+      result[key] = safeRawValue(entry, depth + 1);
     }
     return result;
   }
@@ -446,7 +422,6 @@ export function FormDataCard({ record, className = "" }: { record: AdminFormReco
   const typeLabel = getFormTypeLabel(record);
   const rawStep = (record.step || (typeof data.step === "string" ? data.step : "") || "").trim();
   const stepLabel = getFormStepLabel(type, rawStep);
-  const redactedLabels = getRedactedFieldLabels(record.redactedFields);
   const timeValue = record.submittedAt || record.createdAt;
   const rawJson = JSON.stringify(safeRawValue(data), null, 2);
   const hasFields = ordered.length > 0 || extra.length > 0;
@@ -482,13 +457,6 @@ export function FormDataCard({ record, className = "" }: { record: AdminFormReco
           ) : null}
         </div>
       </header>
-
-      {redactedLabels.length > 0 ? (
-        <div className="ui-form-redaction-notice" role="note">
-          <strong>حقول مستبعدة لأسباب أمنية:</strong> تم حذف القيم الحساسة قبل التخزين:{" "}
-          {redactedLabels.join("، ")}
-        </div>
-      ) : null}
 
       <div className="ui-form-card-body">
         {!hasFields ? (

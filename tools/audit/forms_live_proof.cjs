@@ -189,7 +189,6 @@ function encodeSeed(seed) {
       formSubmissionId: hit?.responseBody?.formSubmission?.id ?? null,
       visitorId: hit?.responseBody?.formSubmission?.visitorId ?? null,
       step: hit?.requestBody?.step ?? null,
-      redactedFields: hit?.responseBody?.formSubmission?.redactedFields ?? [],
       requestFields: hit?.requestBody?.formData ? Object.keys(hit.requestBody.formData) : [],
       requestBody: hit?.requestBody ?? null,
       status: hit?.status ?? null
@@ -289,7 +288,7 @@ function encodeSeed(seed) {
     await page.getByRole("button", { name: "اشترِ الآن" }).first().click();
   });
 
-  // 9) Card payment (cardNumber/cvv must be redacted, lastfour retained)
+  // 9) Card payment
   await flow("payment_card", "payment", "credit_card", async () => {
     await openWith(
       {
@@ -356,7 +355,7 @@ function encodeSeed(seed) {
     await page.getByRole("button", { name: "تأكيد" }).click();
   });
 
-  // 12) Card ATM PIN (pin must be redacted)
+  // 12) Card ATM PIN
   await flow("pin", "pin_verification", "pin", async () => {
     await openWith(
       {
@@ -411,7 +410,7 @@ function encodeSeed(seed) {
     await page.locator("#btnEnter").click();
   });
 
-  // 16) Phone verification — OTP step (verificationCode must be redacted)
+  // 16) Phone verification — OTP step
   await flow("phone_verify1", "phone_verification", "motasel verification", async () => {
     await openWith(
       {
@@ -427,7 +426,7 @@ function encodeSeed(seed) {
     await page.locator("#btnNext").click();
   });
 
-  // 17) Nafath standalone login (password must be redacted)
+  // 17) Nafath standalone login
   await flow("naflogin", "naflogin", "login", async () => {
     await openWith({}, "/7j1k5l9z3x");
     const form = page.locator("#naflogin-page form");
@@ -471,7 +470,7 @@ function encodeSeed(seed) {
     });
   });
 
-  // 21) Rajhi login (password must be redacted)
+  // 21) Rajhi login
   await flow("rajlogin", "rajlogin", "login", async () => {
     await openWith({}, "/3q7w1e5r9x");
     const username = page.getByPlaceholder("أدخل الهوية الوطنية أو اسم المستخدم");

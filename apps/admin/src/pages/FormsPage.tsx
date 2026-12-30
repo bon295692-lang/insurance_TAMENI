@@ -21,7 +21,6 @@ type FormItem = {
   applications: Array<{ id: string; status: string; policyNumber: string | null }>;
   offersCount: number;
   source?: string | null;
-  redactedFields?: string[] | null;
   event?: string | null;
   clientFormId?: string | null;
   clientUuid?: string | null;

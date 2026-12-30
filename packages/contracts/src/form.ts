@@ -6,7 +6,6 @@ import { IsoDateTimeSchema } from "./primitives.js";
  *
  * `formData` intentionally accepts any JSON object so new client form fields
  * are stored and displayed without breaking older clients or losing data.
- * Sensitive keys are redacted server-side before persistence.
  */
 export const FormSubmissionInputSchema = z
   .object({
@@ -32,8 +31,7 @@ export const FormSubmissionResponseSchema = z.object({
     formType: z.string(),
     step: z.string().nullable(),
     createdAt: IsoDateTimeSchema,
-    submittedAt: IsoDateTimeSchema.nullable(),
-    redactedFields: z.array(z.string())
+    submittedAt: IsoDateTimeSchema.nullable()
   })
 });
 

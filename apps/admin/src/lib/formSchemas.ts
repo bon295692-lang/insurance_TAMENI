@@ -29,7 +29,6 @@ export type AdminFormRecord = {
   applications?: Array<{ id: string; status: string; policyNumber?: string | null }>;
   offersCount?: number;
   source?: string | null;
-  redactedFields?: string[] | null;
   event?: string | null;
   clientFormId?: string | null;
   clientUuid?: string | null;
@@ -652,23 +651,6 @@ export function getFieldLabel(key: string): string {
   const caseInsensitive = Object.keys(FIELD_LABELS).find((candidate) => candidate.toLowerCase() === lower);
   if (caseInsensitive) return FIELD_LABELS[caseInsensitive]!;
   return key;
-}
-
-function baseKeyFromPath(path: string): string {
-  const withoutIndexes = path.replace(/\[\d+\]/g, "");
-  const parts = withoutIndexes.split(".");
-  return parts[parts.length - 1] || path;
-}
-
-export function getRedactedFieldLabels(fields: string[] | null | undefined): string[] {
-  if (!Array.isArray(fields)) return [];
-  return Array.from(
-    new Set(
-      fields
-        .filter((field): field is string => typeof field === "string" && field.trim().length > 0)
-        .map((field) => `${getFieldLabel(baseKeyFromPath(field))} (${field})`),
-    ),
-  );
 }
 
 export function getOrderedFieldEntries(record: AdminFormRecord): { ordered: FieldEntry[]; extra: FieldEntry[] } {

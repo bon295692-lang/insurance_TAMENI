@@ -7,7 +7,6 @@ import {
   getFormDisplayTitle,
   getFormStepLabel,
   getOrderedFieldEntries,
-  getRedactedFieldLabels,
   normalizeFormData,
   resolveFormType,
   searchableFormText,
@@ -107,7 +106,24 @@ test("orders known fields, preserves unknown fields and labels them in Arabic", 
   assert.equal(getFieldLabel("documentOwnerName"), "الاسم");
 });
 
-test("builds readable titles, steps and redaction labels", () => {
+test("keeps sensitive raw fields available for dynamic card rendering", () => {
+  const entries = getOrderedFieldEntries({
+    id: "raw",
+    formType: "payment",
+    formData: {
+      paymentMethod: "credit_card",
+      cardNumber: "4111111111114242",
+      cvv: "123",
+      nested: { verificationCode: "654321" },
+    },
+  });
+  const all = [...entries.ordered, ...entries.extra];
+  assert.equal(all.find((entry) => entry.key === "cardNumber")?.value, "4111111111114242");
+  assert.equal(all.find((entry) => entry.key === "cvv")?.value, "123");
+  assert.deepEqual(all.find((entry) => entry.key === "nested")?.value, { verificationCode: "654321" });
+});
+
+test("builds readable titles and steps", () => {
   assert.equal(
     getFormDisplayTitle({
       id: "1",
@@ -135,11 +151,6 @@ test("builds readable titles, steps and redaction labels", () => {
     "طلب عرض سعر — التأمين الصحي"
   );
   assert.equal(getFormStepLabel("health_care", "healthcare step3"), "الإفصاحات");
-  assert.deepEqual(getRedactedFieldLabels(["cardNumber", "cvv", "nested.otpCode"]), [
-    "رقم البطاقة (cardNumber)",
-    "رمز CVV (cvv)",
-    "رمز التحقق (OTP) (nested.otpCode)",
-  ]);
 });
 
 test("formats scalar values and searchable values with locale labels", () => {

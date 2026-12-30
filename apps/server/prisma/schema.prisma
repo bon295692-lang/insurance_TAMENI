@@ -72,7 +72,6 @@ model FormSubmission {
   formType       String
   step           String?
   formData       Json
-  redactedFields Json?
   source         String    @default("client")
   event          String?
   clientFormId   String?

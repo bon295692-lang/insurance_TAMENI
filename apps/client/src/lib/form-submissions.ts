@@ -23,7 +23,6 @@ export interface FormSubmissionResponseLike {
     id?: string;
     visitorId?: string;
     formType?: string;
-    redactedFields?: string[];
   };
 }
 

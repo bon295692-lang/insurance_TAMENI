@@ -17,7 +17,6 @@ const forms = [
     status: "submitted",
     source: "form_submission",
     createdAt: now,
-    redactedFields: [],
     formData: {
       documentOwnerName: "أحمد العتيبي",
       phoneNumber: "0551234510",
@@ -42,7 +41,6 @@ const forms = [
     status: "submitted",
     source: "form_submission",
     createdAt: now,
-    redactedFields: ["cardNumber", "cvv"],
     formData: {
       paymentMethod: "bank_transfer",
       amount: 350,
@@ -68,7 +66,6 @@ const forms = [
     status: "submitted",
     source: "form_submission",
     createdAt: now,
-    redactedFields: [],
     formData: {
       UID: "1012345678",
       documentOwnerName: "سارة",
@@ -101,7 +98,6 @@ const forms = [
     status: "submitted",
     source: "quote_request",
     createdAt: now,
-    redactedFields: [],
     formData: {
       fullName: "ليجاسي",
       phone: "0551234510",
@@ -197,7 +193,7 @@ const viewports = [
         cardWidthsOk: cards.every((card) => card.scrollWidth <= card.clientWidth + 1),
         fieldWidthsOk: [...panel.querySelectorAll(".ui-form-field, .ui-form-value-wrap")].every((el) => el.scrollWidth <= el.clientWidth + 1),
         imageWidthOk: [...panel.querySelectorAll(".ui-form-attachment-image")].every((img) => img.getBoundingClientRect().width <= panel.getBoundingClientRect().width),
-        hasAllText: panel.innerText.includes("أحمد العتيبي") && panel.innerText.includes("قيمة مستقبلية محفوظة") && panel.innerText.includes(longArabic) && panel.innerText.includes(longLatin) && panel.innerText.includes("حقول مستبعدة لأسباب أمنية") && panel.innerText.includes("تحويل بنكي") && panel.innerText.includes("سارة") && panel.innerText.includes("ليجاسي")
+        hasAllText: panel.innerText.includes("أحمد العتيبي") && panel.innerText.includes("قيمة مستقبلية محفوظة") && panel.innerText.includes(longArabic) && panel.innerText.includes(longLatin) && panel.innerText.includes("تحويل بنكي") && panel.innerText.includes("سارة") && panel.innerText.includes("ليجاسي")
       };
     }, { longArabic, longLatin });
     check(`${label}: drawer is the single scroll container`, layout.panelScrollable && layout.sectionDisplay === "block" && layout.sectionOverflowY === "visible" && layout.sectionMaxHeight === "none" && layout.sectionInnerScroll <= 1, JSON.stringify({ display: layout.sectionDisplay, overflowY: layout.sectionOverflowY, maxHeight: layout.sectionMaxHeight, inner: layout.sectionInnerScroll }));

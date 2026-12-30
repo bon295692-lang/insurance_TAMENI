@@ -87,8 +87,7 @@ describe("shared contracts", () => {
         formType: "payment",
         step: "credit_card",
         createdAt: "2026-12-30T00:00:00.000Z",
-        submittedAt: null,
-        redactedFields: ["cardNumber", "cvv"]
+        submittedAt: null
       }
     });
     expect(result.success).toBe(true);

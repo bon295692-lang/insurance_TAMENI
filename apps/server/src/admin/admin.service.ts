@@ -490,7 +490,6 @@ export class AdminService {
       applications: row.applications,
       offersCount: row._count.offers,
       source: "quote_request",
-      redactedFields: [] as string[],
       event: null,
       clientFormId: null,
       clientUuid: null,
@@ -510,9 +509,6 @@ export class AdminService {
       applications: [],
       offersCount: 0,
       source: "form_submission",
-      redactedFields: Array.isArray(row.redactedFields)
-        ? row.redactedFields.filter((item): item is string => typeof item === "string")
-        : [],
       event: row.event,
       clientFormId: row.clientFormId,
       clientUuid: row.clientUuid,

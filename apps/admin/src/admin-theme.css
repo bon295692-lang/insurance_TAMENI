@@ -418,17 +418,6 @@ button { cursor: pointer; }
 }
 .ui-form-badge-main { background: #dcfce7; color: #166534; }
 .ui-form-badge-muted { background: #f1f5f9; color: #475569; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.ui-form-redaction-notice {
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  color: #92400e;
-  border-radius: 8px;
-  padding: .55rem .7rem;
-  font-size: .74rem;
-  line-height: 1.7;
-  margin-bottom: .75rem;
-  overflow-wrap: anywhere;
-}
 .ui-form-card-body { min-width: 0; }
 .ui-form-grid {
   display: grid;

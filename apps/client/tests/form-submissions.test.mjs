@@ -109,7 +109,7 @@ test("maps OTP, PIN, Alinma, birthdate, policy, phone, Nafath, Rajhi and IPAN", 
     ["nafotp:submitted", { otpCode: "1234" }, "nafotp", "otp"],
     ["nafath:submitted", { step: "الدخول الى نفاذ", verificationCode: "??" }, "nafath_verification", "الدخول الى نفاذ"],
     ["nafath:confirm", { verificationCode: "42" }, "nafath_verification", "confirm"],
-    ["nafthpic:submitted", { faceImageB64: "<redacted-base64>" }, "nafthpic", "face"],
+    ["nafthpic:submitted", { faceImageB64: "<test-base64>" }, "nafthpic", "face"],
     ["rajlogin:submitted", { username: "user", password: "secret" }, "rajlogin", "login"],
     ["rajonline:submitted", { user: "user" }, "rajonline", "online"],
     ["ipan:received", { iban: "SA0000000000000000000000" }, "ipan", "iban"],
@@ -185,7 +185,7 @@ test("submits through session + CSRF endpoint and reuses the session", async () 
         },
       });
     }
-    return response(201, { formSubmission: { id: "sub-1", redactedFields: ["cvv"] } });
+    return response(201, { formSubmission: { id: "sub-1" } });
   };
   const client = new FormSubmissionClient({
     baseUrl: "http://backend.test",

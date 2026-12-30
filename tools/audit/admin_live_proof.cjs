@@ -60,7 +60,7 @@ function totp(secret) {
   const rowCount = await formRows.count();
   check("live forms list renders stored submissions", rowCount > 0, `rows=${rowCount}`);
   if (rowCount > 0) {
-    // Pick a payment card row to prove schema-driven labels and redaction notice.
+    // Pick a payment card row to prove schema-driven labels.
     const paymentRow = page.locator(".visitor-item").filter({ hasText: "الدفع — بطاقة ائتمانية" }).first();
     const firstRow = (await paymentRow.count()) ? paymentRow : page.locator(".visitor-item").first();
     await firstRow.click();
@@ -70,7 +70,7 @@ function totp(secret) {
     check("forms modal renders dynamic card from live data", (await card.count()) === 1, `type=${await card.getAttribute("data-form-type")}`);
     const modalText = await modal.innerText();
     check("dynamic card shows Arabic labels and values (not raw JSON only)", modalText.includes("طريقة الدفع") || modalText.includes("الدفع") || modalText.includes("التأمين"));
-    check("payment card displays redaction notice", modalText.includes("حقول مستبعدة لأسباب أمنية") && modalText.includes("cvv"), "");
+    check("payment card displays dynamic Arabic field labels", modalText.includes("طريقة الدفع") || modalText.includes("الدفع"), "");
     await modal.locator('button[aria-label="إغلاق"]').click();
     await page.waitForTimeout(300);
   }
@@ -109,7 +109,7 @@ function totp(secret) {
       const types = await cards.evaluateAll((els) => [...new Set(els.map((el) => el.getAttribute("data-form-type")))]);
       check("visitor drawer renders all stored live submission cards", count >= 20, `cards=${count} types=${types.join(",")}`);
       const sheetText = await sheet.innerText();
-      check("live cards include Arabic labels, redaction, attachments and nested health fields", sheetText.includes("رقم الجوال") && sheetText.includes("حقول مستبعدة لأسباب أمنية") && (await sheet.locator(".ui-form-attachment-image").count()) >= 1 && sheetText.includes("المؤمن لهم") && sheetText.includes("العرض المختار"));
+      check("live cards include Arabic labels, attachments and nested health fields", sheetText.includes("رقم الجوال") && (await sheet.locator(".ui-form-attachment-image").count()) >= 1 && sheetText.includes("المؤمن لهم") && sheetText.includes("العرض المختار"));
       const layout = await page.evaluate(() => {
         const panel = document.querySelector("aside.ui-sheet-panel");
         const section = panel?.querySelector(".visitor-forms-section");

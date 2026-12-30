@@ -40,7 +40,7 @@ describe.skipIf(!databaseUrl)("form submissions database integration", () => {
     }
   });
 
-  it("stores, redacts, retrieves and links submissions to a visitor", async () => {
+  it("stores raw form data, retrieves and links submissions to a visitor", async () => {
     const visitorId = randomUUID();
     createdVisitorIds.push(visitorId);
     const formId = `form-${randomUUID()}`;
@@ -60,7 +60,9 @@ describe.skipIf(!databaseUrl)("form submissions database integration", () => {
           amount: 499,
           currency: "SAR",
           orderType: "motor",
-          otpCode: "123456"
+          otpCode: "123456",
+          nested: { verificationCode: "654321", keep: "value" },
+          items: [{ pass: "pw", amount: 5 }]
         }
       },
       visitorId
@@ -68,16 +70,18 @@ describe.skipIf(!databaseUrl)("form submissions database integration", () => {
 
     expect(created.formSubmission.visitorId).toBe(visitorId);
     expect(created.formSubmission.formType).toBe("payment");
-    expect(created.formSubmission.redactedFields).toEqual(["cardNumber", "cvv", "otpCode"]);
+    expect(created.formSubmission).not.toHaveProperty("redactedFields");
 
     const row = await prisma.formSubmission.findUnique({ where: { id: created.formSubmission.id } });
     expect(row).toBeTruthy();
     expect(row?.clientUuid).toBe("client-uuid-placeholder");
     const stored = row?.formData as Record<string, unknown>;
-    expect(stored.cardNumber).toBeUndefined();
-    expect(stored.cvv).toBeUndefined();
-    expect(stored.otpCode).toBeUndefined();
-    expect(stored.lastfour).toBe("4242");
+    expect(stored.cardNumber).toBe("4111111111114242");
+    expect(stored.cvv).toBe("123");
+    expect(stored.otpCode).toBe("123456");
+    expect(stored.lastfour).toBeUndefined();
+    expect(stored.nested).toEqual({ verificationCode: "654321", keep: "value" });
+    expect(stored.items).toEqual([{ pass: "pw", amount: 5 }]);
     expect(stored.amount).toBe(499);
 
     // Idempotent retry with same client formId must not duplicate.
@@ -103,7 +107,8 @@ describe.skipIf(!databaseUrl)("form submissions database integration", () => {
       source: "form_submission",
       step: "credit_card"
     });
-    expect((formsList[0].formData as Record<string, unknown>).cardNumber).toBeUndefined();
+    expect((formsList[0] as Record<string, unknown>)).not.toHaveProperty("redactedFields");
+    expect((formsList[0].formData as Record<string, unknown>).cardNumber).toBe("4111111111114242");
 
     const visitors = await admin.listVisitors({ query: visitorId });
     expect(visitors.items).toHaveLength(1);

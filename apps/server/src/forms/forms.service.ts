@@ -2,7 +2,8 @@ import { Injectable, PayloadTooLargeException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { FormSubmissionInput } from "@insurance/contracts";
 import { PrismaService } from "../prisma/prisma.service";
-import { MAX_FORM_DATA_BYTES, redactFormData } from "./redaction";
+
+const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;
 
 @Injectable()
 export class FormsService {
@@ -20,7 +21,6 @@ export class FormsService {
     const formType = input.formType.trim().toLowerCase();
     const step = input.step?.trim() || null;
     const clientFormId = input.formId?.trim() || null;
-    const { formData, redactedFields } = redactFormData(input.formData);
 
     if (clientFormId) {
       const existing = await this.prisma.formSubmission.findUnique({
@@ -41,8 +41,7 @@ export class FormsService {
           visitorId,
           formType,
           step,
-          formData: formData as Prisma.InputJsonValue,
-          redactedFields: redactedFields as Prisma.InputJsonValue,
+          formData: input.formData as Prisma.InputJsonValue,
           source: "client",
           event: input.event?.trim() || null,
           clientFormId,
@@ -73,7 +72,6 @@ export class FormsService {
     step: string | null;
     createdAt: Date;
     submittedAt: Date | null;
-    redactedFields: Prisma.JsonValue | null;
   }) {
     return {
       formSubmission: {
@@ -82,10 +80,7 @@ export class FormsService {
         formType: row.formType,
         step: row.step,
         createdAt: row.createdAt.toISOString(),
-        submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null,
-        redactedFields: Array.isArray(row.redactedFields)
-          ? row.redactedFields.filter((item): item is string => typeof item === "string")
-          : []
+        submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null
       }
     };
   }
