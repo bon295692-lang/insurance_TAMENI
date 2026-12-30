@@ -514,3 +514,66 @@ button { cursor: pointer; }
   .ui-form-card { break-inside: avoid; box-shadow: none; }
   .ui-form-raw { display: none; }
 }
+
+/* Mobile details drawer: single scroll region and no nested clipping (Stage 4) */
+.ui-sheet-panel {
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  max-width: 100vw;
+}
+.ui-sheet-panel .visitor-forms-section {
+  display: block !important;
+  flex: none !important;
+  flex-direction: initial !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 !important;
+  padding: 12px 12px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  border-top: 1px solid #dfe5eb;
+  min-width: 0;
+  max-width: 100%;
+}
+.ui-sheet-panel .visitor-forms-section .visitor-form-cards {
+  display: flex;
+  flex-direction: column;
+  gap: .9rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+.ui-sheet-panel .visitor-forms-section .ui-form-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  overflow: visible;
+}
+.ui-sheet-panel .visitor-forms-section .ui-form-raw-json {
+  max-height: none;
+  overflow: visible;
+}
+.ui-sheet-panel .visitor-forms-section .ui-form-card *,
+.ui-sheet-panel .visitor-forms-section .visitor-form-cards * {
+  max-width: 100%;
+}
+.ui-sheet-panel .visitor-forms-section img {
+  height: auto;
+}
+@media (min-width: 641px) {
+  .ui-sheet-panel .visitor-forms-section {
+    padding: 14px 16px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+@media (max-width: 640px) {
+  .ui-sheet-panel .visitor-forms-section {
+    padding: 10px 8px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .ui-sheet-panel .visitor-form-cards { gap: .75rem; }
+}
+@media (max-width: 360px) {
+  .ui-sheet-panel .visitor-forms-section { padding-inline: 6px !important; }
+}
