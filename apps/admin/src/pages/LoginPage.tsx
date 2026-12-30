@@ -31,7 +31,7 @@ export function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 ui-login-page" dir="rtl">
-      <form onSubmit={onSubmit} className="bg-white shadow-lg rounded-lg p-6 w-full max-w-sm space-y-4 ui-login-form">
+      <form onSubmit={onSubmit} className="bg-white shadow-lg rounded-lg p-6 w-full max-w-sm space-y-3 ui-login-form">
         <h1 className="text-xl font-bold text-center mb-2">تسجيل دخول المشرف</h1>
         {message ? <div className="text-red-600 text-sm text-center" role="alert">{message}</div> : null}
         <div>

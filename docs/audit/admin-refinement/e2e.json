@@ -1,0 +1,1658 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "startedAt": "2026-12-30T01:04:46.884Z",
+  "viewportResults": [
+    {
+      "label": "320",
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "360",
+      "viewport": {
+        "width": 360,
+        "height": 640
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "375",
+      "viewport": {
+        "width": 375,
+        "height": 667
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "390",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "414",
+      "viewport": {
+        "width": 414,
+        "height": 896
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "430",
+      "viewport": {
+        "width": 430,
+        "height": 932
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "768",
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "mobile": false,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "1024",
+      "viewport": {
+        "width": 1024,
+        "height": 768
+      },
+      "mobile": false,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "1280",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "mobile": false,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "1440",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "mobile": false,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "1920",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "mobile": false,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "844-landscape",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    },
+    {
+      "label": "932-landscape",
+      "viewport": {
+        "width": 932,
+        "height": 430
+      },
+      "mobile": true,
+      "routes": [
+        {
+          "route": "/dashboard",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/visitors",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/forms",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/leads/lead-1a2b3c4d",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/archive",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/cards-print",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/sp",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/payments",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/verifications",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/chat",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/admins",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/ops",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/audit",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/settings",
+          "overflow": 0,
+          "headerVisible": true,
+          "title": "تأمين المركبات"
+        },
+        {
+          "route": "/unknown-route",
+          "overflow": 0,
+          "headerVisible": false,
+          "title": "تأمين المركبات"
+        }
+      ],
+      "errors": [
+        "no header visible /unknown-route"
+      ],
+      "failures": [],
+      "maxScrollOverflow": 0
+    }
+  ],
+  "functional": [
+    {
+      "name": "dashboard visitor rows rendered",
+      "ok": true,
+      "detail": "count=3"
+    },
+    {
+      "name": "reference header tabs rendered",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "global search results shown",
+      "ok": true,
+      "detail": "نتائج البحث\nزائر: أحمد العتيبي\nID: visitor-1 · 0551234510"
+    },
+    {
+      "name": "search navigates to filtered visitor view",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/visitors?query=%D8%A3%D8%AD%D9%85%D8%AF"
+    },
+    {
+      "name": "quick replies modal opens with data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "quick reply added and PATCH persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "profile menu exposes all legacy routes",
+      "ok": true,
+      "detail": "admin مدير رئيسي الزوار والرئيسية النماذج الطلبات الدردشة المدفوعات والبطاقات التحقق الأرشيف طباعة البطاقات طلبات SP الم"
+    },
+    {
+      "name": "notifications dropdown shows recent lead",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "notification navigates to lead detail",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/leads/lead-1a2b3c4d"
+    },
+    {
+      "name": "chats dropdown lists threads",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "chat dropdown navigates to chat route",
+      "ok": true,
+      "detail": "http://127.0.0.1:5173/chat?thread=thread-1"
+    },
+    {
+      "name": "chat message sends and renders",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor detail sheet opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor detail info toggle shows contact data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor detail SP tab works",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor detail sheet closes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor block action persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "visitor unblock action persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "multi-select archive action persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "form detail modal shows JSON",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked card prefix add persists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "blocked card prefix remove persists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "payments card rows render",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "archive detail modal opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "archive restore persisted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin create persists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "admin password mismatch validation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings siteUrl persists",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "SP simulation completes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "functional interactions have no JS errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "functional interactions have no request failures",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "login": {
+    "loginForm": true,
+    "cardRect": {
+      "x": 528,
+      "y": 287,
+      "width": 384,
+      "height": 326
+    },
+    "afterLoginUrl": "http://127.0.0.1:5173/dashboard",
+    "headerVisible": true,
+    "expected401Count": 1,
+    "unexpectedErrors": [],
+    "failures": [],
+    "loginPost": true
+  },
+  "errors": [],
+  "mobile": {
+    "modalClosedByEscape": true,
+    "profileMenuVisible": true,
+    "sheetBox": {
+      "x": 0,
+      "y": 0,
+      "width": 390,
+      "height": 844
+    },
+    "modalBox": {
+      "x": 8,
+      "y": 261.5,
+      "width": 374,
+      "height": 321
+    },
+    "sheetOverflow": 0,
+    "modalOverflow": 0,
+    "errors": [],
+    "failures": []
+  },
+  "landscape": {
+    "overflow": 0,
+    "sheetOverflow": 0,
+    "errors": [],
+    "failures": []
+  },
+  "finishedAt": "2026-12-30T01:06:18.739Z",
+  "summary": {
+    "viewports": 13,
+    "routeLoads": 208,
+    "overflowFailures": 0,
+    "jsErrors": 0,
+    "networkFailures": 0,
+    "functionalChecks": 31,
+    "functionalFailed": 0
+  }
+}

@@ -4,7 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { AdminModal, Alert, Badge, EmptyState, ui } from "../components/AdminUI";
-import { MoreIcon, UserIcon } from "../components/AdminIcons";
+import { MoreIcon, SearchIcon, UserIcon } from "../components/AdminIcons";
 
 type ArchivedVisitor = {
   id: string;
@@ -30,6 +30,7 @@ export function ArchivePage() {
   const [menuId, setMenuId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
 
   const load = useCallback(() => {
     setError("");
@@ -75,18 +76,27 @@ export function ArchivePage() {
       <main className="p-4">
         {error ? <Alert tone="error">{error}</Alert> : null}
         {message ? <Alert tone="success">{message}</Alert> : null}
-        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-gray-200 pb-3 mb-1">
+        <div className="flex items-center justify-between gap-2 border-b border-gray-200 pb-3 mb-1">
+          <h1 className="text-lg font-semibold text-gray-900">المستخدمون المؤرشفون</h1>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              className="sm:hidden inline-flex items-center justify-center w-7 h-7 rounded border border-gray-200 text-gray-600"
+              aria-label="بحث في الأرشيف"
+              aria-expanded={showSearch}
+              onClick={() => setShowSearch((open) => !open)}
+            >
+              <SearchIcon className="w-4 h-4" />
+            </button>
             <span className="inline-flex min-w-[26px] h-[26px] px-2 rounded-full bg-blue-50 text-blue-600 text-sm font-semibold items-center justify-center">
               {items.length}
             </span>
-            <h1 className="text-lg font-semibold text-gray-900">المستخدمون المؤرشفون</h1>
           </div>
           <input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="بحث في الأرشيف..."
-            className="ui-input max-w-[240px] px-3 py-1.5 border border-gray-300 rounded-md text-sm"
+            className={`ui-input max-w-[240px] px-3 py-1.5 border border-gray-300 rounded-md text-sm ${showSearch ? "block" : "hidden"} sm:block`}
             aria-label="بحث في الأرشيف"
           />
         </div>

@@ -1,0 +1,99 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "generatedAt": "2026-12-30T01:01:59.053Z",
+  "checks": [
+    {
+      "name": "mobile dashboard no horizontal overflow",
+      "ok": true,
+      "detail": "overflow=0"
+    },
+    {
+      "name": "mobile page scrolls under sticky header",
+      "ok": true,
+      "detail": "{\"headerTop\":0,\"headerBottom\":136,\"scrollY\":420,\"rects\":[{\"cls\":\"content-tabs\",\"top\":-284,\"bottom\":-238},{\"cls\":\"visitors-list-container\",\"top\":-238,\"bottom\":1105}]}"
+    },
+    {
+      "name": "mobile header stays pinned while scrolling",
+      "ok": true,
+      "detail": "top=0 h=136"
+    },
+    {
+      "name": "mobile controls are at least 28px in both dimensions",
+      "ok": true,
+      "detail": "0 smaller: "
+    },
+    {
+      "name": "mobile detail sheet fits viewport with no overflow",
+      "ok": true,
+      "detail": "{\"x\":0,\"y\":0,\"w\":390,\"h\":844}"
+    },
+    {
+      "name": "mobile detail close control stays reachable",
+      "ok": true,
+      "detail": "{\"x\":354,\"y\":30,\"w\":28,\"h\":28}"
+    },
+    {
+      "name": "mobile detail sheet closes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "mobile profile menu opens within viewport",
+      "ok": true,
+      "detail": "{\"visible\":true,\"x\":39,\"y\":90,\"w\":256,\"h\":420,\"within\":true}"
+    },
+    {
+      "name": "mobile notifications dropdown stays inside viewport",
+      "ok": true,
+      "detail": "{\"x\":166,\"y\":142,\"w\":224,\"h\":91,\"within\":true}"
+    },
+    {
+      "name": "mobile cards tools panel exposes blocked cards controls",
+      "ok": true,
+      "detail": "tools=true input=true"
+    },
+    {
+      "name": "mobile archive search is collapsed by default and toggles open",
+      "ok": true,
+      "detail": "hidden=true after=true"
+    },
+    {
+      "name": "mobile admins modal fits width, scrolls to sessions and keeps 42px inputs",
+      "ok": true,
+      "detail": "{\"x\":2,\"y\":0,\"w\":386,\"h\":844,\"inputs\":[42,42,42],\"scrollable\":true,\"overflow\":0,\"sessionsVisibleAfterScroll\":true}"
+    },
+    {
+      "name": "mobile checks produce no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape dashboard has no overflow",
+      "ok": true,
+      "detail": "{\"overflow\":0,\"header\":48}"
+    },
+    {
+      "name": "landscape detail sheet fits viewport",
+      "ok": true,
+      "detail": "{\"panel\":{\"x\":0,\"y\":0,\"w\":675,\"h\":390},\"overflow\":0,\"closeVisible\":true}"
+    },
+    {
+      "name": "landscape checks produce no page errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop admins modal matches reference geometry",
+      "ok": true,
+      "detail": "{\"x\":384,\"y\":105,\"w\":672,\"h\":689,\"inputs\":[42,42,42]}"
+    }
+  ],
+  "screenshots": {},
+  "smallTouchTargets": [],
+  "mobileErrors": [],
+  "landscapeErrors": [],
+  "summary": {
+    "total": 17,
+    "failed": 0
+  }
+}

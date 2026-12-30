@@ -1,9 +1,20 @@
 export function formatDateTime(value: string): string {
   try {
-    return new Intl.DateTimeFormat("ar-SA", {
-      dateStyle: "medium",
-      timeStyle: "short"
-    }).format(new Date(value));
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    const dateText = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      numberingSystem: "arab"
+    }).format(date);
+    const timeText = new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+      numberingSystem: "arab"
+    }).format(date);
+    return `${dateText} ${timeText}`;
   } catch {
     return value;
   }

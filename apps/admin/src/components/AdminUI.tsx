@@ -80,7 +80,8 @@ export function AdminModal({
   onClose,
   children,
   size = "max-w-2xl",
-  footer
+  footer,
+  headerAction
 }: {
   open: boolean;
   title: ReactNode;
@@ -88,20 +89,26 @@ export function AdminModal({
   children: ReactNode;
   size?: string;
   footer?: ReactNode;
+  headerAction?: ReactNode;
 }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open, onClose]);
 
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-[10000] ui-modal-overlay p-3 sm:p-4"
+      className={`fixed inset-0 bg-black/50 flex items-center justify-center z-[10000] ui-modal-overlay p-3 sm:p-4 ${size.includes("ui-admins-modal") ? "ui-admins-overlay" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={typeof title === "string" ? title : "نافذة"}
@@ -114,15 +121,18 @@ export function AdminModal({
       >
         <div className="flex justify-between items-center mb-4 gap-3">
           <h3 className="text-lg font-semibold text-gray-900 min-w-0">{title}</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
-            title="إغلاق"
-            aria-label="إغلاق"
-          >
-            <CloseIcon className="w-6 h-6" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {headerAction}
+            <button
+              type="button"
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-600 transition-colors shrink-0"
+              title="إغلاق"
+              aria-label="إغلاق"
+            >
+              <CloseIcon className="w-6 h-6" />
+            </button>
+          </div>
         </div>
         {children}
         {footer ? <div className="mt-4 flex flex-wrap justify-end gap-2">{footer}</div> : null}

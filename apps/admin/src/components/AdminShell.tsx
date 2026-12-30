@@ -230,7 +230,7 @@ export function AdminShell() {
               <span className="text-purple-600 admin-stat-label">OTP</span>
             </div>
           </div>
-          <div className="w-px h-6 bg-gray-300 hidden sm:block" />
+          <div className="w-px h-6 bg-gray-300" />
           <button
             type="button"
             className="bg-gradient-to-r from-cyan-400 to-blue-600 text-white px-2 py-1 rounded transition-all hover:shadow-md"
@@ -305,9 +305,9 @@ export function AdminShell() {
           </div>
         </div>
 
-        <div ref={headerMenusRef} className="flex items-center gap-1 admin-header-right">
+        <div ref={headerMenusRef} className="flex items-center gap-2 admin-header-right">
           <div
-            className={`hidden md:flex items-center gap-2 px-2 py-1 rounded admin-site-status ${siteStatus === "live" ? "text-green-600" : siteStatus === "problem" ? "text-red-600" : "text-yellow-600"}`}
+            className={`flex items-center gap-2 px-2 py-1 rounded admin-site-status ${siteStatus === "live" ? "text-green-600" : siteStatus === "problem" ? "text-red-600" : "text-yellow-600"}`}
             title={siteStatus === "live" ? "الموقع يعمل" : siteStatus === "problem" ? "الموقع لا يعمل" : "جاري التحقق"}
           >
             <div className={`w-2 h-2 rounded-full ${siteStatus === "live" ? "bg-green-500" : siteStatus === "problem" ? "bg-red-500" : "bg-yellow-500"} ${siteStatus === "checking" ? "animate-pulse" : ""}`} />
@@ -315,7 +315,7 @@ export function AdminShell() {
               {siteStatus === "live" ? "الموقع يعمل" : siteStatus === "problem" ? "مشكلة" : "جاري التحقق"}
             </span>
           </div>
-          <div className="hidden md:block w-px h-6 bg-gray-300 mx-1" />
+          <div className="w-px h-6 bg-gray-300 mx-1" />
 
           <button
             type="button"
@@ -360,7 +360,7 @@ export function AdminShell() {
             </div>
           ) : null}
 
-          <div className="w-px h-6 bg-gray-300 mx-1 hidden sm:block" />
+          <div className="w-px h-6 bg-gray-300 mx-1" />
           <button
             type="button"
             className="relative flex-shrink-0 bg-transparent border-none cursor-pointer p-2 rounded hover:bg-gray-100 transition-colors admin-header-icon-btn"
@@ -403,7 +403,7 @@ export function AdminShell() {
             </div>
           ) : null}
 
-          <div className="w-px h-6 bg-gray-300 mx-1 hidden sm:block" />
+          <div className="w-px h-6 bg-gray-300 mx-1" />
           <button
             type="button"
             className="flex items-center gap-1.5 px-2 py-1.5 rounded text-sm text-gray-700 hover:bg-violet-50 hover:text-violet-800 transition-colors shrink-0"
@@ -427,7 +427,7 @@ export function AdminShell() {
           <span className="hidden md:inline text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 admin-role-badge">
             {roleLabel}
           </span>
-          <div className="w-px h-6 bg-gray-300 mx-1 hidden sm:block" />
+          <div className="w-px h-6 bg-gray-300 mx-1" />
           <div className="admin-profile-wrap">
             <button
               type="button"

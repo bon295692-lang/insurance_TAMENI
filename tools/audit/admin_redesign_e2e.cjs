@@ -277,6 +277,13 @@ const routes = ['/dashboard','/visitors','/forms','/leads','/leads/lead-1a2b3c4d
   await page.waitForTimeout(500);
   const sheet = page.locator('aside.ui-sheet-panel');
   check('visitor detail sheet opens', await sheet.isVisible() && (await sheet.innerText()).includes('أحمد العتيبي'));
+  const infoToggle = sheet.getByRole('button', { name: 'معلومات' });
+  if (await infoToggle.count()) {
+    await infoToggle.click();
+    await page.waitForTimeout(150);
+    check('visitor detail info toggle shows contact data', (await sheet.innerText()).includes('0551234510') || (await sheet.innerText()).includes('الهوية'));
+    await infoToggle.click();
+  }
   await sheet.getByRole('button', { name: /طلبات SP/ }).click();
   check('visitor detail SP tab works', (await sheet.innerText()).includes('فتح طلبات SP'));
   await sheet.getByRole('button', { name: 'إغلاق' }).click();
@@ -306,6 +313,8 @@ const routes = ['/dashboard','/visitors','/forms','/leads','/leads/lead-1a2b3c4d
   await formModal.locator('button[aria-label="إغلاق"]').click();
   // payments blocked cards
   await page.goto(`${BASE}/payments`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'أدوات البطاقات' }).click();
+  await page.waitForTimeout(200);
   await page.getByRole('button', { name: 'البطاقات المحظورة' }).click();
   await page.waitForTimeout(200);
   await page.locator('input[placeholder*="أول 4 أرقام"]').fill('9999');
@@ -330,9 +339,11 @@ const routes = ['/dashboard','/visitors','/forms','/leads','/leads/lead-1a2b3c4d
   await page.goto(`${BASE}/admins`, { waitUntil: 'domcontentloaded' }); await page.waitForTimeout(500);
   await page.locator('input[placeholder="اسم المستخدم"]').fill('newmod');
   await page.locator('input[placeholder="كلمة المرور"]').fill('very-strong-password-123');
+  await page.locator('input[placeholder="تأكيد كلمة المرور"]').fill('very-strong-password-123');
   await page.getByRole('button', { name: 'إنشاء' }).click();
   await page.waitForTimeout(500);
   check('admin create persists', state.admins.some((a) => a.username === 'newmod') && (await page.locator('body').innerText()).includes('تمت إضافة المشرف بنجاح'));
+  await page.getByRole('button', { name: 'تغيير كلمة المرور' }).click();
   await page.locator('input[placeholder="كلمة المرور الحالية"]').fill('current-password-123');
   await page.locator('input[placeholder="كلمة المرور الجديدة"]').fill('another-strong-pass-123');
   await page.locator('input[placeholder="تأكيد كلمة المرور الجديدة"]').fill('different-strong-pass-456');
