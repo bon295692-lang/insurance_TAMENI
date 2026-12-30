@@ -12,7 +12,7 @@ run_wrangler() {
   if command -v wrangler >/dev/null 2>&1; then wrangler "$@"; else npx --yes wrangler@4 "$@"; fi
 }
 run_opennext() {
-  if command -v opennextjs-cloudflare >/dev/null 2>&1; then opennextjs-cloudflare "$@"; else npx --yes @opennextjs/cloudflare@1.0.0 "$@"; fi
+  if command -v opennextjs-cloudflare >/dev/null 2>&1; then opennextjs-cloudflare "$@"; else npx --yes @opennextjs/cloudflare@1.21.2 "$@"; fi
 }
 
 echo "Building admin dashboard for same-origin Worker API proxy..."
@@ -22,7 +22,7 @@ run_wrangler deploy \
   --var "BACKEND_ORIGIN:${BACKEND_ORIGIN}"
 
 echo "Building customer app with OpenNext for Workers..."
-(cd "${ROOT_DIR}/apps/client" && export SKIP_WRANGLER_CONFIG_CHECK=1 && run_opennext build)
+(cd "${ROOT_DIR}/apps/client" && run_opennext build --skipWranglerConfigCheck)
 (cd "${ROOT_DIR}/apps/client" && run_wrangler deploy --config wrangler.jsonc --var "BACKEND_ORIGIN:${BACKEND_ORIGIN}")
 
 echo "Admin Worker:  https://insurance-tameni-admin.tegaraowner.workers.dev"

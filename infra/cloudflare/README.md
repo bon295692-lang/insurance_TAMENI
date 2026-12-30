@@ -6,6 +6,9 @@ Production topology:
 - Admin dashboard: Cloudflare Worker with static assets and same-origin `/api/*` proxy
 - Customer site: Next.js built with `@opennextjs/cloudflare` and same-origin `/api/v1/*` proxy
 
+The client build uses Next.js 15.5.31 with `@opennextjs/cloudflare` 1.21.2 and
+the `open-next.config.ts` configuration checked into `apps/client`.
+
 ## Required Cloudflare token permissions
 
 - Account: **Workers Scripts:Edit** (assets upload and Worker deployment)
