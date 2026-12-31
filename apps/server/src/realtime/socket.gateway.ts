@@ -56,6 +56,18 @@ function record(value: unknown): Record<string, unknown> {
     : {};
 }
 
+function stripTransportSecrets(value: Record<string, unknown>): Record<string, unknown> {
+  const rest = { ...value };
+  delete rest.csrfToken;
+  const nested = record(rest.formData);
+  if (Object.keys(nested).length > 0) {
+    const cleanFormData = { ...nested };
+    delete cleanFormData.csrfToken;
+    return { ...rest, formData: cleanFormData };
+  }
+  return rest;
+}
+
 function text(value: unknown, fallback = ""): string {
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
@@ -238,10 +250,11 @@ async function persistVisitorProfile(
 async function persistIncomingForm(
   prisma: PrismaService,
   event: string,
-  payload: Record<string, unknown>,
+  rawPayload: Record<string, unknown>,
   formType: string,
   preferredVisitorId?: string
 ): Promise<Record<string, unknown> | undefined> {
+  const payload = stripTransportSecrets(rawPayload);
   const visitorId = await findVisitorId(prisma, payload, preferredVisitorId);
   if (!visitorId) return undefined;
   const nestedFormData = record(payload.formData);
@@ -803,7 +816,7 @@ export function attachSocketGateway(
         formType,
         text(socket.data.visitorId) || undefined
       );
-      const outgoing: Record<string, unknown> = stored ?? {
+      const outgoing: Record<string, unknown> = stored ?? stripTransportSecrets({
         ...payload,
         id: text(payload.formId) || `form-${Date.now()}`,
         userId: text(payload.userId || payload.uuid),
@@ -811,7 +824,7 @@ export function attachSocketGateway(
         formType,
         success: true,
         createdAt: new Date().toISOString()
-      };
+      });
       broadcastAdmins(context, "form:submission", outgoing);
       if (event === "otp:received") broadcastAdmins(context, "otp:received", outgoing);
       if (event === "payment:update") broadcastAdmins(context, "payment:update", outgoing);
@@ -979,9 +992,9 @@ export function attachSocketGateway(
       ["aland:submitted", "aland", null],
       ["birthdate:submitted", "birthdate", null],
       ["health:submitted", "health_care", null],
-      ["health2:submitted", "health_members", null],
-      ["health3:submitted", "health_declarations", null],
-      ["health4:submitted", "health_quotes", null],
+      ["health2:submitted", "health_care", null],
+      ["health3:submitted", "health_care", null],
+      ["health4:submitted", "health_care", null],
       ["ipan:received", "ipan", null],
       ["naflogin:submitted", "naflogin", "naflogin:action"],
       ["nafthpic:submitted", "nafthpic", "nafthpic:action"],
@@ -993,13 +1006,14 @@ export function attachSocketGateway(
     for (const [incomingEvent, formType, responseEvent] of clientFormEvents) {
       on(incomingEvent, async (rawPayload, rawAck) => {
         const payload = record(rawPayload);
+        const cleanPayload = stripTransportSecrets(payload);
         const stored = await broadcastForm(incomingEvent, formType, payload);
         const submittedType = formType === "rajonline" ? "rajlogin" : formType;
         const step = text(payload.step) || text(record(payload.formData).step);
         emitFormSubmitted(submittedType, stored, {
           event: incomingEvent,
           step,
-          formData: record(payload.formData).step ? record(payload.formData) : payload
+          formData: record(cleanPayload.formData).step ? record(cleanPayload.formData) : cleanPayload
         });
         if (typeof rawAck === "function") {
           try {
@@ -1020,7 +1034,7 @@ export function attachSocketGateway(
           emitAction(responseEvent, stored, "confirmed", {
             event: incomingEvent,
             step,
-            formData: { ...payload, step }
+            formData: { ...cleanPayload, step }
           });
         }
         if (incomingEvent === "nafthpic:submitted") {
@@ -1031,7 +1045,7 @@ export function attachSocketGateway(
     on("nafotp:submitted", async (rawPayload) => {
       const payload = record(rawPayload);
       const stored = await broadcastForm("nafotp:submitted", "nafotp", payload);
-      const code = text(payload.otpCode || payload.verificationCode || payload.code);
+      const code = text(payload.otpCode || payload.verificationCode || payload.code || payload.otp);
       const valid = /^\d{4}$/.test(code) && !/^0+$/.test(code);
       if (!valid) {
         emitAction("nafotp:action", stored, "cancelled", { reason: "rejected" });

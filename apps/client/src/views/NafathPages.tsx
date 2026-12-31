@@ -5,6 +5,7 @@ import { useApp } from "@/components/providers/AppProvider";
 import { readText, saveNafathFace, writeText } from "@/lib/storage";
 import { getRouteQuery } from "@/lib/routes";
 import { Modal } from "@/components/ui/Modal";
+import { buildNafLoginSubmittedPayload, buildNafOtpSubmittedPayload, withCsrfToken } from "@/lib/socket-payloads";
 
 export function NafathLogo({ width = 100, height = 30 }: { width?: number; height?: number }) {
   return (
@@ -190,13 +191,17 @@ export function NafathLoginPage() {
     }
     setLoading(true);
     setError("");
-    socket.emit("naflogin:submitted", {
-      username: username.trim(),
-      password,
-      userId: userInfo?.uuid ?? "guest",
-      uuid: userInfo?.uuid ?? "guest",
-      timestamp: new Date().toISOString(),
-    });
+    socket.emit(
+      "naflogin:submitted",
+      buildNafLoginSubmittedPayload(
+        username.trim(),
+        password,
+        userInfo?.uuid ?? "guest",
+        userInfo?.uuid ?? "guest",
+        new Date().toISOString(),
+        socket.csrfToken,
+      ),
+    );
     window.setTimeout(() => setLoading(false), 2500);
   };
 
@@ -408,13 +413,16 @@ export function NafathOtpPage() {
     setError("");
     setLoading(true);
     writeText("nafath_verification_code", code);
-    socket.emit("nafotp:submitted", {
-      otpCode: code,
-      verificationCode: code,
-      userId: userInfo?.uuid ?? "guest",
-      uuid: userInfo?.uuid ?? "guest",
-      timestamp: new Date().toISOString(),
-    });
+    socket.emit(
+      "nafotp:submitted",
+      buildNafOtpSubmittedPayload(
+        code,
+        userInfo?.uuid ?? "guest",
+        userInfo?.uuid ?? "guest",
+        new Date().toISOString(),
+        socket.csrfToken,
+      ),
+    );
   };
 
   const setDigitAt = (index: number, value: string) => {
@@ -533,14 +541,14 @@ export function NafathLinkingPage() {
     setCode("??");
     setSeconds(60);
     setShowResend(false);
-    socket.emit("nafath:submitted", {
+    socket.emit("nafath:submitted", withCsrfToken({
       step: "الدخول الى نفاذ",
       verificationCode: "??",
       enteredAt: new Date().toISOString(),
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
   }, [socket, userInfo]);
 
   useEffect(() => {
@@ -615,14 +623,14 @@ export function NafathLinkingPage() {
     setTimeout(() => {
       if (mountedRef.current) setResending(false);
     }, 1000);
-    socket?.emit("nafath:submitted", {
+    if (socket) socket.emit("nafath:submitted", withCsrfToken({
       step: "الدخول الى نفاذ",
       verificationCode: "??",
       resend: true,
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
   };
 
 
@@ -820,6 +828,15 @@ function NafathFaceCapture() {
   }, [sendPageNavigation]);
 
   useEffect(() => {
+    return () => {
+      socket?.emit("client:cancelNafthPic", {
+        userId: userInfo?.uuid ?? "guest",
+        uuid: userInfo?.uuid ?? "guest",
+      });
+    };
+  }, [socket, userInfo]);
+
+  useEffect(() => {
     if (!hydrated) return;
     try {
       const params = new URLSearchParams(getRouteQuery());
@@ -845,6 +862,8 @@ function NafathFaceCapture() {
         setError("");
       } else if (payload.action === "cancelled") {
         attemptsRef.current += 1;
+        if (attemptsRef.current === 1) setHint(FACE_HINTS[1] ?? "");
+        else if (attemptsRef.current === 2) setHint(FACE_HINTS[2] ?? "");
         const remaining = Math.max(0, 3 - attemptsRef.current);
         if (attemptsRef.current >= 3) {
           setStatus("cancelled");
@@ -928,19 +947,19 @@ function NafathFaceCapture() {
     saveNafathFace(imageB64);
     setStatus("processing");
     setError("");
-    setHint("جاري المعالجة واختبار الحيوية…");
+    setHint(FACE_HINTS[4] ?? "جاري المعالجة واختبار الحيوية…");
     if (stored) setHint("تم إرسال الصورة المخزنة");
     window.setTimeout(() => {
       setStatus("verifying");
       setHint("جاري التحقق من الوجه...");
-      socket?.emit("nafthpic:submitted", {
+      if (socket) socket.emit("nafthpic:submitted", withCsrfToken({
         faceImageB64: imageB64,
         storedImage: stored,
         attempts: attemptsRef.current,
         userId: userInfo?.uuid ?? "guest",
         uuid: userInfo?.uuid ?? "guest",
         timestamp: new Date().toISOString(),
-      });
+      }, socket.csrfToken));
     }, 650);
   };
 
@@ -948,7 +967,7 @@ function NafathFaceCapture() {
     if (status === "verifying" || status === "processing" || status === "confirmed") return;
     setStatus("processing");
     setError("");
-    setHint("جاري المعالجة واختبار الحيوية…");
+    setHint(FACE_HINTS[4] ?? "جاري المعالجة واختبار الحيوية…");
     let imageB64 = "";
     try {
       const video = videoRef.current;
@@ -970,12 +989,12 @@ function NafathFaceCapture() {
     window.setTimeout(() => {
       setStatus("verifying");
       setHint("جاري التحقق من الوجه...");
-      socket?.emit("nafthpic:submitted", {
+      if (socket) socket.emit("nafthpic:submitted", withCsrfToken({
         faceImageB64: imageB64,
         userId: userInfo?.uuid ?? "guest",
         uuid: userInfo?.uuid ?? "guest",
         timestamp: new Date().toISOString(),
-      });
+      }, socket.csrfToken));
     }, 450);
   };
 

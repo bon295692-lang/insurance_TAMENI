@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test tests/geo-block.test.mjs tests/payment.test.mjs tests/card-design.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs tests/iam-actions.test.mjs tests/api-error-envelopes.test.mjs tests/api-resilience.test.mjs tests/endpoint-matrix.test.mjs tests/backend-flow.test.mjs tests/form-submissions.test.mjs tests/privacy.test.mjs tests/ui-foundation.test.mjs tests/recaptcha.test.mjs tests/selfhosting-parity.test.mjs tests/socket.test.mjs tests/health-submission.test.mjs"
+    "test": "node --experimental-strip-types --test tests/geo-block.test.mjs tests/payment.test.mjs tests/card-design.test.mjs tests/routes.test.mjs tests/motor-guard.test.mjs tests/api-contracts.test.mjs tests/iam-actions.test.mjs tests/api-error-envelopes.test.mjs tests/api-resilience.test.mjs tests/endpoint-matrix.test.mjs tests/backend-flow.test.mjs tests/form-submissions.test.mjs tests/privacy.test.mjs tests/ui-foundation.test.mjs tests/recaptcha.test.mjs tests/selfhosting-parity.test.mjs tests/socket.test.mjs tests/health-submission.test.mjs tests/socket-payloads.test.mjs tests/css-parity.test.mjs"
   },
   "dependencies": {
     "@insurance/contracts": "workspace:*",

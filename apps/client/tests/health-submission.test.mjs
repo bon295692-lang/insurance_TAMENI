@@ -136,7 +136,7 @@ test("health step 1 rejects immediately when disconnected, throws on emit, or lo
   assert.equal(disconnected.emitted.length, 0);
   assert.equal(
     healthSubmissionErrorMessage(new HealthSubmissionError("socket_not_connected", "x")),
-    "الاتصال غير متاح. يرجى المحاولة أخرى.",
+    "الاتصال غير متاح. يرجى المحاولة مرة أخرى.",
   );
 
   const throwing = new FakeSocket();

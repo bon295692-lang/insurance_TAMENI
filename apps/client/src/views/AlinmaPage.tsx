@@ -119,7 +119,7 @@ export function AlinmaPage() {
     sendingRef.current = true;
     setLoading(true);
     setError("");
-    socket.emit("alinma:confirmed", {
+    socket.emit("alinma:confirmed", socket.withCsrfToken({
       userId: userInfo?.uuid,
       uuid: userInfo?.uuid,
       totalAmount: amount,
@@ -127,7 +127,7 @@ export function AlinmaPage() {
       cardType,
       merchantName: merchant,
       formId,
-    });
+    }));
   }, [expired, socket, userInfo, amount, lastFour, cardType, merchant, formId]);
 
   const cancel = () => {

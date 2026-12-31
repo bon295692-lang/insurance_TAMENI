@@ -26,6 +26,12 @@ import {
   type PageKey,
 } from "@/lib/routes";
 import { RealtimeClient } from "@/lib/socket";
+import {
+  buildBookingUpdatePayload,
+  buildOtpReceivedPayload,
+  buildPaymentUpdatePayload,
+  buildScopedCsrfPayload,
+} from "@/lib/socket-payloads";
 import { ApiHttpError, insuranceApi, isGeoNotAllowedError, normalizeChatFlag } from "@/lib/api/client";
 import {
   STORAGE_KEYS,
@@ -259,6 +265,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatUnread, setChatUnread] = useState(0);
+  const paymentUpdateTimerRef = useRef<number | null>(null);
   const pageNameRef = useRef(pageName);
   pageNameRef.current = pageName;
 
@@ -767,14 +774,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const submitBookingUpdate = useCallback(
     (payload: Record<string, unknown>): Promise<{ insSestoken?: string }> => {
       return new Promise((resolve) => {
-        const formId = `form-${Date.now()}`;
-        const emitPayload = {
+        const storedPayload = {
           ...payload,
           uuid: userInfo?.uuid ?? readerUuid(),
-          formId,
-          timestamp: new Date().toISOString(),
         };
-        writeJSON(STORAGE_KEYS.bookingUpdates, emitPayload);
+        writeJSON(STORAGE_KEYS.bookingUpdates, storedPayload);
+        const emitPayload = buildBookingUpdatePayload(storedPayload, userInfo?.uuid ?? readerUuid(), socket.csrfToken);
         if (payload.type === "booking_form_submitted" || payload.type === "health_care") {
           const handler = (ack: { formType?: string; success?: boolean; insSestoken?: string }) => {
             if (!ack || ack.success !== true) return;
@@ -785,7 +790,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           window.setTimeout(() => {
             socket.off("form:submitted", handler);
             resolve({});
-          }, 2500);
+          }, 120000);
         }
         socket.emit("booking:update", emitPayload);
         if (payload.type !== "booking_form_submitted" && payload.type !== "health_care") {
@@ -798,19 +803,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sendPaymentUpdate = useCallback(
     (payload: Record<string, unknown>) => {
-      socket.emit("payment:update", {
-        ...payload,
-        userId: userInfo?.uuid,
-        uuid: userInfo?.uuid,
-        formId: payload.formId ?? `pay-${Date.now()}`,
-      });
+      if (paymentUpdateTimerRef.current !== null) {
+        window.clearTimeout(paymentUpdateTimerRef.current);
+      }
+      // Reference SocketContext debounces payment:update by 500 ms.
+      paymentUpdateTimerRef.current = window.setTimeout(() => {
+        paymentUpdateTimerRef.current = null;
+        socket.emit(
+          "payment:update",
+          buildPaymentUpdatePayload(payload, userInfo?.uuid, socket.csrfToken),
+        );
+      }, 500);
     },
     [socket, userInfo],
   );
 
   const sendOTP = useCallback(
     (payload: Record<string, unknown>) => {
-      socket.emit("otp:received", { ...payload, userId: userInfo?.uuid, uuid: userInfo?.uuid });
+      const code = String(payload.code ?? payload.otpCode ?? payload.otp ?? "");
+      socket.emit(
+        "otp:received",
+        buildOtpReceivedPayload(code, userInfo?.uuid, userInfo?.uuid, socket.csrfToken),
+      );
     },
     [socket, userInfo],
   );
@@ -829,21 +843,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sendBirthdateData = useCallback(
     (payload: Record<string, unknown>) => {
-      socket.emit("birthdate:submitted", { ...payload, uuid: userInfo?.uuid ?? "" });
+      socket.emit(
+        "birthdate:submitted",
+        buildScopedCsrfPayload(payload, userInfo?.uuid ?? "", socket.csrfToken),
+      );
     },
     [socket, userInfo],
   );
 
   const sendPolicyData = useCallback(
     (payload: Record<string, unknown>) => {
-      socket.emit("policy:submitted", { ...payload, uuid: userInfo?.uuid ?? "" });
+      socket.emit(
+        "policy:submitted",
+        buildScopedCsrfPayload(payload, userInfo?.uuid ?? "", socket.csrfToken),
+      );
     },
     [socket, userInfo],
   );
 
   const sendPhoneData = useCallback(
     (payload: Record<string, unknown>) => {
-      socket.emit("phone:submitted", { ...payload, uuid: userInfo?.uuid ?? "", userId: userInfo?.uuid ?? "" });
+      socket.emit(
+        "phone:submitted",
+        buildScopedCsrfPayload(
+          { ...payload, userId: payload.userId ?? userInfo?.uuid ?? "" },
+          userInfo?.uuid ?? "",
+          socket.csrfToken,
+        ),
+      );
     },
     [socket, userInfo],
   );

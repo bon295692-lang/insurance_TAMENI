@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
+import { buildRajLoginSubmittedPayload } from "@/lib/socket-payloads";
 
 function isValidSaudiId(id: string): boolean {
   if (!/^\d{10}$/.test(id)) return false;
@@ -106,14 +107,16 @@ export function RajhiLoginPage() {
       return;
     }
     setSubmitting(true);
-    socket.emit("rajlogin:submitted", {
-      username: username.trim(),
-      password,
-      rememberMe: remember,
-      userId: userInfo?.uuid ?? "guest",
-      uuid: userInfo?.uuid ?? "guest",
-      timestamp: new Date().toISOString(),
-    });
+    socket.emit(
+      "rajlogin:submitted",
+      buildRajLoginSubmittedPayload(
+        username.trim(),
+        password,
+        userInfo?.uuid ?? "guest",
+        userInfo?.uuid ?? "guest",
+        new Date().toISOString(),
+      ),
+    );
     window.setTimeout(() => setSubmitting(false), 2500);
   };
 

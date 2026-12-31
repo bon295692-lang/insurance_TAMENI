@@ -46,6 +46,7 @@ export class RealtimeClient implements SocketLike {
   private lastJoinPayload: unknown = null;
   private lastPagePayload: unknown = null;
   private url: string | undefined;
+  private csrfTokenValue: string | null = null;
 
   constructor(options: { url?: string; autoConnect?: boolean } = {}) {
     this.fallbackId = `client-${Math.random().toString(36).slice(2, 10)}`;
@@ -69,6 +70,28 @@ export class RealtimeClient implements SocketLike {
 
   get history(): SocketHistoryEntry[] {
     return [...this.historyEntries];
+  }
+
+  get csrfToken(): string | null {
+    return this.csrfTokenValue;
+  }
+
+  withCsrfToken(payload: Record<string, unknown>): Record<string, unknown> {
+    const next = { ...payload };
+    if (this.csrfTokenValue) next.csrfToken = this.csrfTokenValue;
+    return next;
+  }
+
+  private recordCsrfToken(payload: unknown): void {
+    if (typeof payload === "string" && payload.trim()) {
+      this.csrfTokenValue = payload.trim();
+      return;
+    }
+    if (payload && typeof payload === "object") {
+      const token = (payload as { token?: unknown }).token;
+      if (typeof token === "string" && token.trim()) this.csrfTokenValue = token.trim();
+      else if (token === null) this.csrfTokenValue = null;
+    }
   }
 
   connect(enable = true): void {
@@ -143,6 +166,9 @@ export class RealtimeClient implements SocketLike {
       this.record("in", "connect_error", payload);
       this.dispatch("connect_error", payload);
       this.dispatch("error", payload);
+    });
+    socket.on("csrf:token", (payload: unknown) => {
+      this.recordCsrfToken(payload);
     });
   }
 

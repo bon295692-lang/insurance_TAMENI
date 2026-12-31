@@ -61,10 +61,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function healthSubmissionErrorMessage(error: unknown): string {
   if (error instanceof HealthSubmissionError) {
     if (error.code === "socket_not_connected" || error.code === "disconnected") {
-      return "الاتصال غير متاح. يرجى المحاولة أخرى.";
+      return "الاتصال غير متاح. يرجى المحاولة مرة أخرى.";
     }
   }
-  return "تعذر تأكيد إرسال البيانات. يرجى المحاولة أخرى.";
+  return "تعذر تأكيد إرسال البيانات. يرجى المحاولة مرة أخرى.";
 }
 
 /**

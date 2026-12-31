@@ -6,6 +6,7 @@ import { recaptchaScriptUrl, recaptchaSiteKey } from "../lib/recaptcha-config";
 import "./globals.css";
 import "./fonts.css";
 import "./design-system.css";
+import "./reference-gap-parity.css";
 
 export const metadata: Metadata = {
   title: "تأمين السيارات ",

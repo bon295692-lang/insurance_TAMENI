@@ -8,7 +8,7 @@ import { STORAGE_KEYS, writeJSON } from "@/lib/storage";
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 export function BirthdatePage() {
-  const { sendPageNavigation, sendBirthdateData, socket, navigate, userInfo, hydrated } = useApp();
+  const { sendPageNavigation, sendBirthdateData, socket, navigate, hydrated } = useApp();
   const [day, setDay] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
@@ -79,8 +79,6 @@ export function BirthdatePage() {
       month,
       year,
       monthName,
-      userId: userInfo?.uuid ?? "guest",
-      uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
     };
     writeJSON(STORAGE_KEYS.birthdate, payload);

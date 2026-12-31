@@ -89,7 +89,7 @@ export function HealthStep1Page() {
     event.preventDefault();
     if (submitting) return;
     if (!socket?.connected) {
-      setError("الاتصال غير متاح. يرجى المحاولة أخرى.");
+      setError("الاتصال غير متاح. يرجى المحاولة مرة أخرى.");
       return;
     }
     if (!validForm) return;

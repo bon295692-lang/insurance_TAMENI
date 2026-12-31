@@ -185,11 +185,7 @@ export function OtpPage() {
       setSubmitting(true);
       setError("");
       sendOTP({
-        otpCode: value,
-        totalAmount: amount,
-        lastfour: lastFour,
-        cardType: brandType,
-        formId: formIdRef.current,
+        code: value,
       });
     },
     [code, submitting, isRajhi, socket, userInfo, amount, lastFour, brandType, sendOTP],

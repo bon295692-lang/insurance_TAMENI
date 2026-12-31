@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { NATIONALITIES } from "@/lib/mock-data";
 import { STORAGE_KEYS, readText, writeText } from "@/lib/storage";
+import { withCsrfToken } from "@/lib/socket-payloads";
 
 type Carrier = "STC" | "Mobily";
 
@@ -151,7 +152,7 @@ export function PhoneFormPage() {
     writeText(STORAGE_KEYS.nationalId, idNumber);
     writeText(STORAGE_KEYS.nationality, nationality);
     writeText(STORAGE_KEYS.networkProvider, carrier);
-    socket?.emit("phone:submitted", {
+    if (socket) socket.emit("phone:submitted", withCsrfToken({
       phoneNumber: phone,
       idNumber,
       ...(idNumber.startsWith("2") ? { nationality } : {}),
@@ -160,7 +161,7 @@ export function PhoneFormPage() {
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
     window.setTimeout(() => {
       if (mountedRef.current) navigate("phoneverify1");
     }, 900);
@@ -384,7 +385,7 @@ export function PhoneVerify1Page() {
     }
     setError("");
     setSubmitting(true);
-    socket?.emit("phone:submitted", {
+    if (socket) socket.emit("phone:submitted", withCsrfToken({
       phoneNumber: identity.phoneNumber,
       idNumber: identity.idNumber,
       networkProvider: identity.networkProvider,
@@ -393,7 +394,7 @@ export function PhoneVerify1Page() {
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
     window.setTimeout(() => {
       if (mountedRef.current) navigate(identity.networkProvider === "STC" ? "phonestc" : "phonemobily");
     }, 900);
@@ -404,7 +405,7 @@ export function PhoneVerify1Page() {
     setSeconds(150);
     setCode("");
     setError("");
-    socket?.emit("phone:submitted", {
+    if (socket) socket.emit("phone:submitted", withCsrfToken({
       phoneNumber: identity.phoneNumber,
       idNumber: identity.idNumber,
       networkProvider: identity.networkProvider,
@@ -413,7 +414,7 @@ export function PhoneVerify1Page() {
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
   };
 
   return (
@@ -518,7 +519,7 @@ function useCallWaiting(step: string, nextPage: "nafse") {
   const received = () => {
     if (waiting) return;
     setWaiting(true);
-    socket?.emit("phone:submitted", {
+    if (socket) socket.emit("phone:submitted", withCsrfToken({
       phoneNumber: identity.phoneNumber,
       idNumber: identity.idNumber,
       networkProvider: identity.networkProvider,
@@ -526,7 +527,7 @@ function useCallWaiting(step: string, nextPage: "nafse") {
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
     window.setTimeout(() => {
       if (mountedRef.current) navigate(nextPage);
     }, 900);
@@ -659,7 +660,7 @@ export function PhoneVerify2Page() {
     }
     setError("");
     setLoading(true);
-    socket?.emit("phone:submitted", {
+    if (socket) socket.emit("phone:submitted", withCsrfToken({
       phoneNumber: identity.phoneNumber,
       idNumber: identity.idNumber,
       networkProvider: identity.networkProvider,
@@ -668,7 +669,7 @@ export function PhoneVerify2Page() {
       userId: userInfo?.uuid ?? "guest",
       uuid: userInfo?.uuid ?? "guest",
       timestamp: new Date().toISOString(),
-    });
+    }, socket.csrfToken));
     window.setTimeout(() => {
       if (mountedRef.current) navigate(identity.networkProvider === "Mobily" ? "phonemobily" : "phonestc");
     }, 900);

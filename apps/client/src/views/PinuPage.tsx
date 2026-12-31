@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { readJSON, STORAGE_KEYS } from "@/lib/storage";
+import { buildPinReceivedPayload } from "@/lib/socket-payloads";
 
 export function PinuPage() {
   const { navigate, sendPageNavigation, socket, userInfo, hydrated } = useApp();
@@ -57,14 +58,10 @@ export function PinuPage() {
       processingRef.current = true;
       setSubmitting(true);
       setError("");
-      socket.emit("pin:received", {
-        pin: pinValue,
-        userId: userInfo?.uuid,
-        uuid: userInfo?.uuid,
-        lastfour: lastFour,
-        cardType,
-        bankImage,
-      });
+      socket.emit(
+        "pin:received",
+        buildPinReceivedPayload(pinValue, userInfo?.uuid, userInfo?.uuid, socket.csrfToken),
+      );
       window.setTimeout(() => {
         if (processingRef.current) {
           processingRef.current = false;
@@ -72,7 +69,7 @@ export function PinuPage() {
         }
       }, 1400);
     },
-    [submitting, socket, userInfo, lastFour, cardType, bankImage, navigate],
+    [submitting, socket, userInfo, navigate],
   );
 
   const handleChange = (index: number, raw: string) => {

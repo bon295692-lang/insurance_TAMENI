@@ -205,4 +205,62 @@ describe("Socket.IO health submission contract", () => {
     ws.close();
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
+
+  it("maps health3/health4 follow-ups to health_care and strips csrfToken before persistence", async () => {
+    const saved: SavedForm[] = [];
+    const gateway = await startGateway(saved);
+    closeServer = gateway.close;
+
+    const ws = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const inbox = new MessageInbox();
+    ws.addEventListener("message", (event) => inbox.push(String(event.data)));
+    await waitForOpen(ws);
+    await inbox.waitFor((message) => message.startsWith("0"), 4000);
+    ws.send("40");
+    await inbox.waitFor((message) => message.startsWith("40"), 4000);
+    ws.send(
+      `42${JSON.stringify([
+        "user:join",
+        {
+          userId: "client-uuid-health-1",
+          uuid: "client-uuid-health-1",
+          userName: "Guest",
+          userType: "client",
+          userInfo: { uuid: "client-uuid-health-1" },
+        },
+      ])}`,
+    );
+    await inbox.waitFor((message) => message.includes("user:joined"), 4000);
+
+    const payload = {
+      step: "healthcare step3",
+      submissionKey: "sub-3",
+      declarations: { "1234567890": { q1: true, q2: false, q3: false, saved: true } },
+      acceptTerms: true,
+      userId: "client-uuid-health-1",
+      uuid: "client-uuid-health-1",
+      timestamp: "2026-12-31T20:05:00.000Z",
+      csrfToken: "csrf-secret",
+    };
+    ws.send(`42${JSON.stringify(["health3:submitted", payload])}`);
+
+    const submittedMessage = await inbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "form:submitted";
+    });
+    const submitted = parseSocketIOEvent(submittedMessage);
+    expect(submitted?.payload.formType).toBe("health_care");
+    expect(submitted?.payload.event).toBe("health3:submitted");
+    expect(submitted?.payload.step).toBe("healthcare step3");
+    expect((submitted?.payload.formData as Record<string, unknown>).csrfToken).toBeUndefined();
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]?.formType).toBe("health_care");
+    expect(saved[0]?.event).toBe("health3:submitted");
+    expect(saved[0]?.formData.csrfToken).toBeUndefined();
+    expect(saved[0]?.formData.acceptTerms).toBe(true);
+
+    ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
 });
