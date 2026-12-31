@@ -106,6 +106,31 @@ test("admin Worker forwards session cookie and proxy headers for GET /admin/me",
   );
 });
 
+test("admin Worker returns authenticated GET /admin/me payload and CSRF token", async () => {
+  await withFetch(
+    async () =>
+      new Response(
+        JSON.stringify({
+          admin: { id: "admin-1", username: "admin", role: "SUPERADMIN" },
+          csrfToken: "derived-csrf-token"
+        }),
+        { status: 200, headers: { "content-type": "application/json; charset=utf-8" } }
+      ),
+    async () => {
+      const request = new Request(`${WORKER_ORIGIN}/api/v1/admin/me`, {
+        method: "GET",
+        headers: { cookie: "admin_session=session-token" }
+      });
+      const response = await worker.fetch(request, ENV);
+      const body = await response.json();
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.equal(body.admin.username, "admin");
+      assert.equal(body.csrfToken, "derived-csrf-token");
+    }
+  );
+});
+
 test("admin Worker preserves Secure HttpOnly SameSite cookies from admin login", async () => {
   const cookie = "admin_session=session-token; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=28800";
   await withFetch(

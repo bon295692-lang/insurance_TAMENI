@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { UnauthorizedException } from "@nestjs/common";
 import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession, sha256 } from "../src/admin/admin.auth.guard";
 import { AdminController } from "../src/admin/admin.controller";
@@ -80,5 +80,36 @@ describe("admin security primitives", () => {
       adminUser: { id: "admin-1", username: "admin", role: "SUPERADMIN" }
     } as never);
     expect(result.csrfToken).toBe(csrfToken);
+  });
+
+  it("sets a hardened HttpOnly SameSite admin session cookie on login", async () => {
+    const setCookie = vi.fn();
+    const admins = {
+      login: vi.fn(async () => ({
+        token: "session-token",
+        admin: { id: "admin-1", username: "admin", role: "SUPERADMIN" },
+        csrfToken: "csrf-token",
+        expiresAt: new Date(Date.now() + 60_000).toISOString()
+      })),
+      logout: vi.fn()
+    };
+    const controller = new AdminController(admins as never);
+    const result = await controller.login(
+      { username: "admin", password: "password", totpCode: "123456" },
+      { setCookie } as never
+    );
+    expect(result).toMatchObject({ csrfToken: "csrf-token" });
+    expect(setCookie).toHaveBeenCalledWith(
+      "admin_session",
+      "session-token",
+      expect.objectContaining({
+        path: "/",
+        httpOnly: true,
+        sameSite: "strict",
+        maxAge: expect.any(Number)
+      })
+    );
+    const options = setCookie.mock.calls[0][2];
+    expect(options.secure).toBe(process.env.NODE_ENV === "production");
   });
 });
