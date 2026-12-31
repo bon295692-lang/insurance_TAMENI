@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -33,4 +34,36 @@ test("admin bundle connects only to the apex bondata.cc origin, never a bondata.
     assert.ok(bundle.includes('||"https://bondata.cc"'), `${root} bundle must use the apex API origin`);
     assert.equal(/https?:\/\/[A-Za-z0-9_-]+\.bondata\.cc/.test(bundle), false);
   }
+});
+
+test("reference-origin shim routes admin API fetches through the same-origin Worker", async () => {
+  const shim = fs.readFileSync(path.join(adminRoot, "public/assets/reference-origin.js"), "utf8");
+  assert.equal(shim, fs.readFileSync(path.join(adminRoot, "dist/assets/reference-origin.js"), "utf8"));
+  const calls = [];
+  const sandbox = {
+    window: {
+      location: { href: "https://insurance-tameni-admin.tegaraowner.workers.dev/" },
+      fetch: async (input, init) => {
+        calls.push({ input, init });
+        return new Response("ok", { status: 200 });
+      }
+    },
+    URL,
+    Request,
+    Response,
+    console
+  };
+  vm.runInNewContext(shim, sandbox);
+  await sandbox.window.fetch("https://bondata.cc/api/admin/form-submissions?userId=u1", {
+    method: "GET",
+    headers: { Authorization: "Bearer token" }
+  });
+  await sandbox.window.fetch(new URL("https://bondata.cc/api/admin/verify-session"));
+  await sandbox.window.fetch("https://bondata.cc/socket.io/?EIO=4&transport=polling");
+  assert.equal(calls[0].input, "/api/admin/form-submissions?userId=u1");
+  assert.equal(calls[0].init.method, "GET");
+  assert.equal(calls[0].init.credentials, "same-origin");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer token");
+  assert.equal(calls[1].input, "/api/admin/verify-session");
+  assert.equal(calls[2].input, "https://bondata.cc/socket.io/?EIO=4&transport=polling");
 });
