@@ -497,8 +497,13 @@ export class AdminService {
         lastSeenAt: visitor.lastSeenAt.toISOString(),
         ipHash: visitor.ipHash,
         country: visitor.country,
+        countryCode: visitor.countryCode,
         city: visitor.city,
+        region: visitor.region,
         device: visitor.device,
+        browser: visitor.browser,
+        browserVersion: visitor.browserVersion,
+        os: visitor.os,
         status: visitor.status,
         hasSession: visitor.sessions.length > 0 && !visitor.sessions[0]?.revokedAt,
         formsCount: visitor._count.quoteRequests + visitor._count.formSubmissions,
@@ -519,7 +524,8 @@ export class AdminService {
         productType: latestSubmission
           ? deriveProductType(latestSubmission.formType, latestSubmission.formData) || latestRequest?.productType || null
           : latestRequest?.productType ?? null,
-        currentPage: profile.currentPage || quoteProfile.currentPage,
+        currentPage: profile.currentPage || quoteProfile.currentPage || visitor.currentPage || "",
+        lastPage: visitor.lastPage || "",
         statusNote: profile.statusNote || quoteProfile.statusNote
       };
     });

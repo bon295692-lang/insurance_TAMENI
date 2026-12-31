@@ -1,6 +1,7 @@
 import { Injectable, PayloadTooLargeException } from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import type { FormSubmissionInput } from "@insurance/contracts";
+import { definedMetadata, type VisitorProfileMetadata } from "../common/visitor-profile";
 import { PrismaService } from "../prisma/prisma.service";
 
 const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;
@@ -9,7 +10,7 @@ const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;
 export class FormsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(input: FormSubmissionInput, visitorId: string) {
+  async create(input: FormSubmissionInput, visitorId: string, metadata: VisitorProfileMetadata = {}) {
     const serialized = JSON.stringify(input.formData);
     if (Buffer.byteLength(serialized, "utf8") > MAX_FORM_DATA_BYTES) {
       throw new PayloadTooLargeException({
@@ -29,10 +30,12 @@ export class FormsService {
       if (existing) return this.toResponse(existing);
     }
 
+    const now = new Date();
+    const profile = definedMetadata(metadata);
     await this.prisma.visitor.upsert({
       where: { id: visitorId },
-      create: { id: visitorId, lastSeenAt: new Date() },
-      update: { lastSeenAt: new Date() }
+      create: { id: visitorId, lastSeenAt: now, ...profile },
+      update: { lastSeenAt: now, ...profile }
     });
 
     try {

@@ -273,6 +273,31 @@ export class FormSubmissionClient {
     this.csrfToken = token;
   }
 
+  private visitorContextHeaders(): Record<string, string> {
+    if (typeof window === "undefined") return {};
+    const readValue = (key: string): string => {
+      const cookieValue = readCookie(key);
+      if (cookieValue) return cookieValue;
+      try {
+        return window.localStorage?.getItem(key) ?? "";
+      } catch {
+        return "";
+      }
+    };
+    const fields: Array<[string, string]> = [
+      ["x-client-country-code", STORAGE_KEYS.userCountryCode],
+      ["x-client-country", STORAGE_KEYS.userCountry],
+      ["x-client-city", STORAGE_KEYS.userCity],
+      ["x-client-region", STORAGE_KEYS.userRegion],
+    ];
+    const headers: Record<string, string> = {};
+    for (const [header, key] of fields) {
+      const value = readValue(key).trim();
+      if (value) headers[header] = encodeURIComponent(value);
+    }
+    return headers;
+  }
+
   private async ensureSession(force = false): Promise<string> {
     if (!force) {
       const cached = this.readBootstrapCsrf();
@@ -317,6 +342,7 @@ export class FormSubmissionClient {
         headers: {
           "content-type": "application/json",
           "x-csrf-token": csrf,
+          ...this.visitorContextHeaders(),
         },
         body: JSON.stringify(normalizedInput),
       });

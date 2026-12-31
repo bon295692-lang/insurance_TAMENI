@@ -3,6 +3,14 @@ import { Server, type Socket } from "socket.io";
 import { env } from "../config/env";
 import { csrfTokenForSession, sha256 } from "../admin/admin.auth.guard";
 import { AdminService } from "../admin/admin.service";
+import {
+  cleanVisitorMetadata,
+  definedMetadata,
+  visitorMetadataFromHeaders,
+  visitorMetadataFromUserInfo,
+  type HeaderBag,
+  type VisitorProfileMetadata
+} from "../common/visitor-profile";
 import { PrismaService } from "../prisma/prisma.service";
 import { SessionService } from "../session/session.service";
 
@@ -17,6 +25,14 @@ type ConnectedUser = {
   currentPage: string;
   isTyping: boolean;
   updatedAt: string;
+  browser: string;
+  browserVersion: string;
+  os: string;
+  device: string;
+  country: string;
+  countryCode: string;
+  city: string;
+  region: string;
 };
 
 type GatewayContext = {
@@ -174,6 +190,48 @@ async function findVisitorId(
     if (created) return created.id;
   }
   return undefined;
+}
+
+/** Resolve an already-persisted visitor without creating a new row during socket joins. */
+async function lookupExistingVisitorId(
+  prisma: PrismaService,
+  payload: Record<string, unknown>
+): Promise<string | undefined> {
+  const candidates = [payload.visitorId, payload.userId, payload.uuid, payload.clientUuid]
+    .map((value) => text(value))
+    .filter((value, index, list) => Boolean(value) && list.indexOf(value) === index);
+  for (const candidate of candidates) {
+    const byVisitor = await prisma.visitor.findUnique({ where: { id: candidate }, select: { id: true } }).catch(() => null);
+    if (byVisitor) return byVisitor.id;
+  }
+  for (const candidate of candidates) {
+    const bySubmission = await prisma.formSubmission
+      .findFirst({
+        where: { clientUuid: candidate },
+        orderBy: { createdAt: "desc" },
+        select: { visitorId: true }
+      })
+      .catch(() => null);
+    if (bySubmission) return bySubmission.visitorId;
+  }
+  return undefined;
+}
+
+async function persistVisitorProfile(
+  prisma: PrismaService,
+  payload: Record<string, unknown>,
+  metadata: VisitorProfileMetadata
+): Promise<void> {
+  const profile = definedMetadata(metadata);
+  if (Object.keys(profile).length === 0) return;
+  const visitorId = await lookupExistingVisitorId(prisma, payload);
+  if (!visitorId) return;
+  await prisma.visitor
+    .update({
+      where: { id: visitorId },
+      data: { ...profile, lastSeenAt: new Date() }
+    })
+    .catch(() => undefined);
 }
 
 async function persistIncomingForm(
@@ -547,6 +605,9 @@ export function attachSocketGateway(
     if (socket.recovered && !isAdmin && text(socket.data.uuid)) {
       const storedUser = record(socket.data.user);
       const uuid = text(socket.data.uuid);
+      const headerMetadata = visitorMetadataFromHeaders(
+        socket.handshake.headers as unknown as HeaderBag
+      );
       const restored: ConnectedUser = {
         socketId: socket.id,
         userId: text(storedUser.userId) || uuid,
@@ -556,7 +617,15 @@ export function attachSocketGateway(
         status: "online",
         currentPage: text(storedUser.currentPage),
         isTyping: false,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        browser: text(storedUser.browser) || headerMetadata.browser || "",
+        browserVersion: text(storedUser.browserVersion) || headerMetadata.browserVersion || "",
+        os: text(storedUser.os) || headerMetadata.os || "",
+        device: text(storedUser.device) || headerMetadata.device || "",
+        country: text(storedUser.country) || headerMetadata.country || "",
+        countryCode: text(storedUser.countryCode) || headerMetadata.countryCode || "",
+        city: text(storedUser.city) || headerMetadata.city || "",
+        region: text(storedUser.region) || headerMetadata.region || ""
       };
       connectedUsers.set(socket.id, restored);
       socket.data.user = restored;
@@ -577,6 +646,13 @@ export function attachSocketGateway(
       }
       const userInfo = record(payload.userInfo);
       const uuid = text(payload.uuid || payload.userId || userInfo.uuid) || socket.id;
+      const headerMetadata = visitorMetadataFromHeaders(
+        socket.handshake.headers as unknown as HeaderBag
+      );
+      const metadata = cleanVisitorMetadata({
+        ...headerMetadata,
+        ...definedMetadata(visitorMetadataFromUserInfo(userInfo, payload))
+      });
       const user: ConnectedUser = {
         socketId: socket.id,
         userId: text(payload.userId || payload.uuid) || uuid,
@@ -586,7 +662,15 @@ export function attachSocketGateway(
         status: "online",
         currentPage: text(payload.page || payload.currentPage),
         isTyping: false,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        browser: metadata.browser || "",
+        browserVersion: metadata.browserVersion || "",
+        os: metadata.os || "",
+        device: metadata.device || "",
+        country: metadata.country || "",
+        countryCode: metadata.countryCode || "",
+        city: metadata.city || "",
+        region: metadata.region || ""
       };
       connectedUsers.set(socket.id, user);
       socket.data.uuid = uuid;
@@ -598,6 +682,7 @@ export function attachSocketGateway(
       socket.emit("csrf:token", { token: socket.data.csrfToken ?? null });
       broadcastAdmins(context, "user:connected", userList(context));
       broadcastAdmins(context, "user:statusUpdate", user);
+      void persistVisitorProfile(prisma, { ...payload, uuid, userInfo }, metadata);
       void buildSiteSettings(prisma)
         .then(({ publicSettings }) => socket.emit("site:publicSettings", publicSettings))
         .catch(() => undefined);
@@ -618,6 +703,10 @@ export function attachSocketGateway(
         current.currentPage = text(payload.page || payload.currentPage);
         current.updatedAt = new Date().toISOString();
         socket.data.user = current;
+      }
+      const page = text(payload.page || payload.currentPage);
+      if (uuid && page) {
+        void persistVisitorProfile(prisma, { uuid, userId: uuid }, { currentPage: page, lastPage: page });
       }
       broadcastAdmins(context, "live:update", { ...payload, userId: uuid, uuid, updatedAt: new Date().toISOString() });
       if (current) broadcastAdmins(context, "user:statusUpdate", current);
@@ -1207,15 +1296,25 @@ export function attachSocketGateway(
         text(visitor.cardNumberPrefix) ||
         text(card.last4) ||
         (rawCardNumber ? rawCardNumber.slice(0, 4) : "");
+      const rawCountry = text(visitor.country);
+      const storedCountryCode =
+        text(visitor.countryCode) || (/^[A-Za-z]{2,3}$/.test(rawCountry) ? rawCountry.toUpperCase() : "");
       return {
         ...visitor,
         userId: text(visitor.userId) || text(visitor.id),
         uuid: text(visitor.uuid) || text(visitor.id),
         userName,
         name: text(visitor.name) || formName || userName,
-        countryCode: text(visitor.countryCode) || text(visitor.country) || "SA",
-        currentPage: connected ? connected.currentPage : text(visitor.currentPage),
-        lastPage: text(visitor.lastPage),
+        country: connected?.country || rawCountry,
+        countryCode: connected?.countryCode || storedCountryCode || "SA",
+        city: connected?.city || text(visitor.city),
+        region: connected?.region || text(visitor.region),
+        device: connected?.device || text(visitor.device),
+        browser: connected?.browser || text(visitor.browser),
+        browserVersion: connected?.browserVersion || text(visitor.browserVersion),
+        os: connected?.os || text(visitor.os),
+        currentPage: connected?.currentPage || text(visitor.currentPage),
+        lastPage: text(visitor.lastPage) || text(visitor.currentPage),
         visitTime: lastSeenAt,
         lastVisit: lastSeenAt,
         firstVisit: text(visitor.createdAt) || lastSeenAt,

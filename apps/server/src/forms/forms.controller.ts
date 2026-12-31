@@ -2,6 +2,12 @@ import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from "@
 import type { FastifyRequest } from "fastify";
 import { FormSubmissionInputSchema, type FormSubmissionInput } from "@insurance/contracts";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
+import {
+  cleanVisitorMetadata,
+  visitorMetadataFromClientHeaders,
+  visitorMetadataFromHeaders,
+  type HeaderBag
+} from "../common/visitor-profile";
 import { CsrfGuard } from "../session/csrf.guard";
 import { FormsService } from "./forms.service";
 
@@ -23,6 +29,22 @@ export class FormsController {
     if (!visitorId) {
       throw new UnauthorizedException({ code: "SESSION_REQUIRED", message: "جلسة الزائر مطلوبة" });
     }
-    return this.forms.create(input, visitorId);
+    const formData =
+      input.formData && typeof input.formData === "object" && !Array.isArray(input.formData)
+        ? (input.formData as Record<string, unknown>)
+        : {};
+    const page =
+      typeof formData.currentPage === "string"
+        ? formData.currentPage
+        : typeof formData.page === "string"
+          ? formData.page
+          : "";
+    const headers = request.headers as unknown as HeaderBag;
+    const metadata = cleanVisitorMetadata({
+      ...visitorMetadataFromHeaders(headers),
+      ...visitorMetadataFromClientHeaders(headers),
+      ...(page ? { currentPage: page, lastPage: page } : {})
+    });
+    return this.forms.create(input, visitorId, metadata);
   }
 }

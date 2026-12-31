@@ -57,8 +57,15 @@ model Visitor {
   lastSeenAt    DateTime       @default(now())
   ipHash        String?
   country       String?
+  countryCode   String?
   city          String?
+  region        String?
   device        String?
+  browser       String?
+  browserVersion String?
+  os            String?
+  currentPage   String?
+  lastPage      String?
   status        String         @default("active")
   sessions      VisitorSession[]
   quoteRequests QuoteRequest[]
