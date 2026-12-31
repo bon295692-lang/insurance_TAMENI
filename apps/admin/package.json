@@ -8,7 +8,7 @@
     "preview": "vite preview --port 5173",
     "typecheck": "tsc -b --pretty false",
     "lint": "tsc -b --pretty false",
-    "test": "node --experimental-strip-types --test tests/format.test.mjs tests/design-tokens.test.mjs tests/form-schemas.test.mjs tests/admin-foundation.test.mjs tests/admin-auth.test.mjs tests/admin-worker.test.mjs tests/admin-parity-completion.test.mjs"
+    "test": "node --experimental-strip-types --test tests/format.test.mjs tests/design-tokens.test.mjs tests/form-schemas.test.mjs tests/admin-foundation.test.mjs tests/admin-auth.test.mjs tests/admin-worker.test.mjs tests/admin-parity-completion.test.mjs tests/admin-flags.test.mjs"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
