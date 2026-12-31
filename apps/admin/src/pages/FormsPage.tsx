@@ -12,8 +12,8 @@ import {
   getFormTypeLabel,
   searchableFormText
 } from "../lib/formSchemas";
-import { AdminModal, Alert, Badge, EmptyState, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
-import { RefreshIcon, UserIcon } from "../components/AdminIcons";
+import { AdminModal, Alert, Badge, ConfirmDialog, EmptyState, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
+import { RefreshIcon, TrashIcon, UserIcon } from "../components/AdminIcons";
 
 type AdminFormRow = AdminFormRecord & {
   id: string;
@@ -25,7 +25,7 @@ type AdminFormRow = AdminFormRecord & {
 };
 
 export function FormsPage() {
-  const { can } = useAuth();
+  const { can, csrfToken } = useAuth();
   const { t } = useAdminI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const queryParam = searchParams.get("query") ?? "";
@@ -38,6 +38,9 @@ export function FormsPage() {
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<AdminFormRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     setSearchText(queryParam);
@@ -97,6 +100,24 @@ export function FormsPage() {
     }
   }
 
+  async function deleteForm() {
+    if (!csrfToken || !deleteTarget || deleteTarget.source !== "form_submission") return;
+    setDeleting(true);
+    setError("");
+    setMessage("");
+    try {
+      await apiFetch(`/admin/forms/${deleteTarget.id}`, { method: "DELETE", csrfToken });
+      setMessage(t("تم حذف النموذج"));
+      if (selected?.id === deleteTarget.id) setSelected(null);
+      setDeleteTarget(null);
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("تعذر حذف النموذج"));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <div className="p-4 admin-page-padding">
       <PageHeader
@@ -118,6 +139,7 @@ export function FormsPage() {
       />
 
       {error ? <Alert tone="error" onRetry={load}>{error}</Alert> : null}
+      {message ? <Alert tone="success">{message}</Alert> : null}
 
       <form className="admin-filter-bar" onSubmit={submitSearch} role="search">
         <label className="admin-filter-field flex-[2_1_16rem]" htmlFor="forms-search">
@@ -240,6 +262,15 @@ export function FormsPage() {
         size="max-w-3xl"
         footer={selected ? (
           <>
+            {can("leads:write") && selected.source === "form_submission" ? (
+              <button
+                type="button"
+                className={ui.dangerButton}
+                onClick={() => setDeleteTarget(selected)}
+              >
+                <TrashIcon className="w-4 h-4" /> {t("حذف النموذج")}
+              </button>
+            ) : null}
             <button type="button" className={ui.outlineButton} onClick={() => window.print()}>{t("تحميل نماذج المستخدم PDF")}</button>
             <button type="button" className={ui.primaryButton} onClick={() => setSelected(null)}>{t("إغلاق")}</button>
           </>
@@ -254,6 +285,15 @@ export function FormsPage() {
           </>
         ) : null}
       </AdminModal>
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="حذف النموذج"
+        message="هل أنت متأكد من حذف هذا النموذج؟"
+        confirmLabel="حذف"
+        loading={deleting}
+        onConfirm={() => void deleteForm()}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </div>
   );
 }

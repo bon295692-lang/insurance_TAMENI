@@ -33,6 +33,8 @@ export function AdminsPage() {
   const [submittingPassword, setSubmittingPassword] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<AdminAccount | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [sessionToRevoke, setSessionToRevoke] = useState<AdminSessionRow | null>(null);
+  const [revoking, setRevoking] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -105,6 +107,23 @@ export function AdminsPage() {
       setError(err instanceof Error ? err.message : "تعذر حذف المشرف");
     } finally {
       setDeleting(false);
+    }
+  }
+
+  async function revokeSession() {
+    if (!csrfToken || !sessionToRevoke) return;
+    setRevoking(true);
+    setError("");
+    setMessage("");
+    try {
+      await apiFetch(`/admin/admin-sessions/${sessionToRevoke.id}`, { method: "DELETE", csrfToken });
+      setMessage(t("تم إنهاء الجلسة"));
+      setSessionToRevoke(null);
+      load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t("تعذر إنهاء الجلسة"));
+    } finally {
+      setRevoking(false);
     }
   }
 
@@ -295,6 +314,7 @@ export function AdminsPage() {
                   <th className="px-3 py-2 font-medium text-start">{t("الحالة")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("بدأت الجلسة")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("تنتهي الجلسة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("إجراء")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -310,6 +330,16 @@ export function AdminsPage() {
                       </td>
                       <td className="px-3 py-2 text-gray-600">{formatDateTime(session.createdAt)}</td>
                       <td className="px-3 py-2 text-gray-600">{formatDateTime(session.expiresAt)}</td>
+                      <td className="px-3 py-2">
+                        <button
+                          type="button"
+                          className={ui.dangerButton}
+                          onClick={() => setSessionToRevoke(session)}
+                          aria-label={`${t("إنهاء الجلسة")} ${session.admin.username}`}
+                        >
+                          <TrashIcon className="w-4 h-4" />
+                        </button>
+                      </td>
                     </tr>
                   );
                 })}
@@ -327,6 +357,15 @@ export function AdminsPage() {
         loading={deleting}
         onConfirm={() => void removeAdmin()}
         onCancel={() => setDeleteTarget(null)}
+      />
+      <ConfirmDialog
+        open={Boolean(sessionToRevoke)}
+        title="إنهاء الجلسة"
+        message={sessionToRevoke ? `هل أنت متأكد من إنهاء جلسة ${sessionToRevoke.admin.username}؟` : ""}
+        confirmLabel="إنهاء الجلسة"
+        loading={revoking}
+        onConfirm={() => void revokeSession()}
+        onCancel={() => setSessionToRevoke(null)}
       />
     </div>
   );

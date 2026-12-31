@@ -2,6 +2,7 @@ import "reflect-metadata";
 import cookie from "@fastify/cookie";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import { RequestMethod } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { ProblemDetailsFilter } from "./common/problem-details.filter";
@@ -33,7 +34,30 @@ async function bootstrap(): Promise<void> {
     allowedHeaders: ["content-type", "x-csrf-token", "idempotency-key", "x-request-id"]
   });
 
-  app.setGlobalPrefix("api/v1");
+  // Reference-compatible `/api/admin/*` aliases are registered without the
+  // versioned prefix so the decompiled admin bundle contracts remain callable.
+  const adminCompatRoutes = [
+    "api/admin/login",
+    "api/admin/logout",
+    "api/admin/verify-session",
+    "api/admin/form-submissions",
+    "api/admin/search-forms",
+    "api/admin/admins",
+    "api/admin/admins/:username",
+    "api/admin/sessions",
+    "api/admin/sessions/:id",
+    "api/admin/change-password",
+    "api/admin/export-cards",
+    "api/admin/export-data-csv",
+    "api/admin/import-data-csv",
+    "api/admin/settings/:key"
+  ];
+  app.setGlobalPrefix("api/v1", {
+    exclude: adminCompatRoutes.map((path) => ({
+      path,
+      method: RequestMethod.ALL
+    }))
+  });
   app.useGlobalFilters(new ProblemDetailsFilter());
   app.enableShutdownHooks();
 

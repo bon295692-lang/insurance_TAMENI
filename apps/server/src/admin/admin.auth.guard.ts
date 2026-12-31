@@ -9,6 +9,7 @@ import type { AdminRole } from "@prisma/client";
 
 type AdminRequest = FastifyRequest & {
   cookies?: Record<string, string | undefined>;
+  adminAuthMethod?: "cookie" | "bearer";
   adminSession?: {
     sessionId: string;
     adminId: string;
@@ -49,8 +50,15 @@ export class AdminAuthGuard implements CanActivate {
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AdminRequest>();
-    const token = request.cookies?.[env.ADMIN_SESSION_COOKIE_NAME];
+    const cookieToken = request.cookies?.[env.ADMIN_SESSION_COOKIE_NAME];
+    const authorization = request.headers?.authorization;
+    const bearerToken =
+      typeof authorization === "string" && /^Bearer\s+/i.test(authorization)
+        ? authorization.replace(/^Bearer\s+/i, "").trim()
+        : undefined;
+    const token = cookieToken || bearerToken;
     if (!token) throw new UnauthorizedException({ code: "ADMIN_SESSION_REQUIRED", message: "جلسة المشرف مطلوبة" });
+    request.adminAuthMethod = cookieToken ? "cookie" : "bearer";
 
     const session = await this.prisma.adminSession.findUnique({
       where: { tokenHash: sha256(token) },
@@ -90,6 +98,9 @@ export class AdminAuthGuard implements CanActivate {
 export class AdminCsrfGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AdminRequest>();
+    // Bearer credentials are explicit request headers (not ambient cookies),
+    // so CSRF does not apply to token-authenticated compatibility clients.
+    if (request.adminAuthMethod === "bearer") return true;
     const header = request.headers["x-csrf-token"];
     if (!request.adminSession || typeof header !== "string") {
       throw new ForbiddenException({ code: "ADMIN_CSRF_INVALID", message: "رمز CSRF غير صالح" });

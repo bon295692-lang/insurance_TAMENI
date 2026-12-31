@@ -1,4 +1,12 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+  UnauthorizedException
+} from "@nestjs/common";
 import type { AdminLeadUpdateInput, AdminLoginInput, AdminOfferCreateInput, FeatureFlagUpdateInput } from "@insurance/contracts";
 import { toCsv, type CsvColumn } from "./admin-csv";
 import { Prisma, QuoteRequestStatus } from "@prisma/client";
@@ -7,6 +15,7 @@ import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
 import { deriveProductType, extractProfileFields, titleForFormSubmission } from "../forms/normalization";
 import { csrfTokenForSession, sha256 } from "./admin.auth.guard";
+import { AdminLoginThrottle } from "./admin-login-throttle";
 import { hashPassword, verifyPassword } from "./password";
 import { verifyTotp } from "./totp";
 
@@ -44,13 +53,65 @@ type AdminLoginResult = {
   expiresAt: string;
 };
 
+type FormSubmissionVisitor = {
+  id: string;
+  city: string | null;
+  country: string | null;
+  device: string | null;
+  status: string;
+};
+
+export type AdminFormSubmissionRow = {
+  id: string;
+  visitorId: string;
+  formType: string;
+  step: string | null;
+  formData: Prisma.JsonValue;
+  source: string;
+  event: string | null;
+  clientFormId: string | null;
+  clientUuid: string | null;
+  submittedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  visitor: FormSubmissionVisitor;
+};
+
+let dummyPasswordHashPromise: Promise<string> | null = null;
+
+function dummyPasswordHash(): Promise<string> {
+  dummyPasswordHashPromise ??= hashPassword("tameni-dummy-password-not-used-123456");
+  return dummyPasswordHashPromise;
+}
+
+function throttleKeyFor(username: string, ipHash?: string): string {
+  return `${username.trim().toLowerCase()}|${ipHash ?? "unknown-ip"}`;
+}
+
 @Injectable()
 export class AdminService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly loginThrottle: AdminLoginThrottle = new AdminLoginThrottle()
+  ) {}
 
-  async login(input: AdminLoginInput): Promise<AdminLoginResult> {
+  async login(input: AdminLoginInput, context: { ipHash?: string } = {}): Promise<AdminLoginResult> {
+    const throttleKey = throttleKeyFor(input.username, context.ipHash);
+    const throttleState = this.loginThrottle.check(throttleKey);
+    if (!throttleState.allowed) {
+      throw new HttpException(
+        {
+          code: "ADMIN_LOGIN_RATE_LIMITED",
+          message: "تم تجاوز عدد محاولات الدخول. يرجى المحاولة مرة أخرى لاحقاً",
+          details: { retryAfterSeconds: throttleState.retryAfterSeconds ?? 60 }
+        },
+        HttpStatus.TOO_MANY_REQUESTS
+      );
+    }
+
     const admin = await this.prisma.adminUser.findUnique({ where: { username: input.username } });
-    const passwordOk = admin ? await verifyPassword(input.password, admin.passwordHash) : false;
+    const storedHash = admin?.passwordHash ?? (await dummyPasswordHash());
+    const passwordOk = await verifyPassword(input.password, storedHash);
     const totpOk = admin?.totpSecret ? verifyTotp(admin.totpSecret, input.totpCode) : false;
 
     if (!admin || admin.disabledAt || !passwordOk || !totpOk) {
@@ -60,12 +121,25 @@ export class AdminService {
             actorAdminId: admin.id,
             action: "admin.login_failed",
             targetType: "admin",
-            targetId: admin.id
+            targetId: admin.id,
+            ipHash: context.ipHash ?? null
           }
         }).catch(() => undefined);
       }
+      const failure = this.loginThrottle.recordFailure(throttleKey);
+      if (failure.blocked) {
+        throw new HttpException(
+          {
+            code: "ADMIN_LOGIN_RATE_LIMITED",
+            message: "تم تجاوز عدد محاولات الدخول. يرجى المحاولة مرة أخرى لاحقاً",
+            details: { retryAfterSeconds: failure.retryAfterSeconds ?? 900 }
+          },
+          HttpStatus.TOO_MANY_REQUESTS
+        );
+      }
       throw new UnauthorizedException({ code: "ADMIN_LOGIN_FAILED", message: "بيانات الدخول أو رمز التحقق غير صحيحة" });
     }
+    this.loginThrottle.reset(throttleKey);
 
     const token = randomBytes(32).toString("hex");
     const sessionId = randomUUID();
@@ -88,7 +162,8 @@ export class AdminService {
         actorAdminId: admin.id,
         action: "admin.login",
         targetType: "admin",
-        targetId: admin.id
+        targetId: admin.id,
+        ipHash: context.ipHash ?? null
       }
     });
 
@@ -424,10 +499,158 @@ export class AdminService {
     return { ok: true, status: updated.status };
   }
 
-  async listForms(input: { limit?: string; visitorId?: string }) {
+  private mapFormSubmission(row: AdminFormSubmissionRow) {
+    return {
+      id: row.id,
+      visitorId: row.visitorId,
+      formType: row.formType,
+      title: titleForFormSubmission(row.formType, row.step, row.formData),
+      step: row.step ?? "",
+      productType: deriveProductType(row.formType, row.formData),
+      status: "submitted",
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+      formData: row.formData,
+      visitor: row.visitor,
+      applications: [],
+      offersCount: 0,
+      source: row.source,
+      event: row.event,
+      clientFormId: row.clientFormId,
+      clientUuid: row.clientUuid,
+      submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null
+    };
+  }
+
+  async getFormSubmission(id: string) {
+    const row = await this.prisma.formSubmission.findUnique({
+      where: { id },
+      include: {
+        visitor: { select: { id: true, city: true, country: true, device: true, status: true } }
+      }
+    });
+    if (!row) throw new NotFoundException({ code: "FORM_NOT_FOUND", message: "النموذج غير موجود" });
+    return this.mapFormSubmission(row);
+  }
+
+  async createFormSubmission(
+    input: {
+      visitorId: string;
+      formType: string;
+      step?: string;
+      formData: Record<string, unknown>;
+      event?: string;
+      clientFormId?: string;
+      clientUuid?: string;
+      source?: string;
+    },
+    adminId: string
+  ) {
+    const visitor = await this.prisma.visitor.findUnique({ where: { id: input.visitorId } });
+    if (!visitor) throw new NotFoundException({ code: "VISITOR_NOT_FOUND", message: "المستخدم غير موجود" });
+    const created = await this.prisma.formSubmission.create({
+      data: {
+        visitorId: input.visitorId,
+        formType: input.formType,
+        step: input.step || null,
+        formData: input.formData as Prisma.InputJsonValue,
+        event: input.event || null,
+        clientFormId: input.clientFormId || null,
+        clientUuid: input.clientUuid || null,
+        source: input.source || "admin"
+      },
+      include: {
+        visitor: { select: { id: true, city: true, country: true, device: true, status: true } }
+      }
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "form.created",
+        targetType: "form_submission",
+        targetId: created.id,
+        afterJson: { visitorId: created.visitorId, formType: created.formType }
+      }
+    });
+    return { form: this.mapFormSubmission(created) };
+  }
+
+  async updateFormSubmission(
+    id: string,
+    input: {
+      formType?: string;
+      step?: string;
+      formData?: Record<string, unknown>;
+      event?: string;
+      status?: string;
+    },
+    adminId: string
+  ) {
+    const current = await this.prisma.formSubmission.findUnique({ where: { id } });
+    if (!current) throw new NotFoundException({ code: "FORM_NOT_FOUND", message: "النموذج غير موجود" });
+    const currentData =
+      current.formData && typeof current.formData === "object" && !Array.isArray(current.formData)
+        ? (current.formData as Record<string, unknown>)
+        : {};
+    const nextData = input.formData ? { ...currentData, ...input.formData } : currentData;
+    const updated = await this.prisma.formSubmission.update({
+      where: { id },
+      data: {
+        ...(input.formType ? { formType: input.formType } : {}),
+        ...(input.step !== undefined ? { step: input.step || null } : {}),
+        ...(input.event !== undefined ? { event: input.event || null } : {}),
+        ...(input.formData ? { formData: nextData as Prisma.InputJsonValue } : {})
+      },
+      include: {
+        visitor: { select: { id: true, city: true, country: true, device: true, status: true } }
+      }
+    });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "form.updated",
+        targetType: "form_submission",
+        targetId: id,
+        beforeJson: {
+          formType: current.formType,
+          step: current.step,
+          formData: current.formData as Prisma.InputJsonValue
+        },
+        afterJson: {
+          formType: updated.formType,
+          step: updated.step,
+          formData: updated.formData as Prisma.InputJsonValue
+        }
+      }
+    });
+    return { form: this.mapFormSubmission(updated) };
+  }
+
+  async deleteFormSubmission(id: string, adminId: string) {
+    const current = await this.prisma.formSubmission.findUnique({ where: { id } });
+    if (!current) throw new NotFoundException({ code: "FORM_NOT_FOUND", message: "النموذج غير موجود" });
+    await this.prisma.formSubmission.delete({ where: { id } });
+    await this.prisma.auditLog.create({
+      data: {
+        actorAdminId: adminId,
+        action: "form.deleted",
+        targetType: "form_submission",
+        targetId: id,
+        beforeJson: { visitorId: current.visitorId, formType: current.formType }
+      }
+    });
+    return { ok: true, deleted: true };
+  }
+
+  async searchFormSubmissions(query: string, limit = 40) {
+    const rows = await this.listForms({ limit: String(limit), query });
+    return { results: rows };
+  }
+
+  async listForms(input: { limit?: string; visitorId?: string; query?: string }) {
     const limitRaw = Number.parseInt(input.limit ?? "100", 10);
     const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
-    const query = String((input as { query?: string }).query ?? "").trim();
+    const query = String(input.query ?? "").trim();
     const rows = await this.prisma.quoteRequest.findMany({
       where: {
         ...(input.visitorId ? { visitorId: input.visitorId } : {}),
@@ -707,17 +930,54 @@ export class AdminService {
     return { ok: true };
   }
 
-  async changeAdminPassword(adminId: string, currentPassword: string, newPassword: string) {
+  async deleteAdminByUsername(username: string, actingAdminId: string) {
+    const admin = await this.prisma.adminUser.findUnique({ where: { username } });
+    if (!admin) throw new NotFoundException({ code: "ADMIN_NOT_FOUND", message: "المشرف غير موجود" });
+    return this.deleteAdminAccount(admin.id, actingAdminId);
+  }
+
+  async changeAdminPassword(
+    adminId: string,
+    currentPassword: string,
+    newPassword: string,
+    keepSessionId?: string
+  ) {
     if (newPassword.length < 12) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 12 حرفاً على الأقل" });
     const admin = await this.prisma.adminUser.findUnique({ where: { id: adminId } });
     if (!admin) throw new NotFoundException({ code: "ADMIN_NOT_FOUND", message: "المشرف غير موجود" });
     const ok = await verifyPassword(currentPassword, admin.passwordHash);
     if (!ok) throw new UnauthorizedException({ code: "ADMIN_PASSWORD_INVALID", message: "كلمة المرور الحالية غير صحيحة" });
     await this.prisma.adminUser.update({ where: { id: adminId }, data: { passwordHash: await hashPassword(newPassword) } });
+    await this.prisma.adminSession.updateMany({
+      where: {
+        adminId,
+        revokedAt: null,
+        ...(keepSessionId ? { id: { not: keepSessionId } } : {})
+      },
+      data: { revokedAt: new Date() }
+    });
     await this.prisma.auditLog.create({
       data: { actorAdminId: adminId, action: "admin.password_changed", targetType: "admin", targetId: adminId }
     });
     return { ok: true };
+  }
+
+  async revokeAdminSession(sessionId: string, actingAdminId: string) {
+    const session = await this.prisma.adminSession.findUnique({ where: { id: sessionId } });
+    if (!session) throw new NotFoundException({ code: "ADMIN_SESSION_NOT_FOUND", message: "الجلسة غير موجودة" });
+    if (!session.revokedAt) {
+      await this.prisma.adminSession.update({ where: { id: sessionId }, data: { revokedAt: new Date() } });
+      await this.prisma.auditLog.create({
+        data: {
+          actorAdminId: actingAdminId,
+          action: "admin.session_revoked",
+          targetType: "admin_session",
+          targetId: sessionId,
+          beforeJson: { adminId: session.adminId, revokedAt: null }
+        }
+      });
+    }
+    return { ok: true, id: sessionId, revoked: true };
   }
 
   async listAdminSessions() {

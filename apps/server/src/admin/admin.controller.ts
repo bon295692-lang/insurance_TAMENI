@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   AdminLeadUpdateSchema,
@@ -14,7 +14,7 @@ import {
 import { BadRequestException } from "@nestjs/common";
 import { env } from "../config/env";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
-import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession } from "./admin.auth.guard";
+import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession, sha256 } from "./admin.auth.guard";
 import { RequirePermission } from "./admin.permissions";
 import { AdminService } from "./admin.service";
 
@@ -32,6 +32,34 @@ function paging(cursor?: string, limit?: string) {
   return parsed.data;
 }
 
+function clientIpHash(request?: FastifyRequest): string | undefined {
+  if (!request) return undefined;
+  const forwarded = request.headers?.["x-forwarded-for"];
+  const first = Array.isArray(forwarded) ? forwarded[0] : forwarded?.split(",")[0];
+  const ip = String(first || request.ip || "").trim();
+  return ip ? sha256(`admin-login-ip:${ip}`) : undefined;
+}
+
+function stringField(value: unknown, field: string, maxLength: number): string | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") {
+    throw new BadRequestException({ code: "VALIDATION_ERROR", message: `${field} غير صالح` });
+  }
+  const trimmed = value.trim();
+  if (trimmed.length > maxLength) {
+    throw new BadRequestException({ code: "VALIDATION_ERROR", message: `${field} طويل جداً` });
+  }
+  return trimmed;
+}
+
+function formDataField(value: unknown): Record<string, unknown> | undefined {
+  if (value === undefined) return undefined;
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new BadRequestException({ code: "VALIDATION_ERROR", message: "formData يجب أن يكون كائناً" });
+  }
+  return value as Record<string, unknown>;
+}
+
 @Controller("admin")
 export class AdminController {
   constructor(private readonly admins: AdminService) {}
@@ -39,9 +67,10 @@ export class AdminController {
   @Post("auth/login")
   async login(
     @Body(new ZodValidationPipe(AdminLoginSchema)) input: AdminLoginInput,
-    @Res({ passthrough: true }) reply: FastifyReply
+    @Res({ passthrough: true }) reply: FastifyReply,
+    @Req() request?: AdminCookieRequest
   ) {
-    const result = await this.admins.login(input);
+    const result = await this.admins.login(input, { ipHash: clientIpHash(request) });
     const cookieOptions = {
       path: "/",
       httpOnly: true,
@@ -177,6 +206,76 @@ export class AdminController {
     return this.admins.listForms({ limit, visitorId, query } as { limit?: string; visitorId?: string; query?: string });
   }
 
+  @Get("forms/:id")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("leads:read")
+  form(@Param("id") id: string) {
+    return this.admins.getFormSubmission(id);
+  }
+
+  @Get("search-forms")
+  @UseGuards(AdminAuthGuard)
+  @RequirePermission("leads:read")
+  searchForms(@Query("q") query?: string, @Query("limit") limit?: string) {
+    const parsed = Number.parseInt(String(limit ?? "40"), 10);
+    const take = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), 100) : 40;
+    return this.admins.searchFormSubmissions(String(query ?? ""), take);
+  }
+
+  @Post("forms")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("leads:write")
+  createForm(@Body() body: Record<string, unknown>, @Req() request: AdminCookieRequest) {
+    const visitorId = stringField(body?.visitorId, "visitorId", 100);
+    const formType = stringField(body?.formType, "formType", 100);
+    if (!visitorId || !formType) {
+      throw new BadRequestException({ code: "VALIDATION_ERROR", message: "visitorId و formType مطلوبان" });
+    }
+    const data = formDataField(body?.formData);
+    if (!data) throw new BadRequestException({ code: "VALIDATION_ERROR", message: "formData مطلوب" });
+    return this.admins.createFormSubmission(
+      {
+        visitorId,
+        formType,
+        step: stringField(body?.step, "step", 200),
+        formData: data,
+        event: stringField(body?.event, "event", 200),
+        clientFormId: stringField(body?.clientFormId, "clientFormId", 100),
+        clientUuid: stringField(body?.clientUuid, "clientUuid", 100),
+        source: stringField(body?.source, "source", 50)
+      },
+      request.adminUser!.id
+    );
+  }
+
+  @Patch("forms/:id")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("leads:write")
+  updateForm(
+    @Param("id") id: string,
+    @Body() body: Record<string, unknown>,
+    @Req() request: AdminCookieRequest
+  ) {
+    return this.admins.updateFormSubmission(
+      id,
+      {
+        formType: stringField(body?.formType, "formType", 100),
+        step: stringField(body?.step, "step", 200),
+        formData: formDataField(body?.formData),
+        event: stringField(body?.event, "event", 200),
+        status: stringField(body?.status, "status", 50)
+      },
+      request.adminUser!.id
+    );
+  }
+
+  @Delete("forms/:id")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("leads:write")
+  deleteForm(@Param("id") id: string, @Req() request: AdminCookieRequest) {
+    return this.admins.deleteFormSubmission(id, request.adminUser!.id);
+  }
+
   @Get("chat/threads")
   @UseGuards(AdminAuthGuard)
   @RequirePermission("chat:read")
@@ -271,8 +370,23 @@ export class AdminController {
     return this.admins.changeAdminPassword(
       request.adminUser!.id,
       String(body?.currentPassword ?? ""),
-      String(body?.newPassword ?? "")
+      String(body?.newPassword ?? ""),
+      request.adminSession?.sessionId
     );
+  }
+
+  @Delete("admin-sessions/:id")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("admins:manage")
+  revokeAdminSession(@Param("id") id: string, @Req() request: AdminCookieRequest) {
+    return this.admins.revokeAdminSession(id, request.adminUser!.id);
+  }
+
+  @Post("admin-sessions/:id/revoke")
+  @UseGuards(AdminAuthGuard, AdminCsrfGuard)
+  @RequirePermission("admins:manage")
+  revokeAdminSessionLegacy(@Param("id") id: string, @Req() request: AdminCookieRequest) {
+    return this.admins.revokeAdminSession(id, request.adminUser!.id);
   }
 
   @Get("export")
