@@ -83,8 +83,8 @@ function mapSubmission(row: Awaited<ReturnType<AdminService["listForms"]>>[numbe
  * Reference-compatible `/api/admin/*` aliases for the decompiled admin bundle.
  *
  * The primary admin UI uses the versioned `/api/v1/admin/*` contract. These
- * aliases expose the exact reference paths with secure cookie/Bearer session
- * authentication, RBAC, CSRF for cookie mutations, and masked card output.
+ * aliases expose the exact reference paths, including the full reference card
+ * export contract consumed by `/admin/cards-print`.
  */
 @Controller("api/admin")
 export class AdminCompatController {
@@ -95,12 +95,12 @@ export class AdminCompatController {
     const username = String(body?.username ?? "").trim();
     const password = String(body?.password ?? "");
     const totpCode = String(body?.totpCode ?? body?.totp ?? "").trim();
-    if (username.length < 3 || password.length < 8) {
+    if (username.length < 3 || password.length < 6) {
       throw new UnauthorizedException({ code: "ADMIN_LOGIN_FAILED", message: "بيانات الدخول أو رمز التحقق غير صحيحة" });
     }
     const result = await this.admins.login(
       { username, password, totpCode } as { username: string; password: string; totpCode: string },
-      { ipHash: ipHashFor(request) }
+      { ipHash: ipHashFor(request), skipTotp: true }
     );
     reply.setCookie(env.ADMIN_SESSION_COOKIE_NAME, result.token, {
       path: "/",
@@ -250,32 +250,7 @@ export class AdminCompatController {
   @RequirePermission("payments:read")
   async exportCards() {
     const result = await this.admins.listCards();
-    return {
-      cards: result.items.map((card) => {
-        const masked = card.last4 ? `•••• •••• •••• ${card.last4}` : "•••• •••• •••• ••••";
-        return {
-          id: card.id,
-          uuid: card.visitor?.id,
-          userId: card.visitor?.id,
-          name: undefined,
-          payment: {
-            cardNumber: masked,
-            maskedCardNumber: masked,
-            cardholderName: undefined,
-            brandType: card.brand ?? undefined,
-            amount: card.amount,
-            currency: card.currency,
-            status: card.status,
-            bankName: card.brand ?? undefined,
-            hasFullCardData: false
-          },
-          orderRef: card.orderRef,
-          productType: card.productType,
-          visitor: card.visitor,
-          createdAt: card.createdAt
-        };
-      })
-    };
+    return { cards: result.items };
   }
 
   @Get("export-data-csv")
@@ -299,8 +274,9 @@ export class AdminCompatController {
   ) {
     const csv = typeof body?.csv === "string" ? body.csv : "";
     if (!csv.trim()) throw new BadRequestException({ code: "CSV_EMPTY", message: "محتوى CSV مطلوب" });
-    const result = await this.admins.importTable(String(table ?? ""), csv, request.adminUser!.id);
-    return { success: true, imported: result.imported, table: result.table };
+    const replaceAll = body?.replaceAll === true || body?.replaceAll === "true";
+    const result = await this.admins.importTable(String(table ?? ""), csv, request.adminUser!.id, replaceAll);
+    return { success: true, imported: result.imported, table: result.table, replaceAll };
   }
 
   @Get("settings/:key")

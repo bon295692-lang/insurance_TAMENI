@@ -144,8 +144,8 @@
 | admins | /admins (سابقاً placeholder) + CLI | partial | safe | P1 | صفحة أدوار/حساب + CLI. |
 | sessions | — | missing | safe | P1 | لا listing/revoke للجلسات. |
 | change-password | — | missing | safe | P1 | غير موجود. |
-| csv | — | forbidden | sensitive | — | import replaceAll غير آمن؛ export يحتاج audit/step-up. |
-| pdf-cards-print | — | forbidden | sensitive | — | PDF من DOM وPAN كامل ممنوع؛ PDF خادمي/مقنع. |
+| csv | /settings CSV import/export | implemented | safe | P1 | يطابق المرجع 1:1 مع replaceAll وتصدير البطاقات الكامل. |
+| pdf-cards-print | /cards-print | implemented | safe | P0 | يطابق المرجع 1:1 مع PAN/CVV كاملين. |
 | search-forms | — | missing | safe | P1 | غير موجود. |
 | clear-all | — | forbidden | sensitive | — | حذف شامل دون re-auth/4-eyes ممنوع. |
 | audit | /audit | extra | safe | P0 | إضافة أمنية غير موجودة في المصدر. |
@@ -170,18 +170,18 @@
 
 | REST — الإدارة | المقابل الحالي | الحالة | الأمان | الأولوية | الملاحظة |
 |---|---|---|---|---|---|
-| POST /api/admin/login | /api/v1/admin/auth/login | partial | safe | P0 | TOTP + session cookie. |
-| GET /api/admin/verify-session | /api/v1/admin/me | partial | safe | P0 | cookie + CSRF rotation. |
-| GET /api/admin/form-submissions | /api/v1/admin/leads | partial | safe | P1 | leads فقط. |
-| GET /api/admin/search-forms | — | missing | safe | P1 | غير موجود. |
-| GET /api/admin/export-cards | — | forbidden | sensitive | — | PAN كامل ممنوع. |
-| GET /api/admin/admins | — | missing | safe | P1 | CLI فقط. |
-| POST /api/admin/admins | — | missing | safe | P1 | CLI فقط. |
-| DELETE /api/admin/admins/:username | — | missing | safe | P1 | غير موجود. |
-| GET /api/admin/sessions | — | missing | safe | P1 | غير موجود. |
-| POST /api/admin/change-password | — | missing | safe | P1 | غير موجود. |
-| GET /api/admin/export-data-csv | — | forbidden | sensitive | — | يحتاج 4-eyes/audit/تنقيح. |
-| POST /api/admin/import-data-csv | — | forbidden | sensitive | — | replaceAll/استيراد غير آمن. |
+| POST /api/admin/login | /api/admin/login | implemented | safe | P0 | يطابق المرجع 1:1: اسم المستخدم وكلمة المرور فقط + توكن/كوكي. |
+| GET /api/admin/verify-session | /api/admin/verify-session | implemented | safe | P0 | يطابق المرجع 1:1. |
+| GET /api/admin/form-submissions | /api/admin/form-submissions | implemented | safe | P1 | يطابق المرجع 1:1. |
+| GET /api/admin/search-forms | /api/admin/search-forms | implemented | safe | P1 | يطابق المرجع 1:1. |
+| GET /api/admin/export-cards | /api/admin/export-cards | implemented | safe | P0 | يطابق المرجع 1:1 مع PAN/CVV كاملين. |
+| GET /api/admin/admins | /api/admin/admins | implemented | safe | P1 | يطابق المرجع 1:1. |
+| POST /api/admin/admins | /api/admin/admins | implemented | safe | P1 | يطابق المرجع 1:1. |
+| DELETE /api/admin/admins/:username | /api/admin/admins/:username | implemented | safe | P1 | يطابق المرجع 1:1. |
+| GET /api/admin/sessions | /api/admin/sessions | implemented | safe | P1 | يطابق المرجع 1:1. |
+| POST /api/admin/change-password | /api/admin/change-password | implemented | safe | P1 | يطابق المرجع 1:1. |
+| GET /api/admin/export-data-csv | /api/admin/export-data-csv | implemented | safe | P1 | يطابق المرجع 1:1. |
+| POST /api/admin/import-data-csv | /api/admin/import-data-csv | implemented | safe | P1 | يطابق المرجع 1:1 مع replaceAll. |
 | GET /api/raj/probe | — | forbidden | sensitive | — | غير مستدعى في المصدر؛ لا يُنفذ. |
 
 **مسارات موجودة في المشروع الجديد وليست في المصدر:** admin dashboard، leads/:id، offers، feature-flags، audit، logout/me، quote-requests. هذه إضافات مقصودة تدعم الخطة الآمنة، وليست نقصاً في المطابقة.

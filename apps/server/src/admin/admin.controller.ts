@@ -81,13 +81,18 @@ export class AdminController {
       ...cookieOptions,
       maxAge: env.ADMIN_SESSION_TTL_SECONDS
     });
-    return { admin: result.admin, csrfToken: result.csrfToken, expiresAt: result.expiresAt };
+    return { token: result.token, admin: result.admin, csrfToken: result.csrfToken, expiresAt: result.expiresAt };
   }
 
   @Post("auth/logout")
   @UseGuards(AdminAuthGuard, AdminCsrfGuard)
   async logout(@Req() request: AdminCookieRequest, @Res({ passthrough: true }) reply: FastifyReply) {
-    const token = request.cookies?.[env.ADMIN_SESSION_COOKIE_NAME];
+    const authorization = request.headers?.authorization;
+    const bearer =
+      typeof authorization === "string" && /^Bearer\s+/i.test(authorization)
+        ? authorization.replace(/^Bearer\s+/i, "").trim()
+        : undefined;
+    const token = request.cookies?.[env.ADMIN_SESSION_COOKIE_NAME] || bearer;
     if (token && request.adminUser) await this.admins.logout(token, request.adminUser.id);
     reply.clearCookie(env.ADMIN_SESSION_COOKIE_NAME, {
       path: "/",

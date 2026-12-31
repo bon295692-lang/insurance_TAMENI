@@ -49,7 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .then((data) => {
         setAdmin(data.admin);
         setCsrfToken(data.csrfToken);
-        writeAdminToken(data.csrfToken);
+        if (!readAdminToken()) writeAdminToken(data.csrfToken);
         setSessionExpired(false);
         return true;
       })
@@ -82,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         setAdmin(data.admin);
         setCsrfToken(data.csrfToken);
-        writeAdminToken(data.csrfToken);
+        if (!readAdminToken()) writeAdminToken(data.csrfToken);
       })
       .catch(() => {
         if (!active) return;
@@ -122,14 +122,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshSession]);
 
   const login = useCallback(async (input: AdminLoginInput) => {
-    const data = await apiFetch<{ admin: AdminProfile; csrfToken: string }>("/admin/auth/login", {
+    const data = await apiFetch<{ admin: AdminProfile; csrfToken: string; token?: string }>("/admin/auth/login", {
       method: "POST",
       body: JSON.stringify(input),
       suppressAuthEvent: true
     });
     setAdmin(data.admin);
     setCsrfToken(data.csrfToken);
-    writeAdminToken(data.csrfToken);
+    if (data.token) writeAdminToken(data.token);
+    else writeAdminToken(data.csrfToken);
     setSessionExpired(false);
   }, []);
 

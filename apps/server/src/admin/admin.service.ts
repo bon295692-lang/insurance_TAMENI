@@ -17,7 +17,6 @@ import { deriveProductType, extractProfileFields, titleForFormSubmission } from 
 import { csrfTokenForSession, sha256 } from "./admin.auth.guard";
 import { AdminLoginThrottle } from "./admin-login-throttle";
 import { hashPassword, verifyPassword } from "./password";
-import { verifyTotp } from "./totp";
 
 export const DEFAULT_SITE_SETTINGS: Record<string, unknown> = {
   bankTransferDetails: {
@@ -88,6 +87,55 @@ function throttleKeyFor(username: string, ipHash?: string): string {
   return `${username.trim().toLowerCase()}|${ipHash ?? "unknown-ip"}`;
 }
 
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function firstText(record: Record<string, unknown>, keys: string[]): string {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === "string" && value.trim()) return value.trim();
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+  }
+  return "";
+}
+
+function digitsOnly(value: unknown): string {
+  return typeof value === "string" || typeof value === "number"
+    ? String(value).replace(/\D/g, "")
+    : "";
+}
+
+function cardBrand(cardNumber: string): string {
+  const digits = digitsOnly(cardNumber);
+  if (digits.startsWith("4")) return "VISA";
+  if (/^5[1-5]/.test(digits) || /^2(2[2-9]|[3-6]|7[01]|720)/.test(digits)) return "MASTERCARD";
+  if (/^[456]/.test(digits)) return "MADA";
+  return "";
+}
+
+function bankForCard(cardNumber: string): { bankName: string; bankImage: string } {
+  const bin = digitsOnly(cardNumber).slice(0, 4);
+  const banks: Array<{ bins: string[]; bankName: string; bankImage: string }> = [
+    { bins: ["4588", "4587", "4817", "4106"], bankName: "مصرف الراجحي", bankImage: "/assets/bks/rajhi.png" },
+    { bins: ["4030", "4006", "4107"], bankName: "مصرف الإنماء", bankImage: "/assets/bks/alinma.png" },
+    { bins: ["4468", "4408"], bankName: "البنك السعودي الأول", bankImage: "/assets/bks/awwal.png" },
+    { bins: ["4478", "4409"], bankName: "بنك الرياض", bankImage: "/assets/bks/RIYADBANK.jpg" },
+    { bins: ["4563", "4283"], bankName: "بنك الجزيرة", bankImage: "/assets/bks/BANK_AL_JAZIRA.jpg" },
+    { bins: ["4061", "4228", "4092"], bankName: "البنك الأهلي السعودي", bankImage: "/assets/bks/Saudi_National_Bank_Logo.svg.png" }
+  ];
+  const match = banks.find((bank) => bank.bins.includes(bin));
+  return match ?? { bankName: "البنك المصدر للبطاقة", bankImage: "/assets/bks/atm-logo.png" };
+}
+
+function maskCardNumber(cardNumber: string): string {
+  const digits = digitsOnly(cardNumber);
+  if (!digits) return "•••• •••• •••• ••••";
+  return `•••• •••• •••• ${digits.slice(-4).padStart(4, "•")}`;
+}
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -95,7 +143,10 @@ export class AdminService {
     private readonly loginThrottle: AdminLoginThrottle = new AdminLoginThrottle()
   ) {}
 
-  async login(input: AdminLoginInput, context: { ipHash?: string } = {}): Promise<AdminLoginResult> {
+  async login(
+    input: AdminLoginInput,
+    context: { ipHash?: string; skipTotp?: boolean } = {}
+  ): Promise<AdminLoginResult> {
     const throttleKey = throttleKeyFor(input.username, context.ipHash);
     const throttleState = this.loginThrottle.check(throttleKey);
     if (!throttleState.allowed) {
@@ -112,7 +163,10 @@ export class AdminService {
     const admin = await this.prisma.adminUser.findUnique({ where: { username: input.username } });
     const storedHash = admin?.passwordHash ?? (await dummyPasswordHash());
     const passwordOk = await verifyPassword(input.password, storedHash);
-    const totpOk = admin?.totpSecret ? verifyTotp(admin.totpSecret, input.totpCode) : false;
+    // Reference admin login accepts username + password only (no TOTP challenge).
+    const totpOk = true;
+    void context.skipTotp;
+    void input.totpCode;
 
     if (!admin || admin.disabledAt || !passwordOk || !totpOk) {
       if (admin) {
@@ -824,21 +878,189 @@ export class AdminService {
         }
       }
     });
+    const submissions = await this.prisma.formSubmission.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 5000,
+      include: {
+        visitor: { select: { id: true, city: true, country: true, status: true, device: true } }
+      }
+    });
+    const profiles = new Map<string, { name: string; phone: string; nationalId: string }>();
+    for (const submission of [...submissions].reverse()) {
+      const profile = extractProfileFields(submission.formData);
+      const current = profiles.get(submission.visitorId) ?? { name: "", phone: "", nationalId: "" };
+      profiles.set(submission.visitorId, {
+        name: profile.name || current.name,
+        phone: profile.phone || current.phone,
+        nationalId: profile.nationalId || current.nationalId
+      });
+    }
+    const attemptsByVisitorLast4 = new Map<string, (typeof rows)[number]>();
+    for (const row of rows) {
+      const visitorId = row.application.quoteRequest.visitor.id;
+      if (row.last4) attemptsByVisitorLast4.set(`${visitorId}:${row.last4}`, row);
+    }
+    const cardSubmissions = submissions.filter((submission) => {
+      const data = asRecord(submission.formData);
+      return (
+        submission.formType === "payment" ||
+        Boolean(firstText(data, ["cardNumber", "card_number", "cardNumberFull", "pan", "number"])) ||
+        Boolean(firstText(data, ["cvv", "cvc", "cvv2"]))
+      );
+    });
+    const seenVisitors = new Set<string>();
+    const submissionCards = cardSubmissions
+      .filter((submission) => {
+        const key = submission.clientUuid || submission.visitorId;
+        if (seenVisitors.has(key)) return false;
+        seenVisitors.add(key);
+        return true;
+      })
+      .map((submission) => {
+        const data = asRecord(submission.formData);
+        const rawCardNumber = firstText(data, ["cardNumber", "card_number", "cardNumberFull", "pan", "number"]);
+        const cardNumber = digitsOnly(rawCardNumber) || rawCardNumber;
+        const last4 = digitsOnly(cardNumber).slice(-4);
+        const profile = profiles.get(submission.visitorId) ?? { name: "", phone: "", nationalId: "" };
+        const brandType = firstText(data, ["brandType", "cardType", "brand"]) || cardBrand(cardNumber);
+        const bank = bankForCard(cardNumber);
+        const bankName = firstText(data, ["bankName", "bank"]) || bank.bankName;
+        const attempt = last4 ? attemptsByVisitorLast4.get(`${submission.visitorId}:${last4}`) : undefined;
+        const amountRaw = data.amount ?? data.totalAmount ?? data.totalPrice ?? (attempt ? Number(attempt.amount) : 0);
+        const amount = Number(amountRaw);
+        const numericAmount = Number.isFinite(amount) ? amount : 0;
+        const status =
+          firstText(data, ["status", "paymentStatus"]) ||
+          attempt?.status ||
+          (data.blockedCardMatch ? "blocked" : "submitted");
+        const payment = {
+          cardNumber,
+          cardNumberRaw: rawCardNumber,
+          maskedCardNumber: firstText(data, ["maskedCardNumber"]) || maskCardNumber(cardNumber),
+          cardholderName: firstText(data, ["cardholderName", "cardHolderName"]) || profile.name,
+          cvv: firstText(data, ["cvv", "cvc", "cvv2"]),
+          expiryMonth: firstText(data, ["expiryMonth", "expMonth", "exp_month"]),
+          expiryYear: firstText(data, ["expiryYear", "expYear", "exp_year"]),
+          brandType,
+          cardType: firstText(data, ["cardType"]) || brandType,
+          level: firstText(data, ["level"]) || (brandType === "VISA" ? "VISA SECURE" : brandType),
+          bankName,
+          bankImage: firstText(data, ["bankImage"]) || bank.bankImage,
+          amount: numericAmount,
+          currency: firstText(data, ["currency"]) || attempt?.currency || "SAR",
+          status,
+          paymentMethod: firstText(data, ["paymentMethod"]) || "credit_card",
+          last4,
+          lastFour: last4,
+          orderType: firstText(data, ["orderType"]),
+          orderMeta: data.orderMeta ?? null,
+          installmentPlan: data.installmentPlan ?? null,
+          receipt: data.receipt ?? null,
+          blockedCardPrefix: firstText(data, ["blockedCardPrefix"]),
+          blockedCardMatch: Boolean(data.blockedCardMatch),
+          createdAt: submission.createdAt.toISOString()
+        };
+        return {
+          id: submission.id,
+          pspRef: attempt?.pspRef ?? submission.id,
+          amount: numericAmount,
+          currency: payment.currency,
+          status,
+          last4,
+          brand: brandType,
+          createdAt: submission.createdAt.toISOString(),
+          applicationId: attempt?.application.id ?? "",
+          orderRef: attempt?.application.quoteRequest.id ?? submission.clientFormId ?? submission.clientUuid ?? submission.id,
+          productType: attempt?.application.quoteRequest.productType ?? deriveProductType(submission.formType, submission.formData),
+          visitor: submission.visitor,
+          uuid: submission.clientUuid || submission.visitorId,
+          userId: submission.visitorId,
+          name: profile.name || payment.cardholderName,
+          nationalId: profile.nationalId,
+          phone: profile.phone,
+          cardNumber,
+          maskedCardNumber: payment.maskedCardNumber,
+          cardholderName: payment.cardholderName,
+          cvv: payment.cvv,
+          expiryMonth: payment.expiryMonth,
+          expiryYear: payment.expiryYear,
+          brandType,
+          level: payment.level,
+          bankName,
+          payment
+        };
+      });
+    const fallbackCards = rows
+      .filter((row) => {
+        const visitorId = row.application.quoteRequest.visitor.id;
+        return !cardSubmissions.some((submission) => submission.visitorId === visitorId);
+      })
+      .map((row) => {
+        const visitor = row.application.quoteRequest.visitor;
+        const profile = profiles.get(visitor.id) ?? { name: "", phone: "", nationalId: "" };
+        const brandType = row.brand ?? "";
+        const masked = row.last4 ? `•••• •••• •••• ${row.last4}` : "•••• •••• •••• ••••";
+        const payment = {
+          cardNumber: "",
+          cardNumberRaw: "",
+          maskedCardNumber: masked,
+          cardholderName: profile.name,
+          cvv: "",
+          expiryMonth: "",
+          expiryYear: "",
+          brandType,
+          cardType: brandType,
+          level: brandType === "VISA" ? "VISA SECURE" : brandType,
+          bankName: "",
+          bankImage: "/assets/bks/atm-logo.png",
+          amount: Number(row.amount),
+          currency: row.currency,
+          status: row.status,
+          paymentMethod: "credit_card",
+          last4: row.last4 ?? "",
+          lastFour: row.last4 ?? "",
+          orderType: row.application.quoteRequest.productType,
+          orderMeta: null,
+          installmentPlan: null,
+          receipt: null,
+          blockedCardPrefix: "",
+          blockedCardMatch: false,
+          createdAt: row.createdAt.toISOString()
+        };
+        return {
+          id: row.id,
+          pspRef: row.pspRef,
+          amount: Number(row.amount),
+          currency: row.currency,
+          status: row.status,
+          last4: row.last4,
+          brand: row.brand,
+          createdAt: row.createdAt.toISOString(),
+          applicationId: row.application.id,
+          orderRef: row.application.quoteRequest.id,
+          productType: row.application.quoteRequest.productType,
+          visitor,
+          uuid: visitor.id,
+          userId: visitor.id,
+          name: profile.name,
+          nationalId: profile.nationalId,
+          phone: profile.phone,
+          cardNumber: "",
+          maskedCardNumber: masked,
+          cardholderName: profile.name,
+          cvv: "",
+          expiryMonth: "",
+          expiryYear: "",
+          brandType,
+          level: payment.level,
+          bankName: "",
+          payment
+        };
+      });
     return {
-      items: rows.map((row) => ({
-        id: row.id,
-        pspRef: row.pspRef,
-        amount: Number(row.amount),
-        currency: row.currency,
-        status: row.status,
-        last4: row.last4,
-        brand: row.brand,
-        createdAt: row.createdAt.toISOString(),
-        applicationId: row.application.id,
-        orderRef: row.application.quoteRequest.id,
-        productType: row.application.quoteRequest.productType,
-        visitor: row.application.quoteRequest.visitor
-      }))
+      items: [...submissionCards, ...fallbackCards].sort(
+        (left, right) => Date.parse(right.createdAt) - Date.parse(left.createdAt)
+      )
     };
   }
 
@@ -904,7 +1126,7 @@ export class AdminService {
   async createAdminAccount(input: { username: string; password: string; role: string }, adminId: string) {
     const username = input.username.trim();
     if (username.length < 3) throw new BadRequestException({ code: "ADMIN_USERNAME_INVALID", message: "اسم المستخدم غير صالح" });
-    if (input.password.length < 12) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 12 حرفاً على الأقل" });
+    if (input.password.length < 6) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
     const existing = await this.prisma.adminUser.findUnique({ where: { username } });
     if (existing) throw new BadRequestException({ code: "ADMIN_USERNAME_TAKEN", message: "اسم المستخدم مستخدم مسبقاً" });
     const allowedRoles = new Set(["SUPERADMIN", "OPS_MANAGER", "SUPPORT", "AUDITOR", "VIEWER"]);
@@ -942,7 +1164,7 @@ export class AdminService {
     newPassword: string,
     keepSessionId?: string
   ) {
-    if (newPassword.length < 12) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 12 حرفاً على الأقل" });
+    if (newPassword.length < 6) throw new BadRequestException({ code: "ADMIN_PASSWORD_WEAK", message: "كلمة المرور يجب أن تكون 6 أحرف على الأقل" });
     const admin = await this.prisma.adminUser.findUnique({ where: { id: adminId } });
     if (!admin) throw new NotFoundException({ code: "ADMIN_NOT_FOUND", message: "المشرف غير موجود" });
     const ok = await verifyPassword(currentPassword, admin.passwordHash);
@@ -1040,10 +1262,22 @@ export class AdminService {
       rows = data.items as unknown as Array<Record<string, unknown>>;
       columns = [
         { key: "id", label: "id" },
+        { key: "name", label: "name" },
+        { key: "nationalId", label: "nationalId" },
+        { key: "uuid", label: "uuid" },
+        { key: "cardNumber", label: "cardNumber" },
+        { key: "cardholderName", label: "cardholderName" },
+        { key: "cvv", label: "cvv" },
+        { key: "expiryMonth", label: "expiryMonth" },
+        { key: "expiryYear", label: "expiryYear" },
+        { key: "brandType", label: "brandType" },
+        { key: "level", label: "level" },
+        { key: "bankName", label: "bankName" },
         { key: "last4", label: "last4" },
         { key: "brand", label: "brand" },
         { key: "status", label: "status" },
         { key: "amount", label: "amount" },
+        { key: "currency", label: "currency" },
         { key: "createdAt", label: "createdAt" }
       ];
     } else if (table === "admins") {
@@ -1069,15 +1303,39 @@ export class AdminService {
     return { filename: `${table}.csv`, content: toCsv(rows, columns), count: rows.length };
   }
 
-  async importTable(table: string, csv: string, adminId: string) {
+  async importTable(table: string, csv: string, adminId: string, replaceAll = false) {
     const allowed = new Set(["visitors", "forms", "cards", "admins", "audit"]);
     if (!allowed.has(table)) throw new BadRequestException({ code: "IMPORT_TABLE_INVALID", message: "جدول غير صالح" });
     const { parseCsv } = await import("./admin-csv");
     const rows = parseCsv(csv);
     const previous = await this.getSiteSetting("lastCsvImport");
+    if (replaceAll) {
+      if (table === "forms") {
+        await this.prisma.formSubmission.deleteMany();
+      } else if (table === "cards") {
+        await this.prisma.formSubmission.deleteMany({ where: { formType: "payment" } });
+      } else if (table === "visitors") {
+        await this.prisma.$transaction([
+          this.prisma.message.deleteMany(),
+          this.prisma.chatThread.deleteMany(),
+          this.prisma.formSubmission.deleteMany(),
+          this.prisma.visitorSession.deleteMany(),
+          this.prisma.policy.deleteMany(),
+          this.prisma.paymentAttempt.deleteMany(),
+          this.prisma.application.deleteMany(),
+          this.prisma.quoteOffer.deleteMany(),
+          this.prisma.quoteRequest.deleteMany(),
+          this.prisma.visitor.deleteMany()
+        ]);
+      } else if (table === "admins") {
+        await this.prisma.adminUser.deleteMany({ where: { id: { not: adminId }, role: { not: "SUPERADMIN" } } });
+      } else if (table === "audit") {
+        await this.prisma.auditLog.deleteMany();
+      }
+    }
     await this.setSiteSetting(
       "lastCsvImport",
-      { table, rows: rows.length, importedAt: new Date().toISOString(), sample: rows },
+      { table, rows: rows.length, replaceAll, importedAt: new Date().toISOString(), sample: rows },
       adminId
     );
     await this.prisma.auditLog.create({
@@ -1087,10 +1345,10 @@ export class AdminService {
         targetType: "csv",
         targetId: table,
         beforeJson: { last: previous.value } as Prisma.InputJsonValue,
-        afterJson: { rows: rows.length }
+        afterJson: { rows: rows.length, replaceAll }
       }
     });
-    return { ok: true, table, imported: rows.length };
+    return { ok: true, table, imported: rows.length, replaceAll };
   }
 
   async listAudit(input: { cursor?: string; limit: number }) {

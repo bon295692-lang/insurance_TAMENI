@@ -41,7 +41,9 @@ test("server exposes reference-compatible /api/admin/* aliases with secure guard
   ]) {
     assert.ok(compatLower.includes(endpoint), `missing compatibility route ${endpoint}`);
   }
-  assert.ok(compat.includes("hasFullCardData: false"));
+  assert.ok(compat.includes("listCards()"));
+  assert.ok(compat.includes("cards: result.items"));
+  assert.equal(compat.includes("hasFullCardData: false"), false);
   assert.ok(compat.includes("AdminAuthGuard"));
   assert.ok(compat.includes("AdminCsrfGuard"));
 
@@ -79,4 +81,88 @@ test("server login throttle and form CRUD services exist", () => {
   }
   assert.ok(service.includes("ADMIN_LOGIN_RATE_LIMITED"));
   assert.ok(service.includes("dummyPasswordHash"));
+});
+
+test("server Socket.IO gateway registers the reference admin and client event contracts", () => {
+  const gateway = readRepo("apps/server/src/realtime/socket.gateway.ts");
+  const events = [
+    "admin:addPreference",
+    "admin:archiveUser",
+    "admin:archivedUsers",
+    "admin:auth:error",
+    "admin:blockUser",
+    "admin:blockUser:error",
+    "admin:blockUser:success",
+    "admin:blockedIps",
+    "admin:blockedIps:unblocked",
+    "admin:clearAllData",
+    "admin:clearAllData:error",
+    "admin:clearAllData:success",
+    "admin:deleteConnectedUser",
+    "admin:deleteConnectedUser:success",
+    "admin:deleteMultipleUserSessions",
+    "admin:deleteUserSession",
+    "admin:getArchivedUsers",
+    "admin:getBlockedIps",
+    "admin:getBlockedIps:error",
+    "admin:getChatHistory",
+    "admin:getConnectedUsers",
+    "admin:getLabSpStates",
+    "admin:getPreferences",
+    "admin:getSessions",
+    "admin:getSiteSettings",
+    "admin:getUpdates",
+    "admin:getUsersWithSubmissions",
+    "admin:labSpCommand",
+    "admin:labSpCommand:error",
+    "admin:labSpCommand:success",
+    "admin:labSpStates",
+    "admin:labSpUpdate",
+    "admin:markUserAsViewed",
+    "admin:preferences",
+    "admin:redirectUser",
+    "admin:removePreference",
+    "admin:reportUser",
+    "admin:sessions",
+    "admin:siteSettings",
+    "admin:unarchiveUser",
+    "admin:unblockIp",
+    "admin:unblockIp:error",
+    "admin:unblockIp:success",
+    "admin:updateFormSubmission",
+    "admin:updateFormSubmission:error",
+    "admin:updateFormSubmission:success",
+    "admin:updateSiteSettings",
+    "admin:userArchived",
+    "admin:userBlocked",
+    "admin:userUnarchived",
+    "admin:userUnviewed",
+    "admin:userViewed",
+    "admin:usersWithSubmissions",
+    "admin:usersWithSubmissions:error",
+    "booking:update",
+    "chat:message",
+    "csrf:token",
+    "form:submission",
+    "live:update",
+    "nafath:submitted",
+    "otp:duplicateAttempt",
+    "otp:received",
+    "payment:duplicateAttempt",
+    "payment:update",
+    "pin:received",
+    "site:publicSettings",
+    "user:blocked",
+    "user:connected",
+    "user:getChatHistory",
+    "user:join",
+    "user:pageNavigation",
+    "user:statusUpdate",
+    "user:typingStatus",
+    "user:uuidAssigned"
+  ];
+  for (const event of events) assert.ok(gateway.includes(`"${event}"`), `missing socket event contract: ${event}`);
+  assert.ok(gateway.includes("new Server("));
+  assert.ok(gateway.includes('path: "/socket.io"'));
+  assert.ok(gateway.includes("adminToken"));
 });

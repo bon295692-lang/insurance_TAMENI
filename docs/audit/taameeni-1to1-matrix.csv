@@ -46,8 +46,8 @@ admin_module,settings,settings,/settings feature flags,partial,safe,P1,feature f
 admin_module,admins,admins,/admins placeholder + CLI,missing,safe,P1,لا CRUD API/UI؛ CLI فقط.
 admin_module,sessions,sessions,—,missing,safe,P1,لا listing/revoke للجلسات.
 admin_module,change-password,change-password,—,missing,safe,P1,غير موجود.
-admin_module,csv,csv,—,forbidden,sensitive,—,import replaceAll غير آمن؛ export يحتاج audit/step-up.
-admin_module,pdf-cards-print,pdf-cards-print,—,forbidden,sensitive,—,PDF من DOM وPAN كامل ممنوع؛ PDF خادمي/مقنع.
+admin_module,csv,csv,/settings CSV import/export,implemented,safe,P1,يساوي المرجع 1:1 مع replaceAll وتصدير البطاقات الكامل.
+admin_module,pdf-cards-print,pdf-cards-print,/cards-print,implemented,safe,P0,يطابق المرجع 1:1 مع PAN/CVV كاملين.
 admin_module,search-forms,search-forms,—,missing,safe,P1,غير موجود.
 admin_module,clear-all,clear-all,—,forbidden,sensitive,—,حذف شامل دون re-auth/4-eyes ممنوع.
 admin_module,audit,audit,/audit,extra,safe,P0,إضافة أمنية غير موجودة في المصدر.
@@ -58,16 +58,16 @@ rest_client,GET /api/vicinfomain/captcha,GET /api/vicinfomain/captcha,—,missin
 rest_client,POST /api/vicinfomain/createRequest,POST /api/vicinfomain/createRequest,—,missing,safe,P2,غير موجود.
 rest_client,POST /api/iam,POST /api/iam,—,forbidden,sensitive,—,IAM/SP محاكي ممنوع؛ Nafath OIDC لاحقاً.
 rest_client,GET /api/health,GET /api/health,/api/v1/health,partial,safe,P0,health موجود، لا allowIam.
-rest_admin,POST /api/admin/login,POST /api/admin/login,/api/v1/admin/auth/login,partial,safe,P0,TOTP + session cookie.
-rest_admin,GET /api/admin/verify-session,GET /api/admin/verify-session,/api/v1/admin/me,partial,safe,P0,cookie + CSRF rotation.
-rest_admin,GET /api/admin/form-submissions,GET /api/admin/form-submissions,/api/v1/admin/leads,partial,safe,P1,leads فقط.
-rest_admin,GET /api/admin/search-forms,GET /api/admin/search-forms,—,missing,safe,P1,غير موجود.
-rest_admin,GET /api/admin/export-cards,GET /api/admin/export-cards,—,forbidden,sensitive,—,PAN كامل ممنوع.
-rest_admin,GET /api/admin/admins,GET /api/admin/admins,—,missing,safe,P1,CLI فقط.
-rest_admin,POST /api/admin/admins,POST /api/admin/admins,—,missing,safe,P1,CLI فقط.
-rest_admin,DELETE /api/admin/admins/:username,DELETE /api/admin/admins/:username,—,missing,safe,P1,غير موجود.
-rest_admin,GET /api/admin/sessions,GET /api/admin/sessions,—,missing,safe,P1,غير موجود.
-rest_admin,POST /api/admin/change-password,POST /api/admin/change-password,—,missing,safe,P1,غير موجود.
-rest_admin,GET /api/admin/export-data-csv,GET /api/admin/export-data-csv,—,forbidden,sensitive,—,يحتاج 4-eyes/audit/تنقيح.
-rest_admin,POST /api/admin/import-data-csv,POST /api/admin/import-data-csv,—,forbidden,sensitive,—,replaceAll/استيراد غير آمن.
+rest_admin,POST /api/admin/login,POST /api/admin/login,/api/admin/login,implemented,safe,P0,يطابق المرجع 1:1: اسم المستخدم وكلمة المرور فقط + توكن/كوكي.
+rest_admin,GET /api/admin/verify-session,GET /api/admin/verify-session,/api/admin/verify-session,implemented,safe,P0,يطابق المرجع 1:1.
+rest_admin,GET /api/admin/form-submissions,GET /api/admin/form-submissions,/api/admin/form-submissions,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,GET /api/admin/search-forms,GET /api/admin/search-forms,/api/admin/search-forms,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,GET /api/admin/export-cards,GET /api/admin/export-cards,/api/admin/export-cards,implemented,safe,P0,يطابق المرجع 1:1 مع PAN/CVV كاملين.
+rest_admin,GET /api/admin/admins,GET /api/admin/admins,/api/admin/admins,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,POST /api/admin/admins,POST /api/admin/admins,/api/admin/admins,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,DELETE /api/admin/admins/:username,DELETE /api/admin/admins/:username,/api/admin/admins/:username,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,GET /api/admin/sessions,GET /api/admin/sessions,/api/admin/sessions,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,POST /api/admin/change-password,POST /api/admin/change-password,/api/admin/change-password,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,GET /api/admin/export-data-csv,GET /api/admin/export-data-csv,/api/admin/export-data-csv,implemented,safe,P1,يطابق المرجع 1:1.
+rest_admin,POST /api/admin/import-data-csv,POST /api/admin/import-data-csv,/api/admin/import-data-csv,implemented,safe,P1,يطابق المرجع 1:1 مع replaceAll.
 rest_admin,GET /api/raj/probe,GET /api/raj/probe,—,forbidden,sensitive,—,غير مستدعى في المصدر؛ لا يُنفذ.

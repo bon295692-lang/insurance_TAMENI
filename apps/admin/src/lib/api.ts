@@ -1,4 +1,5 @@
 import { isLoginPath } from "./authRoute";
+import { readAdminToken } from "./adminStorage";
 
 // Same-origin by default so production builds never depend on a developer host.
 export const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
@@ -48,13 +49,17 @@ function notify(name: string, detail?: unknown): void {
   window.dispatchEvent(new CustomEvent(name, { detail }));
 }
 
-export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+async function requestApi<T>(url: string, options: ApiFetchOptions = {}): Promise<T> {
   const { csrfToken, headers, suppressAuthEvent, timeoutMs = 20_000, signal, ...rest } = options;
   const nextHeaders = new Headers(headers);
   if (rest.body && !(rest.body instanceof FormData) && !nextHeaders.has("content-type")) {
     nextHeaders.set("content-type", "application/json");
   }
   if (!nextHeaders.has("accept")) nextHeaders.set("accept", "application/json");
+  const adminToken = readAdminToken();
+  if (adminToken && !nextHeaders.has("authorization")) {
+    nextHeaders.set("authorization", `Bearer ${adminToken}`);
+  }
   if (csrfToken) nextHeaders.set("x-csrf-token", csrfToken);
 
   const controller = new AbortController();
@@ -67,7 +72,7 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}/api/v1${path}`, {
+    response = await fetch(url, {
       ...rest,
       credentials: "include",
       headers: nextHeaders,
@@ -107,4 +112,12 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
     throw new ApiError(message, response.status, code);
   }
   return data as T;
+}
+
+export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  return requestApi<T>(`${API_URL}/api/v1${path}`, options);
+}
+
+export async function apiFetchReference<T>(path: string, options: ApiFetchOptions = {}): Promise<T> {
+  return requestApi<T>(`${API_URL}/api/admin${path}`, options);
 }

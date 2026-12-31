@@ -98,7 +98,7 @@ describe("admin login throttle and compatibility API", () => {
     expect(result.csrfToken).toBe(csrfTokenForSession(sessionId, tokenHash));
   });
 
-  it("serves form submissions/search and masks card export data", async () => {
+  it("serves form submissions/search and exports full reference card data", async () => {
     const row = {
       id: "form-1",
       visitorId: "visitor-1",
@@ -134,7 +134,33 @@ describe("admin login throttle and compatibility API", () => {
             applicationId: "app-1",
             orderRef: "order-1",
             productType: "motor",
-            visitor: { id: "visitor-1", city: "الرياض", country: "SA", status: "active", device: "iOS" }
+            visitor: { id: "visitor-1", city: "الرياض", country: "SA", status: "active", device: "iOS" },
+            name: "أحمد علي",
+            nationalId: "1234567890",
+            uuid: "visitor-1",
+            cardNumber: "4111111111114242",
+            maskedCardNumber: "•••• •••• •••• 4242",
+            cardholderName: "AHMED ALI",
+            cvv: "123",
+            expiryMonth: "12",
+            expiryYear: "2030",
+            brandType: "VISA",
+            level: "VISA SECURE",
+            bankName: "مصرف الراجحي",
+            payment: {
+              cardNumber: "4111111111114242",
+              maskedCardNumber: "•••• •••• •••• 4242",
+              cardholderName: "AHMED ALI",
+              cvv: "123",
+              expiryMonth: "12",
+              expiryYear: "2030",
+              brandType: "VISA",
+              level: "VISA SECURE",
+              bankName: "مصرف الراجحي",
+              amount: 499,
+              currency: "SAR",
+              status: "CAPTURED"
+            }
           }
         ]
       }))
@@ -148,10 +174,27 @@ describe("admin login throttle and compatibility API", () => {
     const exported = await controller.exportCards();
     expect(exported.cards).toHaveLength(1);
     expect(exported.cards[0]?.payment).toMatchObject({
-      cardNumber: "•••• •••• •••• 4242",
-      hasFullCardData: false
+      cardNumber: "4111111111114242",
+      cardholderName: "AHMED ALI",
+      cvv: "123",
+      expiryMonth: "12",
+      expiryYear: "2030",
+      brandType: "VISA",
+      level: "VISA SECURE",
+      bankName: "مصرف الراجحي",
+      amount: 499,
+      currency: "SAR",
+      status: "CAPTURED"
     });
-    expect(JSON.stringify(exported)).not.toMatch(/cvv|cardholderName.*[A-Za-z]/i);
+    expect(exported.cards[0]).toMatchObject({
+      name: "أحمد علي",
+      nationalId: "1234567890",
+      uuid: "visitor-1",
+      cardNumber: "4111111111114242",
+      cardholderName: "AHMED ALI",
+      cvv: "123"
+    });
+    expect(exported.cards[0]?.payment).not.toHaveProperty("hasFullCardData");
   });
 
   it("returns reference-compatible change-password error envelope for an invalid old password", async () => {

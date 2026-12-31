@@ -144,7 +144,7 @@ export default {
       }
     }
 
-    if (url.pathname.startsWith("/api/")) return proxyToBackend(request, env, { adminMe: isAdminMe });
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/socket.io")) return proxyToBackend(request, env, { adminMe: isAdminMe });
 
     const assetResponse = await env.ASSETS.fetch(request);
     const headers = new Headers(assetResponse.headers);

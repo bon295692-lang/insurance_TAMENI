@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAdminI18n } from "../context/LanguageContext";
-import { apiFetch } from "../lib/api";
+import { apiFetchReference } from "../lib/api";
 import { readCardsPrintView, writeCardsPrintView, type CardsPrintView } from "../lib/adminStorage";
 import { formatDateTime } from "../lib/format";
 import { Alert, EmptyState, LoadingBlock, PageHeader, ui } from "../components/AdminUI";
 import { RefreshIcon } from "../components/AdminIcons";
+
+type CardPayment = {
+  cardNumber?: string;
+  maskedCardNumber?: string;
+  cardholderName?: string;
+  cvv?: string;
+  expiryMonth?: string;
+  expiryYear?: string;
+  brandType?: string;
+  level?: string;
+  bankName?: string;
+  bankImage?: string;
+  amount?: number;
+  currency?: string;
+  status?: string;
+};
 
 type CardRow = {
   id: string;
@@ -16,8 +32,51 @@ type CardRow = {
   status: string;
   createdAt: string;
   orderRef: string;
+  name?: string;
+  nationalId?: string;
+  uuid?: string;
+  cardNumber?: string;
+  maskedCardNumber?: string;
+  cardholderName?: string;
+  cvv?: string;
+  expiryMonth?: string;
+  expiryYear?: string;
+  brandType?: string;
+  level?: string;
+  bankName?: string;
+  payment?: CardPayment;
   visitor: { id: string; city: string | null; country: string | null };
 };
+
+function cardNumber(card: CardRow): string {
+  return card.payment?.cardNumber || card.cardNumber || card.payment?.maskedCardNumber || card.maskedCardNumber || card.last4 || "";
+}
+
+function cardholderName(card: CardRow): string {
+  return card.payment?.cardholderName || card.cardholderName || card.name || "";
+}
+
+function cardCvv(card: CardRow): string {
+  return card.payment?.cvv || card.cvv || "";
+}
+
+function cardExpiry(card: CardRow): string {
+  const month = card.payment?.expiryMonth || card.expiryMonth || "";
+  const year = card.payment?.expiryYear || card.expiryYear || "";
+  return month || year ? `${month}/${year}` : "";
+}
+
+function cardBrandType(card: CardRow): string {
+  return card.payment?.brandType || card.brandType || card.brand || "";
+}
+
+function cardLevel(card: CardRow): string {
+  return card.payment?.level || card.level || "";
+}
+
+function cardBankName(card: CardRow): string {
+  return card.payment?.bankName || card.bankName || "";
+}
 
 function addDays(date: Date, days: number): string {
   const next = new Date(date);
@@ -44,9 +103,9 @@ export function CardsPrintPage() {
   const load = useCallback(() => {
     setLoading(true);
     setError("");
-    apiFetch<{ items: CardRow[] }>("/admin/cards")
+    apiFetchReference<{ cards: CardRow[] }>("/export-cards")
       .then((result) => {
-        setCards(result.items ?? []);
+        setCards(result.cards ?? []);
         setLoaded(true);
       })
       .catch((err) => setError(err instanceof Error ? err.message : "تعذر تحميل البطاقات"))
@@ -63,8 +122,9 @@ export function CardsPrintPage() {
       const date = card.createdAt.slice(0, 10);
       if (from && date < from) return false;
       if (to && date > to) return false;
-      if (type !== "all" && (card.brand ?? "").toLowerCase() !== type.toLowerCase()) return false;
-      if (text && !`${card.last4 ?? ""} ${card.visitor.id} ${card.brand ?? ""} ${card.orderRef}`.toLowerCase().includes(text)) return false;
+      if (type !== "all" && cardBrandType(card).toLowerCase() !== type.toLowerCase()) return false;
+      const searchable = `${card.name ?? ""} ${card.nationalId ?? ""} ${card.uuid ?? ""} ${cardholderName(card)} ${cardNumber(card)} ${card.last4 ?? ""} ${cardBankName(card)} ${cardBrandType(card)} ${card.visitor.id} ${card.orderRef}`;
+      if (text && !searchable.toLowerCase().includes(text)) return false;
       return true;
     });
   }, [cards, query, from, to, type]);
@@ -146,25 +206,35 @@ export function CardsPrintPage() {
             <table className="w-full text-sm text-start">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="px-3 py-2 font-medium text-start">{t("البنك / الماركة")}</th>
-                  <th className="px-3 py-2 font-medium text-start">{t("آخر 4 أرقام")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("الاسم")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("رقم الهوية")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("البنك")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("المستوى")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("رقم البطاقة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("اسم حامل البطاقة")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("تاريخ الانتهاء")}</th>
+                  <th className="px-3 py-2 font-medium text-start">{t("CVV")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("المبلغ")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("الحالة")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("التاريخ")}</th>
-                  <th className="px-3 py-2 font-medium text-start">{t("المدينة")}</th>
                   <th className="px-3 py-2 font-medium text-start">{t("المعرف")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {filtered.map((card) => (
                   <tr key={card.id}>
-                    <td className="px-3 py-2">{card.brand ?? t("غير متوفر")}</td>
-                    <td className="px-3 py-2 font-mono" dir="ltr">{card.last4 ?? "—"}</td>
+                    <td className="px-3 py-2">{card.name || cardholderName(card) || "—"}</td>
+                    <td className="px-3 py-2 font-mono" dir="ltr">{card.nationalId || "—"}</td>
+                    <td className="px-3 py-2">{cardBankName(card) || t("غير متوفر")}</td>
+                    <td className="px-3 py-2">{cardLevel(card) || "—"}</td>
+                    <td className="px-3 py-2 font-mono" dir="ltr">{cardNumber(card) || "—"}</td>
+                    <td className="px-3 py-2">{cardholderName(card) || "—"}</td>
+                    <td className="px-3 py-2 font-mono" dir="ltr">{cardExpiry(card) || "—"}</td>
+                    <td className="px-3 py-2 font-mono" dir="ltr">{cardCvv(card) || "—"}</td>
                     <td className="px-3 py-2">{card.amount.toFixed(2)} {card.currency}</td>
                     <td className="px-3 py-2">{card.status}</td>
                     <td className="px-3 py-2">{formatDateTime(card.createdAt)}</td>
-                    <td className="px-3 py-2">{card.visitor.city ?? "—"}</td>
-                    <td className="px-3 py-2 font-mono break-all" dir="ltr">{card.visitor.id}</td>
+                    <td className="px-3 py-2 font-mono break-all" dir="ltr">{card.uuid || card.visitor.id}</td>
                   </tr>
                 ))}
               </tbody>
@@ -175,22 +245,33 @@ export function CardsPrintPage() {
           {filtered.map((card) => (
             <div key={card.id} className="border border-gray-200 rounded-md bg-white p-4 print-card">
               <div className="flex items-center justify-between gap-2">
-                <div className="font-semibold text-gray-900 text-sm">{t("بطاقة المستخدم")}</div>
+                <div className="font-semibold text-gray-900 text-sm">{card.name || cardholderName(card) || t("بطاقة المستخدم")}</div>
                 <span className="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">{card.status}</span>
+              </div>
+              <div className="mt-1 text-xs text-gray-500">
+                {t("رقم الهوية")}: <span className="font-mono" dir="ltr">{card.nationalId || "—"}</span> · {t("المعرف")}: <span className="font-mono" dir="ltr">{card.uuid || card.visitor.id}</span>
               </div>
               <div className="ui-visual-card mt-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="text-[11px] opacity-80">{t("البنك / الماركة")}</div>
-                    <div className="font-semibold">{card.brand ?? t("غير متوفر")}</div>
+                    <div className="font-semibold">{cardBankName(card) || t("غير متوفر")} · {cardBrandType(card) || "—"}</div>
                   </div>
                   <img
-                    src={(card.brand ?? "").toLowerCase().includes("visa") ? "/assets/visaa-ChDn8RQp.png" : "/assets/madaa-BuWw8utV.png"}
-                    alt={card.brand || t("بطاقة")}
+                    src={card.payment?.bankImage || ((cardBrandType(card)).toLowerCase().includes("visa") ? "/assets/visaa-ChDn8RQp.png" : "/assets/madaa-BuWw8utV.png")}
+                    alt={cardBrandType(card) || t("بطاقة")}
                     className="h-6 w-auto object-contain bg-white/90 rounded px-1"
                   />
                 </div>
-                <div className="card-number mt-4 text-lg tracking-widest" dir="ltr">{card.last4 ?? "—"}</div>
+                <div className="card-number mt-4 text-lg tracking-widest" dir="ltr">{cardNumber(card) || "—"}</div>
+                <div className="mt-2 flex justify-between gap-2 text-[11px] opacity-90">
+                  <span>{t("اسم حامل البطاقة")}: {cardholderName(card) || "—"}</span>
+                  <span dir="ltr">{t("تاريخ الانتهاء")}: {cardExpiry(card) || "—"}</span>
+                </div>
+                <div className="mt-2 flex justify-between gap-2 text-[11px] opacity-90">
+                  <span dir="ltr">CVV: {cardCvv(card) || "—"}</span>
+                  <span>{t("المستوى")}: {cardLevel(card) || "—"}</span>
+                </div>
                 <div className="mt-2 flex justify-between gap-2 text-[11px] opacity-90">
                   <span>{card.visitor.city ?? "—"}</span>
                   <span dir="ltr" className="break-all">{card.visitor.id}</span>

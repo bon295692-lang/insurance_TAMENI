@@ -21,25 +21,18 @@ export function LoginPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [totp, setTotp] = useState("");
 
   if (admin) return <Navigate to={nextPath} replace />;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const totpCode = String(form.get("totpCode") ?? "").trim();
-    if (!/^\d{6}$/.test(totpCode)) {
-      setMessage(t("رمز التحقق يجب أن يكون 6 أرقام"));
-      return;
-    }
     setBusy(true);
     setMessage("");
     try {
       await login({
         username: String(form.get("username") ?? "").trim(),
-        password: String(form.get("password") ?? ""),
-        totpCode
+        password: String(form.get("password") ?? "")
       });
       navigate(nextPath, { replace: true });
     } catch (error) {
@@ -99,7 +92,7 @@ export function LoginPage() {
                 type={showPassword ? "text" : "password"}
                 autoComplete="current-password"
                 required
-                minLength={8}
+                minLength={6}
                 maxLength={200}
                 className={`${ui.input} pe-11`}
                 placeholder={t("كلمة المرور")}
@@ -114,25 +107,6 @@ export function LoginPage() {
                 <EyeOffIcon className="w-4 h-4" />
               </button>
             </div>
-          </div>
-          <div className="admin-login-field">
-            <label htmlFor="admin-totp">{t("رمز التحقق (TOTP)")}</label>
-            <input
-              id="admin-totp"
-              name="totpCode"
-              type="text"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="\d{6}"
-              maxLength={6}
-              required
-              value={totp}
-              onChange={(event) => setTotp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              dir="ltr"
-              className={`${ui.input} text-center font-mono tracking-[0.3em]`}
-              placeholder="000000"
-            />
-            <span className="admin-login-hint">{t("المصادقة الثنائية إلزامية لحساب المشرف.")}</span>
           </div>
           <button type="submit" className={`${ui.primaryButton} w-full admin-login-submit`} disabled={busy}>
             {busy ? t("جاري الدخول...") : t("دخول")}

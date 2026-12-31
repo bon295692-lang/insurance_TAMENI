@@ -66,8 +66,8 @@ export function AdminsPage() {
       setError(t("اسم المستخدم يجب أن يكون 3 أحرف على الأقل."));
       return;
     }
-    if (newPassword.length < 12) {
-      setError(t("كلمة المرور يجب أن تكون 12 حرفاً على الأقل."));
+    if (newPassword.length < 6) {
+      setError(t("كلمة المرور يجب أن تكون 6 أحرف على الأقل."));
       return;
     }
     if (newPassword !== newConfirm) {
@@ -132,8 +132,8 @@ export function AdminsPage() {
     if (!csrfToken) return;
     setError("");
     setMessage("");
-    if (changePassword.length < 12) {
-      setError(t("كلمة المرور يجب أن تكون 12 حرفاً على الأقل."));
+    if (changePassword.length < 6) {
+      setError(t("كلمة المرور يجب أن تكون 6 أحرف على الأقل."));
       return;
     }
     if (changePassword !== confirmPassword) {
@@ -203,7 +203,7 @@ export function AdminsPage() {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   required
-                  minLength={12}
+                  minLength={6}
                   autoComplete="new-password"
                   className={ui.input}
                 />
@@ -216,7 +216,7 @@ export function AdminsPage() {
                   value={newConfirm}
                   onChange={(event) => setNewConfirm(event.target.value)}
                   required
-                  minLength={12}
+                  minLength={6}
                   autoComplete="new-password"
                   className={ui.input}
                 />
@@ -276,11 +276,11 @@ export function AdminsPage() {
               </label>
               <label className="admin-filter-field" htmlFor="new-password-change">
                 <span>{t("كلمة المرور الجديدة")}</span>
-                <input id="new-password-change" type="password" value={changePassword} onChange={(event) => setChangePassword(event.target.value)} autoComplete="new-password" required minLength={12} className={ui.input} />
+                <input id="new-password-change" type="password" value={changePassword} onChange={(event) => setChangePassword(event.target.value)} autoComplete="new-password" required minLength={6} className={ui.input} />
               </label>
               <label className="admin-filter-field" htmlFor="confirm-password-change">
                 <span>{t("تأكيد كلمة المرور الجديدة")}</span>
-                <input id="confirm-password-change" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" required minLength={12} className={ui.input} />
+                <input id="confirm-password-change" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" required minLength={6} className={ui.input} />
               </label>
               <div className="md:col-span-2 flex justify-end">
                 <button className={ui.primaryButton} type="submit" disabled={submittingPassword}>{submittingPassword ? t("جاري الحفظ...") : t("تحديث")}</button>

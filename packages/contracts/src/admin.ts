@@ -6,8 +6,8 @@ export type AdminRole = z.infer<typeof AdminRoleSchema>;
 
 export const AdminLoginSchema = z.object({
   username: z.string().trim().min(3).max(64),
-  password: z.string().min(8).max(200),
-  totpCode: z.string().regex(/^\d{6}$/, "رمز التحقق يجب أن يكون 6 أرقام")
+  password: z.string().min(6).max(200),
+  totpCode: z.string().regex(/^\d{6}$/, "رمز التحقق يجب أن يكون 6 أرقام").optional()
 });
 
 export const AdminProfileSchema = z.object({

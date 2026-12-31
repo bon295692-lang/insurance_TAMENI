@@ -8,6 +8,9 @@ import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fa
 import { ProblemDetailsFilter } from "./common/problem-details.filter";
 import { env } from "./config/env";
 import { AppModule } from "./app.module";
+import { AdminService } from "./admin/admin.service";
+import { PrismaService } from "./prisma/prisma.service";
+import { attachSocketGateway } from "./realtime/socket.gateway";
 
 async function bootstrap(): Promise<void> {
   const adapter = new FastifyAdapter({
@@ -31,7 +34,7 @@ async function bootstrap(): Promise<void> {
     origin: [env.CLIENT_URL, env.ADMIN_URL],
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["content-type", "x-csrf-token", "idempotency-key", "x-request-id"]
+    allowedHeaders: ["content-type", "authorization", "x-csrf-token", "idempotency-key", "x-request-id"]
   });
 
   // Reference-compatible `/api/admin/*` aliases are registered without the
@@ -60,6 +63,13 @@ async function bootstrap(): Promise<void> {
   });
   app.useGlobalFilters(new ProblemDetailsFilter());
   app.enableShutdownHooks();
+
+  const fastifyInstance = app.getHttpAdapter().getInstance();
+  attachSocketGateway(
+    fastifyInstance.server,
+    app.get(AdminService),
+    app.get(PrismaService)
+  );
 
   await app.listen({ port: env.API_PORT, host: "0.0.0.0" });
 }
