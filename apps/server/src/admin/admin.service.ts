@@ -2,11 +2,11 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException,
 import type { AdminLeadUpdateInput, AdminLoginInput, AdminOfferCreateInput, FeatureFlagUpdateInput } from "@insurance/contracts";
 import { toCsv, type CsvColumn } from "./admin-csv";
 import { Prisma, QuoteRequestStatus } from "@prisma/client";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
 import { deriveProductType, extractProfileFields, titleForFormSubmission } from "../forms/normalization";
-import { sha256 } from "./admin.auth.guard";
+import { csrfTokenForSession, sha256 } from "./admin.auth.guard";
 import { hashPassword, verifyPassword } from "./password";
 import { verifyTotp } from "./totp";
 
@@ -68,13 +68,16 @@ export class AdminService {
     }
 
     const token = randomBytes(32).toString("hex");
-    const csrfToken = randomBytes(24).toString("hex");
+    const sessionId = randomUUID();
+    const tokenHash = sha256(token);
+    const csrfToken = csrfTokenForSession(sessionId, tokenHash);
     const expiresAt = new Date(Date.now() + env.ADMIN_SESSION_TTL_SECONDS * 1000);
 
     await this.prisma.adminSession.create({
       data: {
+        id: sessionId,
         adminId: admin.id,
-        tokenHash: sha256(token),
+        tokenHash,
         csrfHash: sha256(csrfToken),
         expiresAt
       }
@@ -95,15 +98,6 @@ export class AdminService {
       csrfToken,
       expiresAt: expiresAt.toISOString()
     };
-  }
-
-  async rotateCsrf(sessionId: string): Promise<string> {
-    const csrfToken = randomBytes(24).toString("hex");
-    await this.prisma.adminSession.update({
-      where: { id: sessionId },
-      data: { csrfHash: sha256(csrfToken) }
-    });
-    return csrfToken;
   }
 
   async logout(token: string, adminId: string): Promise<void> {

@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AdminLoginInput, AdminProfile } from "@insurance/contracts";
+import { useLocation } from "react-router-dom";
 import { apiFetch } from "../lib/api";
+import { isLoginPath } from "../lib/authRoute";
 import {
   ADMIN_STORAGE_KEYS,
   migrateAdminLegacyStorage,
@@ -24,6 +26,8 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const initialPathRef = useRef(location.pathname);
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,6 +35,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshInFlight = useRef<Promise<boolean> | null>(null);
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
+    if (
+      typeof window !== "undefined" &&
+      isLoginPath(window.location.pathname) &&
+      !readAdminToken()
+    ) {
+      return false;
+    }
     if (refreshInFlight.current) return refreshInFlight.current;
     const promise = apiFetch<{ admin: AdminProfile; csrfToken: string }>("/admin/me", {
       suppressAuthEvent: true
@@ -56,6 +67,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     migrateAdminLegacyStorage();
     let active = true;
+    // A visitor who opens /login without a stored session must not trigger a
+    // guaranteed 401 from /admin/me. Only check existing sessions (indicated by
+    // the CSRF token mirror written at login) so logged-in users reopening
+    // /login still redirect to the dashboard.
+    if (isLoginPath(initialPathRef.current) && !readAdminToken()) {
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
     apiFetch<{ admin: AdminProfile; csrfToken: string }>("/admin/me", { suppressAuthEvent: true })
       .then((data) => {
         if (!active) return;
@@ -83,7 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCsrfToken(null);
       writeAdminToken(null);
       setLoading(false);
-      setSessionExpired(true);
+      setSessionExpired(
+        typeof window !== "undefined" ? !isLoginPath(window.location.pathname) : true
+      );
     };
     const onCsrfInvalid = () => {
       void refreshSession().then((ok) => {

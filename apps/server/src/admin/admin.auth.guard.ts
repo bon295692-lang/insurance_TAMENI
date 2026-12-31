@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, ForbiddenException, Injectable, UnauthorizedException } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { FastifyRequest } from "fastify";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
 import { PERMISSION_KEY, PERMISSIONS, type AdminPermission } from "./admin.permissions";
@@ -14,12 +14,24 @@ type AdminRequest = FastifyRequest & {
     adminId: string;
     role: AdminRole;
     csrfHash: string;
+    tokenHash: string;
   };
   adminUser?: { id: string; username: string; role: AdminRole };
 };
 
 export function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
+}
+
+/**
+ * Derive the CSRF token from the server-side session credential material.
+ *
+ * This keeps GET /admin/me read-only (no database write/rotation) while still
+ * giving every session a stable, unpredictable token that cannot be recovered
+ * from the hashed session fields alone.
+ */
+export function csrfTokenForSession(sessionId: string, tokenHash: string): string {
+  return createHmac("sha256", env.CSRF_SECRET).update(`admin-csrf:${sessionId}:${tokenHash}`).digest("hex");
 }
 
 function equalHash(left: string, right: string): boolean {
@@ -62,7 +74,8 @@ export class AdminAuthGuard implements CanActivate {
       sessionId: session.id,
       adminId: session.adminId,
       role: session.admin.role,
-      csrfHash: session.csrfHash
+      csrfHash: session.csrfHash,
+      tokenHash: session.tokenHash
     };
     request.adminUser = {
       id: session.admin.id,
@@ -78,7 +91,17 @@ export class AdminCsrfGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<AdminRequest>();
     const header = request.headers["x-csrf-token"];
-    if (!request.adminSession || typeof header !== "string" || !equalHash(sha256(header), request.adminSession.csrfHash)) {
+    if (!request.adminSession || typeof header !== "string") {
+      throw new ForbiddenException({ code: "ADMIN_CSRF_INVALID", message: "رمز CSRF غير صالح" });
+    }
+    const presentedHash = sha256(header);
+    const matchesStoredToken = equalHash(presentedHash, request.adminSession.csrfHash);
+    // Existing sessions created before deterministic CSRF tokens still carry a
+    // stored random hash. Accept them for backwards compatibility; /admin/me
+    // returns the stable derived token for subsequent requests.
+    const derivedToken = csrfTokenForSession(request.adminSession.sessionId, request.adminSession.tokenHash);
+    const matchesDerivedToken = equalHash(presentedHash, sha256(derivedToken));
+    if (!matchesStoredToken && !matchesDerivedToken) {
       throw new ForbiddenException({ code: "ADMIN_CSRF_INVALID", message: "رمز CSRF غير صالح" });
     }
     return true;

@@ -1,3 +1,5 @@
+import { isLoginPath } from "./authRoute";
+
 export const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 
 export class ApiError extends Error {
@@ -94,7 +96,10 @@ export async function apiFetch<T>(path: string, options: ApiFetchOptions = {}): 
 
   if (!response.ok) {
     const { message, code } = readError(data, response.status);
-    if (response.status === 401 && !suppressAuthEvent) notify("admin:unauthorized");
+    const onLoginPage = typeof window !== "undefined" && isLoginPath(window.location.pathname);
+    // A 401 on /login is a normal logged-out state (or a failed login attempt),
+    // not a session-expiry event. Do not trigger a global redirect/expiry loop.
+    if (response.status === 401 && !suppressAuthEvent && !onLoginPage) notify("admin:unauthorized");
     if (response.status === 403 && code === "ADMIN_CSRF_INVALID" && !suppressAuthEvent) {
       notify("admin:csrf-invalid");
     }

@@ -14,13 +14,13 @@ import {
 import { BadRequestException } from "@nestjs/common";
 import { env } from "../config/env";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
-import { AdminAuthGuard, AdminCsrfGuard } from "./admin.auth.guard";
+import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession } from "./admin.auth.guard";
 import { RequirePermission } from "./admin.permissions";
 import { AdminService } from "./admin.service";
 
 type AdminCookieRequest = FastifyRequest & {
   cookies?: Record<string, string | undefined>;
-  adminSession?: { sessionId: string; adminId: string; role: string; csrfHash: string };
+  adminSession?: { sessionId: string; adminId: string; role: string; csrfHash: string; tokenHash: string };
   adminUser?: { id: string; username: string; role: string };
 };
 
@@ -42,11 +42,14 @@ export class AdminController {
     @Res({ passthrough: true }) reply: FastifyReply
   ) {
     const result = await this.admins.login(input);
-    reply.setCookie(env.ADMIN_SESSION_COOKIE_NAME, result.token, {
+    const cookieOptions = {
       path: "/",
       httpOnly: true,
       secure: env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "strict" as const
+    };
+    reply.setCookie(env.ADMIN_SESSION_COOKIE_NAME, result.token, {
+      ...cookieOptions,
       maxAge: env.ADMIN_SESSION_TTL_SECONDS
     });
     return { admin: result.admin, csrfToken: result.csrfToken, expiresAt: result.expiresAt };
@@ -57,14 +60,20 @@ export class AdminController {
   async logout(@Req() request: AdminCookieRequest, @Res({ passthrough: true }) reply: FastifyReply) {
     const token = request.cookies?.[env.ADMIN_SESSION_COOKIE_NAME];
     if (token && request.adminUser) await this.admins.logout(token, request.adminUser.id);
-    reply.clearCookie(env.ADMIN_SESSION_COOKIE_NAME, { path: "/" });
+    reply.clearCookie(env.ADMIN_SESSION_COOKIE_NAME, {
+      path: "/",
+      httpOnly: true,
+      secure: env.NODE_ENV === "production",
+      sameSite: "strict"
+    });
     return { ok: true };
   }
 
   @Get("me")
   @UseGuards(AdminAuthGuard)
-  async me(@Req() request: AdminCookieRequest) {
-    const csrfToken = await this.admins.rotateCsrf(request.adminSession!.sessionId);
+  me(@Req() request: AdminCookieRequest) {
+    const session = request.adminSession!;
+    const csrfToken = csrfTokenForSession(session.sessionId, session.tokenHash);
     return { admin: request.adminUser, csrfToken };
   }
 
