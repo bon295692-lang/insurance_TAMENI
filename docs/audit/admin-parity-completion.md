@@ -95,7 +95,10 @@ reference name and payload shape:
   `nafath:confirm`, `form:submission`, `form:submitted`, `csrf:token`,
   `site:publicSettings`, `live:update`, `user:connected`, `user:statusUpdate`,
   `user:blocked`, `user:uuidAssigned`.
-- Admin Worker proxies both `/api/*` and `/socket.io/*` to the backend.
+- Admin Worker proxies both `/api/*` and `/socket.io/*` to the backend. All
+  `/api/*` paths, including `/api/v1/admin/me`, are forwarded directly with
+  Bearer/cookie headers; there is no Worker-side cookie-only gate or method
+  restriction.
 - Gateway handlers use Prisma/AdminService for site settings, blocked IPs,
   preferences, forms, visitor block/archive, sessions, chat history, form updates,
   card/form events, and broadcast updates to connected admin/client sockets.

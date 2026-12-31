@@ -18,12 +18,17 @@ async function withFetch(mockFetch, run) {
   }
 }
 
-test("admin Worker returns structured 401 for unauthenticated GET /admin/me without calling backend", async () => {
+test("admin Worker proxies unauthenticated GET /admin/me to backend without blocking", async () => {
   let fetchCalls = 0;
   await withFetch(
-    async () => {
+    async (url, init) => {
       fetchCalls += 1;
-      throw new Error("unexpected backend call");
+      assert.equal(url, "https://backend.example/api/v1/admin/me");
+      assert.equal(new Headers(init.headers).get("authorization"), null);
+      return new Response(
+        JSON.stringify({ error: { code: "ADMIN_SESSION_REQUIRED", message: "جلسة المشرف مطلوبة", requestId: "req-test" } }),
+        { status: 401, headers: { "content-type": "application/json; charset=utf-8" } }
+      );
     },
     async () => {
       const request = new Request(`${WORKER_ORIGIN}/api/v1/admin/me`, {
@@ -40,35 +45,34 @@ test("admin Worker returns structured 401 for unauthenticated GET /admin/me with
       assert.equal(response.status, 401);
       assert.match(response.headers.get("content-type") || "", /application\/json/);
       assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.equal(response.headers.get("access-control-allow-origin"), WORKER_ORIGIN);
-      assert.equal(response.headers.get("access-control-allow-credentials"), "true");
       assert.equal(body.error.code, "ADMIN_SESSION_REQUIRED");
-      assert.equal(body.error.message, "جلسة المشرف مطلوبة");
-      assert.ok(body.error.requestId);
-      assert.equal(fetchCalls, 0);
+      assert.equal(fetchCalls, 1);
     }
   );
 });
 
-test("admin Worker rejects non-read methods on /admin/me with structured 405", async () => {
-  let fetchCalls = 0;
+test("admin Worker forwards Bearer authorization for GET /admin/me", async () => {
+  let seen = null;
   await withFetch(
-    async () => {
-      fetchCalls += 1;
-      throw new Error("unexpected backend call");
+    async (url, init) => {
+      seen = { url, headers: new Headers(init.headers) };
+      return new Response(
+        JSON.stringify({ admin: { id: "admin-1", username: "Bon71", role: "SUPERADMIN" }, csrfToken: "csrf-token" }),
+        { status: 200, headers: { "content-type": "application/json; charset=utf-8" } }
+      );
     },
     async () => {
       const request = new Request(`${WORKER_ORIGIN}/api/v1/admin/me`, {
-        method: "POST",
-        headers: { cookie: "admin_session=token" }
+        method: "GET",
+        headers: { authorization: "Bearer session-token" }
       });
       const response = await worker.fetch(request, ENV);
       const body = await response.json();
-      assert.equal(response.status, 405);
-      assert.equal(response.headers.get("allow"), "GET, HEAD, OPTIONS");
-      assert.equal(response.headers.get("content-type"), "application/json; charset=utf-8");
-      assert.equal(body.error.code, "METHOD_NOT_ALLOWED");
-      assert.equal(fetchCalls, 0);
+      assert.equal(response.status, 200);
+      assert.equal(body.admin.username, "Bon71");
+      assert.equal(seen.url, "https://backend.example/api/v1/admin/me");
+      assert.equal(seen.headers.get("authorization"), "Bearer session-token");
+      assert.equal(seen.headers.get("cookie"), null);
     }
   );
 });
@@ -162,7 +166,7 @@ test("admin Worker preserves Secure HttpOnly SameSite cookies from admin login",
   );
 });
 
-test("admin Worker converts backend /me 500 HTML errors to structured JSON", async () => {
+test("admin Worker proxies backend 500 responses without masking the backend contract", async () => {
   await withFetch(
     async () => new Response("<html><body>crash</body></html>", { status: 500, headers: { "content-type": "text/html" } }),
     async () => {
@@ -171,10 +175,8 @@ test("admin Worker converts backend /me 500 HTML errors to structured JSON", asy
         headers: { cookie: "admin_session=stale-token" }
       });
       const response = await worker.fetch(request, ENV);
-      const body = await response.json();
-      assert.equal(response.status, 502);
-      assert.match(response.headers.get("content-type") || "", /application\/json/);
-      assert.equal(body.error.code, "BACKEND_UNAVAILABLE");
+      assert.equal(response.status, 500);
+      assert.match(response.headers.get("content-type") || "", /text\/html/);
     }
   );
 });

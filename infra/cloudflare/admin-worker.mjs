@@ -11,8 +11,6 @@ const HOP_BY_HOP = new Set([
   "content-length"
 ]);
 
-const ADMIN_ME_PATHS = new Set(["/api/v1/admin/me", "/api/v1/admin/me/"]);
-
 function requestIdFor(request) {
   const supplied = request.headers.get("x-request-id");
   if (supplied && /^[A-Za-z0-9._-]{1,80}$/.test(supplied)) return supplied;
@@ -47,18 +45,7 @@ function jsonError(message, status = 502, { code = "BACKEND_UNAVAILABLE", reques
   return new Response(JSON.stringify(payload), { status, headers });
 }
 
-function hasAdminSessionCookie(request, env) {
-  const cookieHeader = request.headers.get("cookie");
-  if (!cookieHeader) return false;
-  const cookieName = String(env?.ADMIN_SESSION_COOKIE_NAME || "admin_session");
-  return cookieHeader.split(";").some((part) => {
-    const index = part.indexOf("=");
-    if (index < 0) return false;
-    return part.slice(0, index).trim() === cookieName && part.slice(index + 1).trim().length > 0;
-  });
-}
-
-async function proxyToBackend(request, env, { adminMe = false } = {}) {
+async function proxyToBackend(request, env) {
   const incoming = new URL(request.url);
   const origin = String(env.BACKEND_ORIGIN || "https://153.79.230.3.sslip.io").replace(/\/+$/, "");
   const target = new URL(`${origin}${incoming.pathname}${incoming.search}`);
@@ -77,29 +64,6 @@ async function proxyToBackend(request, env, { adminMe = false } = {}) {
     upstream = await fetch(target.toString(), init);
   } catch {
     return jsonError("backend_unavailable", 502, { code: "BACKEND_UNAVAILABLE", request });
-  }
-
-  if (adminMe && upstream.status >= 500) {
-    return jsonError("backend_unavailable", 502, { code: "BACKEND_UNAVAILABLE", request });
-  }
-  if (adminMe && upstream.status >= 400) {
-    const contentType = upstream.headers.get("content-type") || "";
-    if (!contentType.toLowerCase().includes("application/json")) {
-      const status = upstream.status === 401 ? 401 : upstream.status === 404 ? 404 : 502;
-      const code =
-        status === 401
-          ? "ADMIN_SESSION_INVALID"
-          : status === 404
-            ? "ADMIN_ME_NOT_FOUND"
-            : "BACKEND_UNAVAILABLE";
-      const message =
-        status === 401
-          ? "جلسة المشرف غير صالحة"
-          : status === 404
-            ? "مسار المشرف غير متاح"
-            : "تعذر الاتصال بالخادم";
-      return jsonError(message, status, { code, request });
-    }
   }
 
   const responseHeaders = new Headers();
@@ -129,22 +93,7 @@ async function proxyToBackend(request, env, { adminMe = false } = {}) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const isAdminMe = ADMIN_ME_PATHS.has(url.pathname);
-
-    if (isAdminMe) {
-      if (request.method !== "GET" && request.method !== "HEAD" && request.method !== "OPTIONS") {
-        return jsonError("الطريقة غير مدعومة", 405, {
-          code: "METHOD_NOT_ALLOWED",
-          request,
-          headers: { allow: "GET, HEAD, OPTIONS" }
-        });
-      }
-      if ((request.method === "GET" || request.method === "HEAD") && !hasAdminSessionCookie(request, env)) {
-        return jsonError("جلسة المشرف مطلوبة", 401, { code: "ADMIN_SESSION_REQUIRED", request });
-      }
-    }
-
-    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/socket.io")) return proxyToBackend(request, env, { adminMe: isAdminMe });
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/socket.io")) return proxyToBackend(request, env);
 
     const assetResponse = await env.ASSETS.fetch(request);
     const headers = new Headers(assetResponse.headers);
