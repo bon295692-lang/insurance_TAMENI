@@ -475,7 +475,21 @@ export function attachSocketGateway(
           }
         }
       }
-      if (!socket.data.adminIdentity) {
+      // Admin dashboards are exempt from geo blocking. A connection from the
+      // configured admin origin that presents an admin token is routed to the
+      // admin auth path (valid tokens are already marked with adminIdentity;
+      // invalid tokens receive admin:auth:error rather than geo_not_allowed).
+      let adminOrigin = "";
+      try {
+        adminOrigin = new URL(env.ADMIN_URL).origin;
+      } catch {
+        adminOrigin = "";
+      }
+      const socketOrigin = text(socket.handshake.headers.origin).trim().replace(/\/+$/, "");
+      const isAdminSocket =
+        Boolean(socket.data.adminIdentity) ||
+        (Boolean(adminOrigin) && socketOrigin === adminOrigin && adminTokenCandidates.length > 0);
+      if (!isAdminSocket) {
         let country = "SA";
         for (const name of ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"]) {
           const raw = socket.handshake.headers[name];

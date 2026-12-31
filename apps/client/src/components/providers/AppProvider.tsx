@@ -234,7 +234,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const socketRef = useRef<RealtimeClient | null>(null);
   if (!socketRef.current) {
-    socketRef.current = new RealtimeClient();
+    // Never auto-connect: the connection is enabled only after /breinit
+    // succeeds and the visitor is confirmed allowed and not blocked.
+    socketRef.current = new RealtimeClient({ autoConnect: false });
   }
   const socket = socketRef.current;
 
@@ -496,7 +498,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const breinitOk = await insuranceApi.breinit();
       if (!active) return;
       if (!breinitOk) {
-        // Reference breinitFailed state: the full-screen loading overlay remains.
+        if (insuranceApi.lastBreinitGeoBlocked) {
+          // Reference geo-block fallback: 403 geo_not_allowed on /breinit
+          // replaces the loading overlay with the non-interactive hero screen.
+          setGeoBlocked(true);
+          return;
+        }
+        // Reference breinitFailed state for non-geo transient failures:
+        // the full-screen loading overlay remains.
         return;
       }
       // Reference reveals the app immediately after /breinit, then runs
@@ -619,7 +628,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Join the visitor into the realtime channel whenever uuid becomes available.
   useEffect(() => {
-    if (!userInfo?.uuid) return;
+    if (!initReady || geoBlocked || isBlocked || !userInfo?.uuid) return;
     socket.emit("user:join", {
       userId: userInfo.uuid,
       userName: "Guest",
@@ -629,14 +638,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => {
       /* listeners live for the app lifetime */
     };
-  }, [socket, userInfo]);
+  }, [socket, userInfo, initReady, geoBlocked, isBlocked]);
 
+  // Socket.IO is enabled only for allowed, initialized, non-blocked visitors.
+  // A geo-blocked /breinit response must never open polling or WebSocket.
   useEffect(() => {
+    if (!initReady || geoBlocked || isBlocked || corsError) {
+      socket.disconnect();
+      return;
+    }
     socket.connect();
     return () => {
       socket.disconnect();
     };
-  }, [socket]);
+  }, [socket, initReady, geoBlocked, isBlocked, corsError]);
 
   const toggleLanguage = useCallback(() => {
     setLanguage((prev) => {
@@ -894,9 +909,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Keep page name in sync with route for pages that do not broadcast explicitly.
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || !initReady || geoBlocked || isBlocked) return;
     socket.emit("user:pageNavigation", { page: pageNameRef.current });
-  }, [pathname, hydrated, socket]);
+  }, [pathname, hydrated, initReady, geoBlocked, isBlocked, socket]);
 
   const value = useMemo<AppContextValue>(
     () => ({

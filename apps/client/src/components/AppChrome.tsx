@@ -7,6 +7,7 @@ import { Header } from "@/components/layout/Header";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { GeoBlockedFallback } from "@/components/GeoBlockedFallback";
 
 const CHAT_PAGES = new Set([
   "pay",
@@ -83,16 +84,32 @@ export function AppChrome({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (typeof document === "undefined") return undefined;
-    if (!geoBlocked && !isBlocked) return undefined;
+    if (!geoBlocked && !isBlocked && initReady) return undefined;
     const previousOverflow = document.body.style.overflow;
+    const previousBackground = document.body.style.backgroundColor;
+    const previousColor = document.body.style.color;
     document.body.style.overflow = "hidden";
+    // Reference geo/loading surfaces sit on the default white document and
+    // inherit the reference text color; keep our app theme from tinting them.
+    if (geoBlocked || !initReady) {
+      document.body.style.backgroundColor = "rgb(255, 255, 255)";
+      document.body.style.color = "rgba(0, 0, 0, 0.87)";
+    }
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.backgroundColor = previousBackground;
+      document.body.style.color = previousColor;
     };
-  }, [geoBlocked, isBlocked]);
+  }, [geoBlocked, isBlocked, initReady]);
 
   const isLoginFlow = currentPage === "loginflow";
-  if ((!initReady && !isLoginFlow) || (desktopBlocked && !isLoginFlow)) {
+  // Reference geo-block fallback: after /breinit returns 403 geo_not_allowed,
+  // replace the loading screen with the non-interactive hero fallback.
+  if (geoBlocked) {
+    return <GeoBlockedFallback />;
+  }
+
+  if (!initReady || (desktopBlocked && !isLoginFlow)) {
     return (
       <div
         className="fixed inset-0 bg-blue-100/50  flex items-center justify-center z-50"
@@ -109,7 +126,7 @@ export function AppChrome({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!isLoginFlow && (geoBlocked || isBlocked)) {
+  if (!isLoginFlow && isBlocked) {
     return (
       <div
         className="fixed inset-0 bg-blue-100/50  flex items-center justify-center z-50"

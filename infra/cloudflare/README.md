@@ -1,38 +1,49 @@
 # Cloudflare Workers deployment
 
-Production topology:
+Production topology (no subdomains of `bondata.cc` are created or routed):
 
 ```
-Customer / Admin browser
-        │  HTTPS + WSS
-        ▼
-gateway.bondata.cc  (bondata-gateway Worker — geo, CORS, HTTP proxy, WebSocket relay)
-        │  HTTPS + WSS (canonical Origin/Referer/CF metadata)
-        ▼
-bondata.cc  (Docker Compose VPS: Caddy + NestJS + PostgreSQL + Redis)
+Customer browser                    Admin browser
+      │ HTTPS + WSS                      │ HTTPS + WSS (direct)
+      ▼                                  ▼
+https://bondata-gateway.tegaraowner.workers.dev      https://bondata.cc
+(bondata-gateway Backend Proxy Worker)               (Caddy → NestJS)
+      │ HTTPS + WSS                      ▲
+      └──────────────────────────────────┘
+                 https://bondata.cc
 ```
 
-The existing `api.bondata.cc` DNS record points to an unrelated legacy server
-(`63.250.42.210`) and was intentionally left untouched. The gateway uses its own
-dedicated subdomain, `gateway.bondata.cc`, with an automatic Cloudflare Workers
-custom domain.
+- The backend proxy Worker is published **only** on its `*.workers.dev` hostname
+  (`https://bondata-gateway.tegaraowner.workers.dev`). It has no custom domain,
+  no route, and no `bondata.cc` subdomain binding.
+- Customer app API and Socket.IO calls go exclusively through the proxy Worker.
+- Admin dashboard API and Socket.IO calls go directly to the apex
+  `https://bondata.cc` / `wss://bondata.cc`.
+- All non-apex DNS records and Worker custom domains in the `bondata.cc` zone
+  have been deleted; only the apex `bondata.cc` record remains.
 
-## Gateway Worker (`wrangler.toml`)
+## Backend Proxy Worker (`wrangler.toml`)
 
 Full source: `infra/cloudflare/gateway-worker.mjs`.
 Configuration: `infra/cloudflare/wrangler.toml`.
 
 Features:
 
-- Dynamic geo restriction using `request.cf.country`; allowed countries are read
-  from `SETTINGS_URL` (`https://bondata.cc/api/v1/public/settings`, the live
-  dashboard setting) with optional KV cache (`SETTINGS_KV`) and env fallback.
+- Dynamic visitor geo restriction using `request.cf.country`; allowed countries
+  are read from `SETTINGS_URL` (`https://bondata.cc/api/v1/public/settings`,
+  the live dashboard setting) with optional KV cache (`SETTINGS_KV`) and env
+  fallback (`ALLOWED_COUNTRIES`, default `SA`).
 - Reference-compatible 403 body:
 
   ```json
   {"error":"geo_not_allowed","message":"This service is only available from allowed regions.","country":"<COUNTRY_CODE>"}
   ```
 
+- **Admin exemption:** `/api/admin/*` and `/api/v1/admin/*` are never geo
+  blocked. Admin-origin Socket.IO requests (`ADMIN_ORIGINS`, default admin
+  Worker origin) are forwarded without the visitor geo gate; the backend
+  Socket.IO middleware authenticates the admin session and continues to enforce
+  visitor geo restrictions on non-admin sockets.
 - Reference-compatible CORS preflight (204 allowed, 403 `cors_not_allowed` for
   missing/disallowed origins) and response headers, including
   `Access-Control-Expose-Headers: X-Api-Session-Token`.
@@ -56,8 +67,9 @@ working `bondata.cc` upstream; switching to nxmo later only requires setting
 ## Required Cloudflare token permissions
 
 - Account: **Workers Scripts:Edit** (Worker upload)
-- Zone `bondata.cc`: **DNS:Edit** and **Workers Routes:Edit** (custom domain)
 - Account: **Workers KV Storage:Edit** only if the optional KV binding is enabled
+- No DNS edit or Workers Routes permission is needed for the proxy Worker; it
+  must never be attached to a `bondata.cc` subdomain.
 
 The token is passed through environment variables and never written to the repository:
 
@@ -69,9 +81,11 @@ bash infra/cloudflare/deploy.sh
 
 ## Frontend domains
 
-- Customer API/Socket base: `https://gateway.bondata.cc` and `wss://gateway.bondata.cc/socket.io/`
-- Admin API/Socket base: `https://gateway.bondata.cc` and `wss://gateway.bondata.cc/socket.io/`
+- Customer API/Socket base: `https://bondata-gateway.tegaraowner.workers.dev` and `wss://bondata-gateway.tegaraowner.workers.dev/socket.io/`
+- Admin API/Socket base: `https://bondata.cc` and `wss://bondata.cc/socket.io/`
 - Backend (Caddy): `https://bondata.cc`
+- Customer Worker: `https://insurance-tameni-client.tegaraowner.workers.dev`
+- Admin Worker: `https://insurance-tameni-admin.tegaraowner.workers.dev`
 - No `nxmo-adapt.cc`, `nxmo-apidat.cc`, or reference Worker domain is present
   in browser code or build output.
 
@@ -101,7 +115,7 @@ printf '%s' "$RECAPTCHA_SECRET_KEY" | \
   wrangler secret put RECAPTCHA_SECRET_KEY --config apps/client/wrangler.jsonc
 ```
 
-## Gateway Worker tests
+## Proxy Worker tests
 
 ```bash
 node --test infra/cloudflare/gateway-worker.test.mjs

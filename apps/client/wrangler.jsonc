@@ -8,10 +8,11 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "BACKEND_ORIGIN": "https://bondata.cc",
-    "BACKEND_URL": "https://bondata.cc",
-    "NEXT_PUBLIC_API_URL": "https://gateway.bondata.cc",
-    "NEXT_PUBLIC_SOCKET_URL": "https://gateway.bondata.cc",
+    "BACKEND_ORIGIN": "https://bondata-gateway.tegaraowner.workers.dev",
+    "BACKEND_URL": "https://bondata-gateway.tegaraowner.workers.dev",
+    "NEXT_PUBLIC_API_URL": "https://bondata-gateway.tegaraowner.workers.dev",
+    "NEXT_PUBLIC_SOCKET_URL": "https://bondata-gateway.tegaraowner.workers.dev",
+    "NEXT_PUBLIC_BACKEND_URL": "https://bondata-gateway.tegaraowner.workers.dev",
     "NEXT_PUBLIC_RECAPTCHA_SITE_KEY": "6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo"
   },
   "workers_dev": true,

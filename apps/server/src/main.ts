@@ -6,6 +6,7 @@ import { RequestMethod } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { ProblemDetailsFilter } from "./common/problem-details.filter";
+import { isVisitorGeoExemptPath } from "./common/geo-policy";
 import { configuredOrigins } from "./common/public-origins";
 import { env } from "./config/env";
 import { AppModule } from "./app.module";
@@ -130,11 +131,7 @@ async function bootstrap(): Promise<void> {
   fastifyInstance.addHook("onRequest", async (request, reply) => {
     if (request.method === "OPTIONS") return;
     const pathname = String(request.url || "").split("?")[0] || "";
-    if (
-      pathname.startsWith("/api/v1/admin") ||
-      pathname.startsWith("/api/admin") ||
-      pathname === "/api/v1/public/settings"
-    ) {
+    if (isVisitorGeoExemptPath(pathname)) {
       return;
     }
     let allowedCountries = defaultAllowedCountries;

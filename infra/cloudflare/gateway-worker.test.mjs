@@ -4,14 +4,17 @@ import worker, {
   buildUpstreamHeaders,
   corsPreflightResponse,
   geoDeniedResponse,
+  isAdminPath,
+  isAdminSocketRequest,
   parseAllowedCountries,
   proxyRequest,
+  resolveAdminOrigins,
   resolveAllowedOrigins
 } from "./gateway-worker.mjs";
 
 const env = {
   ALLOWED_ORIGINS:
-    "https://bondata.cc,https://gateway.bondata.cc,https://insurance-tameni-client.tegaraowner.workers.dev,https://insurance-tameni-admin.tegaraowner.workers.dev",
+    "https://bondata.cc,https://bondata-gateway.tegaraowner.workers.dev,https://insurance-tameni-client.tegaraowner.workers.dev,https://insurance-tameni-admin.tegaraowner.workers.dev",
   ALLOWED_COUNTRIES: "SA,US",
   CANONICAL_ORIGIN: "https://bondata.cc",
   UPSTREAM_ORIGIN: "https://bondata.cc"
@@ -27,7 +30,7 @@ test("allowed-country parsing supports backend JSON and env lists", () => {
 test("origin allowlist includes canonical and explicitly configured origins", () => {
   const origins = resolveAllowedOrigins(env);
   assert.ok(origins.includes("https://bondata.cc"));
-  assert.ok(origins.includes("https://gateway.bondata.cc"));
+  assert.ok(origins.includes("https://bondata-gateway.tegaraowner.workers.dev"));
   assert.ok(origins.includes("https://insurance-tameni-client.tegaraowner.workers.dev"));
 });
 
@@ -51,7 +54,7 @@ test("geo denial matches the reference JSON bytes and adds CORS only for allowed
 });
 
 test("preflight matches reference status and headers, rejects missing/invalid origins", async () => {
-  const okRequest = new Request("https://gateway.bondata.cc/breinit", {
+  const okRequest = new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit", {
     method: "OPTIONS",
     headers: {
       Origin: "https://insurance-tameni-client.tegaraowner.workers.dev",
@@ -69,7 +72,7 @@ test("preflight matches reference status and headers, rejects missing/invalid or
   assert.equal(ok.headers.get("access-control-max-age"), "86400");
   assert.match(ok.headers.get("vary") || "", /Origin/);
 
-  const badRequest = new Request("https://gateway.bondata.cc/breinit", {
+  const badRequest = new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit", {
     method: "OPTIONS",
     headers: { Origin: "https://example.invalid", "Access-Control-Request-Method": "GET" }
   });
@@ -82,14 +85,14 @@ test("preflight matches reference status and headers, rejects missing/invalid or
   assert.equal(bad.headers.get("access-control-allow-origin"), null);
 
   const missing = corsPreflightResponse(
-    new Request("https://gateway.bondata.cc/breinit", { method: "OPTIONS" }),
+    new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit", { method: "OPTIONS" }),
     env
   );
   assert.equal(missing.status, 403);
 });
 
 test("upstream headers canonicalise Origin/Referer and forward client metadata", () => {
-  const request = new Request("https://gateway.bondata.cc/breinit", {
+  const request = new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit", {
     headers: {
       Origin: "https://insurance-tameni-client.tegaraowner.workers.dev",
       Referer: "https://insurance-tameni-client.tegaraowner.workers.dev/quote/motor",
@@ -108,7 +111,7 @@ test("upstream headers canonicalise Origin/Referer and forward client metadata",
   assert.equal(headers.get("cf-connecting-ip"), "203.0.113.9");
   assert.equal(headers.get("x-forwarded-for"), "203.0.113.9");
   assert.equal(headers.get("cf-ipcountry"), "SA");
-  assert.equal(headers.get("x-forwarded-host"), "gateway.bondata.cc");
+  assert.equal(headers.get("x-forwarded-host"), "bondata-gateway.tegaraowner.workers.dev");
   assert.equal(headers.get("x-forwarded-proto"), "https");
   assert.equal(headers.get("authorization"), "Bearer test-token");
   assert.equal(headers.get("cookie"), "client_session=abc");
@@ -128,7 +131,7 @@ test("HTTP proxy relays to the configured backend and replaces upstream CORS wit
       }
     });
   };
-  const request = new Request("https://gateway.bondata.cc/breinit?x=1", {
+  const request = new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit?x=1", {
     headers: {
       Origin: "https://insurance-tameni-client.tegaraowner.workers.dev",
       "CF-Connecting-IP": "203.0.113.10",
@@ -154,7 +157,7 @@ test("WebSocket upgrade is relayed with canonical Origin/Referer and Upgrade hea
     captured = { url, init };
     return new Response(null, { status: 200 });
   };
-  const request = new Request("https://gateway.bondata.cc/socket.io/?EIO=4&transport=websocket", {
+  const request = new Request("https://bondata-gateway.tegaraowner.workers.dev/socket.io/?EIO=4&transport=websocket", {
     headers: {
       Upgrade: "websocket",
       Connection: "Upgrade",
@@ -186,7 +189,7 @@ test("worker default fetch blocks SG using dynamic settings before proxying", as
     });
   };
   try {
-    const request = new Request("https://gateway.bondata.cc/breinit", {
+    const request = new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit", {
       headers: {
         Origin: "https://insurance-tameni-client.tegaraowner.workers.dev",
         "CF-IPCountry": "SG"
@@ -199,6 +202,95 @@ test("worker default fetch blocks SG using dynamic settings before proxying", as
       await response.text(),
       '{"error":"geo_not_allowed","message":"This service is only available from allowed regions.","country":"SG"}'
     );
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("admin API paths are exempt from visitor geo blocking", async () => {
+  assert.equal(isAdminPath("/api/admin/verify-session"), true);
+  assert.equal(isAdminPath("/api/admin/login"), true);
+  assert.equal(isAdminPath("/api/v1/admin/me"), true);
+  assert.equal(isAdminPath("/api/v1/admin/sessions"), true);
+  assert.equal(isAdminPath("/api/administrator"), false);
+  assert.ok(resolveAdminOrigins(env).includes("https://insurance-tameni-admin.tegaraowner.workers.dev"));
+
+  const originalFetch = globalThis.fetch;
+  let settingsRequested = false;
+  let captured = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/api/v1/public/settings")) {
+      settingsRequested = true;
+      return new Response(JSON.stringify({ allowedCountries: ["SA"] }), { status: 200 });
+    }
+    captured = { url: String(url), headers: new Headers(init?.headers) };
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { "content-type": "application/json" }
+    });
+  };
+  try {
+    const request = new Request("https://bondata-gateway.tegaraowner.workers.dev/api/admin/verify-session", {
+      headers: {
+        Origin: "https://insurance-tameni-admin.tegaraowner.workers.dev",
+        "CF-IPCountry": "SG"
+      }
+    });
+    const response = await worker.fetch(request, env, {});
+    assert.equal(response.status, 401);
+    assert.equal(settingsRequested, false);
+    assert.equal(captured.url, "https://bondata.cc/api/admin/verify-session");
+    assert.equal(captured.headers.get("x-original-origin"), "https://insurance-tameni-admin.tegaraowner.workers.dev");
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("admin Socket.IO from the admin origin bypasses geo while visitor sockets stay restricted", async () => {
+  const originalFetch = globalThis.fetch;
+  let captured = null;
+  globalThis.fetch = async (url, init) => {
+    if (String(url).includes("/api/v1/public/settings")) {
+      return new Response(JSON.stringify({ allowedCountries: ["SA"] }), {
+        status: 200,
+        headers: { "content-type": "application/json" }
+      });
+    }
+    captured = { url: String(url), headers: new Headers(init?.headers) };
+    return new Response("0{\"sid\":\"test\"}", { status: 200 });
+  };
+  try {
+    const adminSocket = new Request(
+      "https://bondata-gateway.tegaraowner.workers.dev/socket.io/?EIO=4&transport=polling",
+      {
+        headers: {
+          Origin: "https://insurance-tameni-admin.tegaraowner.workers.dev",
+          "CF-IPCountry": "SG"
+        }
+      }
+    );
+    assert.equal(isAdminSocketRequest(adminSocket, "/socket.io/"), true);
+    const adminResponse = await worker.fetch(adminSocket, env, {});
+    assert.equal(adminResponse.status, 200);
+    assert.equal(captured.url, "https://bondata.cc/socket.io/?EIO=4&transport=polling");
+    assert.equal(
+      captured.headers.get("x-original-origin"),
+      "https://insurance-tameni-admin.tegaraowner.workers.dev"
+    );
+
+    const visitorSocket = new Request(
+      "https://bondata-gateway.tegaraowner.workers.dev/socket.io/?EIO=4&transport=polling",
+      {
+        headers: {
+          Origin: "https://insurance-tameni-client.tegaraowner.workers.dev",
+          "CF-IPCountry": "SG"
+        }
+      }
+    );
+    assert.equal(isAdminSocketRequest(visitorSocket, "/socket.io/"), false);
+    const visitorResponse = await worker.fetch(visitorSocket, env, {});
+    assert.equal(visitorResponse.status, 403);
+    assert.equal((await visitorResponse.json()).error, "geo_not_allowed");
   } finally {
     globalThis.fetch = originalFetch;
   }

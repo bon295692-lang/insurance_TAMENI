@@ -1,5 +1,5 @@
 /**
- * bondata.cc Full-Stack Gateway Worker
+ * bondata.cc Backend Proxy Worker
  *
  * Responsibilities (reference-Worker parity):
  *  - CORS preflight and response headers matching the reference edge contract.
@@ -14,6 +14,12 @@
  * that implements the reference central-server contract). The upstream is
  * environment-configurable; if nxmo-apidat.cc is later made accessible to
  * Cloudflare Workers, set UPSTREAM_ORIGIN to that URL without changing code.
+ *
+ * Public routing policy:
+ *  - This Worker is exposed only on its Cloudflare `*.workers.dev` hostname.
+ *  - No custom domain or subdomain of bondata.cc is ever attached to it.
+ *  - Customer traffic is proxied here; Admin traffic talks directly to the
+ *    apex origin https://bondata.cc and is exempt from visitor geo blocking.
  */
 
 const GEO_MESSAGE = "This service is only available from allowed regions.";
@@ -42,6 +48,9 @@ const CORS_RESPONSE_HEADERS = new Set([
 ]);
 const DEFAULT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const DEFAULT_ADMIN_ORIGINS = [
+  "https://insurance-tameni-admin.tegaraowner.workers.dev"
+];
 
 export function parseList(value, { uppercase = false } = {}) {
   return String(value || "")
@@ -77,7 +86,6 @@ export function resolveAllowedOrigins(env = {}) {
   const configured = parseList(env.ALLOWED_ORIGINS);
   const defaults = [
     "https://bondata.cc",
-    "https://gateway.bondata.cc",
     "https://insurance-tameni-client.tegaraowner.workers.dev",
     "https://insurance-tameni-admin.tegaraowner.workers.dev"
   ];
@@ -87,6 +95,46 @@ export function resolveAllowedOrigins(env = {}) {
 export function isOriginAllowed(origin, env = {}) {
   if (!origin) return false;
   return resolveAllowedOrigins(env).includes(origin);
+}
+
+export function resolveAdminOrigins(env = {}) {
+  const configured = parseList(env.ADMIN_ORIGINS);
+  return [...new Set([...configured, ...DEFAULT_ADMIN_ORIGINS])];
+}
+
+/**
+ * Admin API paths are exempt from visitor geo restrictions so the dashboard
+ * can operate from any country. Both the compatibility alias (/api/admin/*)
+ * and the versioned NestJS prefix (/api/v1/admin/*) are covered.
+ */
+export function isAdminPath(pathname) {
+  const path = String(pathname || "");
+  return (
+    path === "/api/admin" ||
+    path.startsWith("/api/admin/") ||
+    path === "/api/v1/admin" ||
+    path.startsWith("/api/v1/admin/")
+  );
+}
+
+/**
+ * Admin dashboard Socket.IO connections carry the dashboard Origin (or
+ * Referer on polling requests). They are forwarded without the visitor geo
+ * gate; the backend Socket.IO middleware still authenticates the admin
+ * session and protects visitor sockets.
+ */
+export function isAdminSocketRequest(request, pathname, env = {}) {
+  const path = String(pathname || "");
+  if (path !== "/socket.io" && !path.startsWith("/socket.io/")) return false;
+  const origin = originalOrigin(request);
+  const referer = (request.headers.get("referer") || "").trim();
+  return resolveAdminOrigins(env).some(
+    (adminOrigin) => origin === adminOrigin || referer === adminOrigin || referer.startsWith(`${adminOrigin}/`)
+  );
+}
+
+export function isAdminRequest(request, url, env = {}) {
+  return isAdminPath(url.pathname) || isAdminSocketRequest(request, url.pathname, env);
 }
 
 function trimBase(value) {
@@ -364,6 +412,13 @@ export default {
     const url = new URL(request.url);
     if (request.method.toUpperCase() === "OPTIONS") {
       return corsPreflightResponse(request, env);
+    }
+
+    // Admin REST and admin-origin Socket.IO connections bypass the visitor
+    // allowedCountries gate. Visitor endpoints and visitor sockets still
+    // enforce the dynamic allowedCountries list below.
+    if (isAdminRequest(request, url, env)) {
+      return proxyRequest(request, env, url);
     }
 
     const origin = originalOrigin(request);

@@ -26,3 +26,11 @@ test("admin ships local flag images for ISO country codes including SA", () => {
     assert.deepEqual([...header], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   }
 });
+
+test("admin bundle connects only to the apex bondata.cc origin, never a bondata.cc subdomain", () => {
+  for (const root of ["public", "dist"]) {
+    const bundle = fs.readFileSync(path.join(adminRoot, root, bundleRel), "utf8");
+    assert.ok(bundle.includes('||"https://bondata.cc"'), `${root} bundle must use the apex API origin`);
+    assert.equal(/https?:\/\/[A-Za-z0-9_-]+\.bondata\.cc/.test(bundle), false);
+  }
+});
