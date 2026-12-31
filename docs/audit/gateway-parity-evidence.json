@@ -1,0 +1,125 @@
+{
+  "generatedAt": "2026-12-31T19:20:00Z",
+  "reference": {
+    "site": "https://tamencar-vipsa2.web.app/",
+    "worker": "https://doctamworkerme.mysemitgo.workers.dev",
+    "centralDomains": ["nxmo-adapt.cc (DNS does not resolve)", "nxmo-apidat.cc (Cloudflare 403 blocked)"],
+    "siteTitle": "تأمين السيارات",
+    "faviconDeclaration": "/vite.svg",
+    "faviconDeclarationType": "image/svg+xml",
+    "geoBlockedResponse": {
+      "http": 403,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 107,
+      "sha256": "def34402a4286be21cf94c9a5341cbecffd76428a27c216507ad2eee7b8c0824"
+    },
+    "corsErrorResponse": {
+      "http": 403,
+      "bytes": 75,
+      "sha256": "d62b2d04b2686078ae3191d1bb84529d034da2aa509a3142b384694f054b7c28"
+    },
+    "preflightAllowed": {
+      "http": 204,
+      "headers": {
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+        "Access-Control-Expose-Headers": "X-Api-Session-Token",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin"
+      }
+    }
+  },
+  "production": {
+    "gatewayDomain": "https://gateway.bondata.cc",
+    "gatewayWorkersDev": "https://bondata-gateway.tegaraowner.workers.dev",
+    "gatewayVersionId": "99ce637d-47f3-4477-8cff-89a9845e0264",
+    "clientWorkerVersionId": "3fd667e3-bb2d-4614-87df-60c13e400917",
+    "adminWorkerVersionId": "62189531-bfa1-44a1-835b-037f4f7a6e0b",
+    "activeUpstream": "https://bondata.cc",
+    "gatewayGeoBlockedSG": {
+      "http": 403,
+      "bytes": 107,
+      "sha256": "def34402a4286be21cf94c9a5341cbecffd76428a27c216507ad2eee7b8c0824",
+      "exactBodyMatchWithReference": true
+    },
+    "gatewayCorsErrorSG": {
+      "http": 403,
+      "bytes": 75,
+      "sha256": "d62b2d04b2686078ae3191d1bb84529d034da2aa509a3142b384694f054b7c28",
+      "exactBodyMatchWithReference": true
+    },
+    "gatewayPreflightAllowed": {
+      "http": 204,
+      "echoesRequestedHeaders": true,
+      "headers": {
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD",
+        "Access-Control-Expose-Headers": "X-Api-Session-Token",
+        "Access-Control-Max-Age": "86400",
+        "Vary": "Origin"
+      }
+    },
+    "relayVerified": {
+      "getBreinit": { "http": 200, "body": { "ok": true, "service": "taameeni-client" } },
+      "getApiHealth": { "http": 200, "body": { "ok": true, "status": "ok" } },
+      "socketIoPolling": { "http": 200, "prefixedHandshake": "0{\"sid\":\"...\",\"upgrades\":[\"websocket\"]}" },
+      "websocket": { "connected": true, "transport": "websocket", "url": "wss://gateway.bondata.cc/socket.io/" },
+      "browserSession": { "http": 201, "cookie": "client_session; Domain=.bondata.cc; SameSite=None; Secure; HttpOnly" },
+      "browserFormSubmission": { "http": 201, "via": "gateway.bondata.cc" }
+    },
+    "clientBrowser": {
+      "pageRendered": true,
+      "gatewayRequests": 9,
+      "directBondataRequests": 0,
+      "directNxmoRequests": 0,
+      "websocket": "wss://gateway.bondata.cc/socket.io/...",
+      "failedRequests": 0
+    },
+    "adminBrowser": {
+      "pageRendered": true,
+      "gatewayApiRequests": 3,
+      "gatewayStatuses": [200, 200, 200],
+      "directBondataRequests": 0,
+      "directNxmoRequests": 0,
+      "websocket": "wss://gateway.bondata.cc/socket.io/",
+      "consoleErrors": 0,
+      "failedRequests": 0
+    }
+  },
+  "frontendParity": {
+    "referenceRouteKeys": 36,
+    "referenceRoutePathsImplemented": 36,
+    "additiveRoutes": 6,
+    "productionRouteSmoke": { "tested": 42, "http200": 42, "spaHtml": 42 },
+    "unknownPath": { "path": "/some-unknown-path", "http": 200, "contentType": "text/html; charset=utf-8", "spaHtml": true },
+    "headMetadataComparison": { "comparedKeys": 16, "equalKeys": 16, "titleEqual": true, "faviconDeclarationEqual": true },
+    "favicon": {
+      "originalReferenceFaviconSvgSha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "productionFaviconSvgSha256": "61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66",
+      "viteSvgReconstructedSha256": "4a748afd443918bb16591c834c401dae33e87861ab5dbad0811c3a3b4a9214fb",
+      "referenceViteSvgResponse": "HTTP 200 text/html (reference host returns SPA HTML; original /vite.svg unavailable)",
+      "productionViteSvgResponse": "HTTP 200 image/svg+xml 1497 bytes (documented reconstructed Vite fallback)",
+      "faviconIcoBothResponse": "HTTP 200 text/html"
+    },
+    "isolation": {
+      "clientSourceMatches": 0,
+      "clientBuildMatches": 0,
+      "adminSourceMatches": 0,
+      "adminBuildMatches": 0,
+      "productionHtmlMatches": 0,
+      "searchedPatterns": ["nxmo-adapt.cc", "nxmo-apidat.cc", "doctamworkerme.mysemitgo.workers.dev"]
+    }
+  },
+  "tests": {
+    "gatewayWorker": { "passed": 8, "failed": 0 },
+    "server": { "passed": 25, "skipped": 2 },
+    "client": { "passed": 106 },
+    "admin": { "passed": 37 }
+  },
+  "documentedDeviations": [
+    "Reference /vite.svg returns SPA HTML; production serves a reconstructed valid Vite SVG so the declared favicon resolves.",
+    "Reference CORS allowlist contains the reference Firebase origin; production allowlist contains only bondata.cc/gateway and our Workers origins.",
+    "Active upstream is the self-hosted bondata.cc API contract; nxmo-apidat.cc is Cloudflare-blocked (403) and no WAF bypass was performed.",
+    "Admin dashboard API and Socket.IO now use gateway.bondata.cc; existing api.bondata.cc legacy DNS record was left untouched."
+  ]
+}

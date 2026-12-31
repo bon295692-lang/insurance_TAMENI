@@ -1,0 +1,34 @@
+# bondata.cc edge gateway Worker
+# Deploy: wrangler deploy --config infra/cloudflare/wrangler.toml
+# Requires CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID with Workers Scripts/Routes
+# and DNS edit permissions for bondata.cc.
+
+name = "bondata-gateway"
+main = "gateway-worker.mjs"
+compatibility_date = "2026-12-21"
+workers_dev = true
+
+routes = [
+  { pattern = "gateway.bondata.cc", custom_domain = true }
+]
+
+[vars]
+# Active production upstream. The self-hosted bondata.cc backend implements the
+# full reference API contract. If the central nxmo upstream becomes accessible
+# from Cloudflare (no WAF 403), switch this to https://nxmo-apidat.cc (and set
+# SETTINGS_URL to the reachable settings endpoint) with no code changes.
+UPSTREAM_ORIGIN = "https://bondata.cc"
+SETTINGS_URL = "https://bondata.cc/api/v1/public/settings"
+CANONICAL_ORIGIN = "https://bondata.cc"
+REFERER_ORIGIN = "https://bondata.cc/"
+ALLOWED_ORIGINS = "https://bondata.cc,https://gateway.bondata.cc,https://insurance-tameni-client.tegaraowner.workers.dev,https://insurance-tameni-admin.tegaraowner.workers.dev"
+# Fallback only; production reads the live dashboard setting from SETTINGS_URL.
+ALLOWED_COUNTRIES = "SA,US"
+SETTINGS_KV_KEY = "allowedCountries"
+SETTINGS_KV_TTL_SECONDS = "60"
+DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+
+# Optional KV cache (create namespace, then uncomment and set the id):
+# [[kv_namespaces]]
+# binding = "SETTINGS_KV"
+# id = "<kv-namespace-id>"

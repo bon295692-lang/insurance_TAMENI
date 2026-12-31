@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BACKEND_URL="${BACKEND_URL:-https://bondata.cc}"
+PUBLIC_API_URL="${PUBLIC_API_URL:-https://gateway.bondata.cc}"
 
 : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}"
 : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}"
@@ -15,6 +16,13 @@ run_opennext() {
   if command -v opennextjs-cloudflare >/dev/null 2>&1; then opennextjs-cloudflare "$@"; else npx --yes @opennextjs/cloudflare@1.21.2 "$@"; fi
 }
 
+echo "Deploying bondata.cc edge gateway Worker..."
+run_wrangler deploy \
+  --config "${ROOT_DIR}/infra/cloudflare/wrangler.toml" \
+  --var "UPSTREAM_ORIGIN:${BACKEND_URL}" \
+  --var "CANONICAL_ORIGIN:${BACKEND_URL}" \
+  --var "SETTINGS_URL:${BACKEND_URL}/api/v1/public/settings"
+
 echo "Building admin dashboard for same-origin Worker API proxy..."
 (cd "${ROOT_DIR}" && VITE_API_URL="" pnpm --filter @insurance/admin build)
 run_wrangler deploy \
@@ -22,13 +30,14 @@ run_wrangler deploy \
   --var "BACKEND_URL:${BACKEND_URL}"
 
 echo "Building customer app with OpenNext for Workers..."
-(cd "${ROOT_DIR}/apps/client" && NEXT_PUBLIC_API_URL="${BACKEND_URL}" NEXT_PUBLIC_SOCKET_URL="${BACKEND_URL}" run_opennext build --skipWranglerConfigCheck)
+(cd "${ROOT_DIR}/apps/client" && NEXT_PUBLIC_API_URL="${PUBLIC_API_URL}" NEXT_PUBLIC_SOCKET_URL="${PUBLIC_API_URL}" run_opennext build --skipWranglerConfigCheck)
 (cd "${ROOT_DIR}/apps/client" && run_wrangler deploy --config wrangler.jsonc \
   --var "BACKEND_ORIGIN:${BACKEND_URL}" \
   --var "BACKEND_URL:${BACKEND_URL}" \
-  --var "NEXT_PUBLIC_API_URL:${BACKEND_URL}" \
-  --var "NEXT_PUBLIC_SOCKET_URL:${BACKEND_URL}")
+  --var "NEXT_PUBLIC_API_URL:${PUBLIC_API_URL}" \
+  --var "NEXT_PUBLIC_SOCKET_URL:${PUBLIC_API_URL}")
 
 echo "Admin Worker:  https://insurance-tameni-admin.tegaraowner.workers.dev"
 echo "Client Worker: https://insurance-tameni-client.tegaraowner.workers.dev"
+echo "Gateway Worker: ${PUBLIC_API_URL}"
 echo "Backend URL: ${BACKEND_URL}"

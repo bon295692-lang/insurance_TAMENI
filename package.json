@@ -11,7 +11,8 @@
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
     "test": "pnpm -r test",
-    "format": "pnpm -r format"
+    "format": "pnpm -r format",
+    "test:worker": "node --test infra/cloudflare/gateway-worker.test.mjs"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
