@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { AdminLoginInput, AdminProfile } from "@insurance/contracts";
 import { useLocation } from "react-router-dom";
 import { io, type Socket } from "socket.io-client";
-import { API_URL, apiFetch } from "../lib/api";
+import { API_URL, apiFetch, apiFetchReference } from "../lib/api";
 import { isLoginPath } from "../lib/authRoute";
 import {
   ADMIN_STORAGE_KEYS,
@@ -36,6 +36,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [sessionExpired, setSessionExpired] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
   const refreshInFlight = useRef<Promise<boolean> | null>(null);
+
+  const verifyReferenceSession = useCallback(async (): Promise<boolean> => {
+    const token = readAdminToken();
+    if (!token) return false;
+    try {
+      const data = await apiFetchReference<{
+        valid?: boolean;
+        username?: string;
+        role?: string;
+        csrfToken?: string;
+        admin?: AdminProfile;
+      }>("/verify-session", { suppressAuthEvent: true });
+      if (!data?.valid) return false;
+      const role = data.role === "moderator" ? "OPS_MANAGER" : "SUPERADMIN";
+      setAdmin(
+        data.admin ??
+          ({
+            id: data.username ?? "admin",
+            username: data.username ?? "admin",
+            role
+          } as AdminProfile)
+      );
+      if (data.csrfToken) setCsrfToken(data.csrfToken);
+      setSessionExpired(false);
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
     if (
@@ -80,18 +109,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         active = false;
       };
     }
-    apiFetch<{ admin: AdminProfile; csrfToken: string }>("/admin/me", { suppressAuthEvent: true })
-      .then((data) => {
-        if (!active) return;
-        setAdmin(data.admin);
-        setCsrfToken(data.csrfToken);
-        if (!readAdminToken()) writeAdminToken(data.csrfToken);
+    verifyReferenceSession()
+      .then((valid) => {
+        if (!active || valid) return valid;
+        return apiFetch<{ admin: AdminProfile; csrfToken: string }>("/admin/me", { suppressAuthEvent: true }).then(
+          (data) => {
+            if (!active) return true;
+            setAdmin(data.admin);
+            setCsrfToken(data.csrfToken);
+            if (!readAdminToken()) writeAdminToken(data.csrfToken);
+            return true;
+          }
+        );
       })
       .catch(() => {
-        if (!active) return;
+        if (!active) return false;
         setAdmin(null);
         setCsrfToken(null);
         writeAdminToken(null);
+        return false;
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -99,7 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [verifyReferenceSession]);
 
   useEffect(() => {
     const onUnauthorized = () => {
@@ -125,13 +161,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshSession]);
 
   const login = useCallback(async (input: AdminLoginInput) => {
-    const data = await apiFetch<{ admin: AdminProfile; csrfToken: string; token?: string }>("/admin/auth/login", {
+    const data = await apiFetchReference<{
+      admin?: AdminProfile;
+      csrfToken: string;
+      token?: string;
+      username?: string;
+      role?: string;
+    }>("/login", {
       method: "POST",
-      body: JSON.stringify(input),
+      body: JSON.stringify({ username: input.username, password: input.password }),
       suppressAuthEvent: true
     });
-    setAdmin(data.admin);
-    setCsrfToken(data.csrfToken);
+    if (!data?.token) throw new Error("بيانات الدخول غير صحيحة");
+    const role = data.role === "moderator" ? "OPS_MANAGER" : "SUPERADMIN";
+    setAdmin(
+      data.admin ??
+        ({
+          id: data.username ?? input.username,
+          username: data.username ?? input.username,
+          role
+        } as AdminProfile)
+    );
+    if (data.csrfToken) setCsrfToken(data.csrfToken);
     if (data.token) writeAdminToken(data.token);
     else writeAdminToken(data.csrfToken);
     setSessionExpired(false);

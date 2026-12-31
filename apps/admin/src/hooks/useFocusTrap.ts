@@ -15,8 +15,8 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
 export function useFocusTrap<T extends HTMLElement>(
   active: boolean,
   onEscape?: () => void
-): RefObject<T | null> {
-  const containerRef = useRef<T | null>(null);
+): RefObject<T> {
+  const containerRef = useRef<T>(null);
   const escapeRef = useRef(onEscape);
   escapeRef.current = onEscape;
 

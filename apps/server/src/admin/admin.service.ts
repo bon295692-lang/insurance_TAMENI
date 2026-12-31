@@ -1231,12 +1231,18 @@ export class AdminService {
     };
   }
 
-  async exportTable(table: string) {
-    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit"]);
-    if (!allowed.has(table)) throw new BadRequestException({ code: "EXPORT_TABLE_INVALID", message: "جدول غير صالح" });
+async exportTable(table: string) {
+    const aliases: Record<string, string> = {
+      user_sessions: "visitors",
+      form_submissions: "forms",
+      live_updates: "audit"
+    };
+    const canonical = aliases[table] ?? table;
+    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit", "messages"]);
+    if (!allowed.has(canonical)) throw new BadRequestException({ code: "EXPORT_TABLE_INVALID", message: "جدول غير صالح" });
     let rows: Array<Record<string, unknown>> = [];
     let columns: CsvColumn[] = [];
-    if (table === "visitors") {
+    if (canonical === "visitors") {
       const data = await this.listVisitors({ limit: "200" });
       rows = data.items as unknown as Array<Record<string, unknown>>;
       columns = [
@@ -1250,7 +1256,7 @@ export class AdminService {
         { key: "status", label: "status" },
         { key: "lastSeenAt", label: "lastSeenAt" }
       ];
-    } else if (table === "forms") {
+    } else if (canonical === "forms") {
       const data = await this.listForms({ limit: "200" });
       rows = data.map((row) => ({
         id: row.id,
@@ -1268,7 +1274,7 @@ export class AdminService {
         { key: "createdAt", label: "createdAt" },
         { key: "input", label: "formData" }
       ];
-    } else if (table === "cards") {
+    } else if (canonical === "cards") {
       const data = await this.listCards();
       rows = data.items as unknown as Array<Record<string, unknown>>;
       columns = [
@@ -1291,13 +1297,34 @@ export class AdminService {
         { key: "currency", label: "currency" },
         { key: "createdAt", label: "createdAt" }
       ];
-    } else if (table === "admins") {
+    } else if (canonical === "admins") {
       const data = await this.listAdminAccounts();
       rows = data.admins as unknown as Array<Record<string, unknown>>;
       columns = [
         { key: "id", label: "id" },
         { key: "username", label: "username" },
         { key: "role", label: "role" },
+        { key: "createdAt", label: "createdAt" }
+      ];
+    } else if (canonical === "messages") {
+      const data = await this.prisma.message.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 200
+      });
+      rows = data.map((row) => ({
+        id: row.id,
+        threadId: row.threadId,
+        senderType: row.senderType,
+        senderId: row.senderId,
+        body: row.body,
+        createdAt: row.createdAt.toISOString()
+      }));
+      columns = [
+        { key: "id", label: "id" },
+        { key: "threadId", label: "threadId" },
+        { key: "senderType", label: "senderType" },
+        { key: "senderId", label: "senderId" },
+        { key: "body", label: "body" },
         { key: "createdAt", label: "createdAt" }
       ];
     } else {
@@ -1315,17 +1342,23 @@ export class AdminService {
   }
 
   async importTable(table: string, csv: string, adminId: string, replaceAll = false) {
-    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit"]);
-    if (!allowed.has(table)) throw new BadRequestException({ code: "IMPORT_TABLE_INVALID", message: "جدول غير صالح" });
+    const aliases: Record<string, string> = {
+      user_sessions: "visitors",
+      form_submissions: "forms",
+      live_updates: "audit"
+    };
+    const canonical = aliases[table] ?? table;
+    const allowed = new Set(["visitors", "forms", "cards", "admins", "audit", "messages"]);
+    if (!allowed.has(canonical)) throw new BadRequestException({ code: "IMPORT_TABLE_INVALID", message: "جدول غير صالح" });
     const { parseCsv } = await import("./admin-csv");
     const rows = parseCsv(csv);
     const previous = await this.getSiteSetting("lastCsvImport");
     if (replaceAll) {
-      if (table === "forms") {
+      if (canonical === "forms") {
         await this.prisma.formSubmission.deleteMany();
-      } else if (table === "cards") {
+      } else if (canonical === "cards") {
         await this.prisma.formSubmission.deleteMany({ where: { formType: "payment" } });
-      } else if (table === "visitors") {
+      } else if (canonical === "visitors") {
         await this.prisma.$transaction([
           this.prisma.message.deleteMany(),
           this.prisma.chatThread.deleteMany(),
@@ -1338,9 +1371,9 @@ export class AdminService {
           this.prisma.quoteRequest.deleteMany(),
           this.prisma.visitor.deleteMany()
         ]);
-      } else if (table === "admins") {
+      } else if (canonical === "admins") {
         await this.prisma.adminUser.deleteMany({ where: { id: { not: adminId }, role: { not: "SUPERADMIN" } } });
-      } else if (table === "audit") {
+      } else if (canonical === "audit") {
         await this.prisma.auditLog.deleteMany();
       }
     }

@@ -179,8 +179,14 @@ export class AdminCompatController {
   @Get("admins")
   @UseGuards(AdminAuthGuard)
   @RequirePermission("admins:manage")
-  adminsList() {
-    return this.admins.listAdminAccounts();
+  async adminsList() {
+    const result = await this.admins.listAdminAccounts();
+    return {
+      admins: result.admins.map((row) => ({
+        ...row,
+        role: compatRole(row.role)
+      }))
+    };
   }
 
   @Post("admins")
@@ -209,7 +215,16 @@ export class AdminCompatController {
   @RequirePermission("admins:manage")
   async sessions() {
     const result = await this.admins.listAdminSessions();
-    return { sessions: result.sessions, live: result.sessions };
+    const sessions = result.sessions.map((session) => ({
+      ...session,
+      id: session.id,
+      username: session.admin?.username,
+      role: compatRole(session.admin?.role ?? "VIEWER"),
+      online: false,
+      lastSeenAt: session.createdAt,
+      connectedAt: session.createdAt
+    }));
+    return { sessions, live: sessions };
   }
 
   @Delete("sessions/:id")
