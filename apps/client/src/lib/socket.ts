@@ -168,7 +168,7 @@ export class RealtimeClient implements SocketLike {
     this.listeners.get(event)?.delete(handler);
   }
 
-  emit(event: string, payload?: any): void {
+  emit(event: string, payload?: any, ack?: (response?: any) => void): void {
     this.record("out", event, payload);
     if (!this.socket) this.connect();
     if (!this.socket) return;
@@ -184,7 +184,8 @@ export class RealtimeClient implements SocketLike {
     }
     // Socket.IO buffers events emitted while temporarily disconnected and
     // flushes them after the connection is re-established.
-    this.socket.emit(event, payload);
+    if (typeof ack === "function") this.socket.emit(event, payload, ack);
+    else this.socket.emit(event, payload);
   }
 
   dispose(): void {

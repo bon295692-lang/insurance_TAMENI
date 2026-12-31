@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
+import { HEALTH_SUBMIT_TIMEOUT_MS, healthSubmissionErrorMessage, submitHealthStep1 } from "@/lib/health-submission";
 import { HIJRI_MONTHS } from "@/lib/mock-data";
 import { STORAGE_KEYS, readJSON, writeJSON } from "@/lib/storage";
 
@@ -39,23 +40,6 @@ export function HealthStep1Page() {
   useEffect(() => {
     sendPageNavigation("التأمين الطبي - البيانات");
   }, [sendPageNavigation]);
-
-  useEffect(() => {
-    if (!socket) return;
-    const handler = (payload: { formType?: string; success?: boolean }) => {
-      if (payload?.formType !== "health_care") return;
-      if (!payload.success) {
-        setSubmitting(false);
-        setError("الاتصال غير متاح. يرجى المحاولة أخرى.");
-        return;
-      }
-      setSubmitting(false);
-      setSuccess(true);
-      navigate("healthcare_step2");
-    };
-    socket.on("form:submitted", handler);
-    return () => socket.off("form:submitted", handler);
-  }, [socket, navigate]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -101,14 +85,16 @@ export function HealthStep1Page() {
     privacy &&
     !submitting;
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submitting) return;
     if (!socket?.connected) {
       setError("الاتصال غير متاح. يرجى المحاولة أخرى.");
       return;
     }
     if (!validForm) return;
     setError("");
+    setSuccess(false);
     setSubmitting(true);
     const birthDate = `${dobMonth}-${dobYear}`;
     const payload = {
@@ -126,19 +112,27 @@ export function HealthStep1Page() {
       timestamp: new Date().toISOString(),
     };
     try {
-      writeJSON(STORAGE_KEYS.healthStep1, {
-        UID: payload.UID,
-        documentOwnerName: payload.documentOwnerName,
-        nationalIdIqama: payload.nationalIdIqama,
-        phoneNumber: payload.phoneNumber,
-        birthDate,
-        dobMonth,
-        dobYear,
-      });
-    } catch {
-      /* ignore */
+      try {
+        writeJSON(STORAGE_KEYS.healthStep1, {
+          UID: payload.UID,
+          documentOwnerName: payload.documentOwnerName,
+          nationalIdIqama: payload.nationalIdIqama,
+          phoneNumber: payload.phoneNumber,
+          birthDate,
+          dobMonth,
+          dobYear,
+        });
+      } catch {
+        /* ignore local persistence failure */
+      }
+      await submitHealthStep1(socket, payload, { timeoutMs: HEALTH_SUBMIT_TIMEOUT_MS });
+      setSuccess(true);
+      navigate("healthcare_step2");
+    } catch (submitError) {
+      setError(healthSubmissionErrorMessage(submitError));
+    } finally {
+      setSubmitting(false);
     }
-    socket.emit("health:submitted", payload);
   };
 
   return (

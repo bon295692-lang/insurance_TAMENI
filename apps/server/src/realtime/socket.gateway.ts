@@ -822,7 +822,7 @@ export function attachSocketGateway(
 
     const emitFormSubmitted = (formType: string, stored: Record<string, unknown>, extra: Record<string, unknown> = {}) => {
       if (isAdmin) return;
-      socket.emit("form:submitted", {
+      const packet = {
         ...extra,
         event: text(stored.event || extra.event),
         formType,
@@ -833,7 +833,16 @@ export function attachSocketGateway(
         uuid: text(stored.uuid || extra.uuid),
         formData: stored.formData ?? extra.formData ?? {},
         createdAt: text(stored.createdAt) || new Date().toISOString()
-      });
+      };
+      const targetUuid = text(packet.uuid);
+      if (targetUuid && socket.rooms.has(targetUuid)) {
+        // Broadcast to the visitor room so Socket.IO connection-state recovery
+        // can replay the acknowledgement if the transport reconnects while the
+        // database write is in flight.
+        emitToUser(context, targetUuid, "form:submitted", packet);
+      } else {
+        socket.emit("form:submitted", packet);
+      }
     };
 
     const emitAction = (
@@ -982,7 +991,7 @@ export function attachSocketGateway(
       ["rajonline:submitted", "rajonline", "rajlogin:action"]
     ];
     for (const [incomingEvent, formType, responseEvent] of clientFormEvents) {
-      on(incomingEvent, async (rawPayload) => {
+      on(incomingEvent, async (rawPayload, rawAck) => {
         const payload = record(rawPayload);
         const stored = await broadcastForm(incomingEvent, formType, payload);
         const submittedType = formType === "rajonline" ? "rajlogin" : formType;
@@ -992,6 +1001,21 @@ export function attachSocketGateway(
           step,
           formData: record(payload.formData).step ? record(payload.formData) : payload
         });
+        if (typeof rawAck === "function") {
+          try {
+            rawAck({
+              success: true,
+              formType: submittedType,
+              event: incomingEvent,
+              step,
+              formId: text(stored.id),
+              uuid: text(stored.uuid || payload.uuid || payload.userId),
+              createdAt: text(stored.createdAt) || new Date().toISOString()
+            });
+          } catch {
+            /* acknowledgement callback failures must not break realtime handling */
+          }
+        }
         if (responseEvent) {
           emitAction(responseEvent, stored, "confirmed", {
             event: incomingEvent,
