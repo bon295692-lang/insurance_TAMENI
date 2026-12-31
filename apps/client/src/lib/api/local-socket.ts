@@ -55,6 +55,34 @@ export async function handleSocketIoRequest(request: Request): Promise<Response>
       },
     });
   }
+  let country = "SA";
+  for (const name of ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"]) {
+    const value = request.headers.get(name)?.trim().toUpperCase();
+    if (value && /^[A-Z0-9]{2,3}$/.test(value)) {
+      country = value;
+      break;
+    }
+  }
+  const envAllowed = (typeof process !== "undefined" && process.env.ALLOWED_COUNTRIES) || "";
+  const allowed = envAllowed
+    ? envAllowed
+        .split(",")
+        .map((item) => item.trim().toUpperCase())
+        .filter(Boolean)
+    : ["SA"];
+  if (allowed.length > 0 && !allowed.includes(country)) {
+    return new Response(
+      JSON.stringify({
+        error: "geo_not_allowed",
+        message: "This service is only available from allowed regions.",
+        country,
+      }),
+      {
+        status: 403,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+      },
+    );
+  }
 
   const transport = url.searchParams.get("transport") || "polling";
   const protocol = url.searchParams.get("EIO") || "4";

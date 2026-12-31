@@ -103,6 +103,8 @@ export interface MotorAppData {
   plateInfo?: PlateInfo | null;
   vicinfomainVehicle?: VehicleInfo | null;
   vicinfomainCarInfo?: unknown;
+  vicinfomainCarInfoStatus?: string;
+  vicinfomainCarInfoError?: string;
   [key: string]: unknown;
 }
 

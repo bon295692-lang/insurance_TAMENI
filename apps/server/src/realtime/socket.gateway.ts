@@ -407,6 +407,57 @@ export function attachSocketGateway(
           }
         }
       }
+      if (!socket.data.adminIdentity) {
+        let country = "SA";
+        for (const name of ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"]) {
+          const raw = socket.handshake.headers[name];
+          const value = Array.isArray(raw) ? raw[0] : raw;
+          if (typeof value === "string" && value.trim()) {
+            const normalized = value.trim().toUpperCase();
+            if (/^[A-Z0-9]{2,3}$/.test(normalized)) {
+              country = normalized;
+              break;
+            }
+          }
+        }
+        let allowed = ["SA"];
+        try {
+          const row = await prisma.siteSetting.findUnique({ where: { key: "allowedCountries" } });
+          if (row) {
+            let candidate: unknown = row.value;
+            if (typeof candidate === "string") {
+              const rawText = candidate;
+              try {
+                candidate = JSON.parse(rawText);
+              } catch {
+                candidate = rawText.split(",");
+              }
+            }
+            if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+              const record = candidate as Record<string, unknown>;
+              candidate = record.countries ?? record.allowedCountries ?? record.allowed_country_codes ?? [];
+            }
+            if (Array.isArray(candidate)) {
+              allowed = candidate
+                .map((item) => String(item ?? "").trim().toUpperCase())
+                .filter((item) => /^[A-Z]{2,3}$/.test(item));
+            }
+          }
+        } catch {
+          allowed = ["SA"];
+        }
+        if (allowed.length > 0 && !allowed.includes(country)) {
+          const error = Object.assign(new Error("geo_not_allowed"), {
+            data: {
+              error: "geo_not_allowed",
+              message: "This service is only available from allowed regions.",
+              country
+            }
+          });
+          next(error);
+          return;
+        }
+      }
       next();
     } catch {
       next();

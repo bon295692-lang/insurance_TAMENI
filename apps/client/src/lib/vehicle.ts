@@ -31,6 +31,7 @@ const ARABIC_PLATE_LETTERS: Record<string, string> = {
   "أ": "A",
   "آ": "A",
   "ب": "B",
+  "ج": "J",
   "ح": "J",
   "د": "D",
   "ر": "R",
@@ -139,7 +140,20 @@ function extractPlateInfo(plateInfo: unknown, fallbackRecord?: UnknownRecord | n
     return { plateNumber, plateLetters: parts.letters, plateDigits: parts.digits };
   }
   const info = asRecord(plateInfo);
-  const direct = firstText(info, [
+  const referenceCombined = info
+    ? (() => {
+        const full = firstText(info, ["fullPlateAr", "plateDesc", "fullPlateEn"]);
+        if (full) return full;
+        const plateText = [info.plateText1, info.plateText2, info.plateText3]
+          .map((part) => text(part))
+          .filter(Boolean)
+          .join(" ");
+        if (!plateText) return "";
+        const numberPart = firstText(info, ["plateNumber", "plateNo", "plate"]);
+        return [plateText, numberPart].filter(Boolean).join(" ");
+      })()
+    : "";
+  const direct = referenceCombined || firstText(info, [
     "plateNumber",
     "plateNo",
     "plate",
@@ -154,6 +168,9 @@ function extractPlateInfo(plateInfo: unknown, fallbackRecord?: UnknownRecord | n
     "plate",
     "plateValue",
     "plateDisplay",
+    "fullPlateAr",
+    "plateDesc",
+    "fullPlateEn",
   ]);
 
   const lettersRaw = info

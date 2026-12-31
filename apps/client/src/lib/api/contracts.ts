@@ -207,6 +207,7 @@ const VehicleCreateResponseObjectSchema = z
     status: VehicleCreateStatusSchema,
     errorCode: z.string().optional(),
     message: z.string().optional(),
+    messageT: z.string().optional(),
     request: VehicleRequestInfoSchema.optional(),
     /** Local sandbox compatibility fields used by DetailsStartForm. */
     vehicle: z.record(z.unknown()).optional(),
@@ -226,7 +227,12 @@ export const VehicleCreateResponseSchema = z.preprocess((value) => {
   if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
     const record = candidate as Record<string, unknown>;
     if (typeof record.status !== "string") {
-      const message = typeof record.message === "string" ? record.message : "";
+      const message =
+        typeof record.message === "string"
+          ? record.message
+          : typeof record.messageT === "string"
+            ? record.messageT
+            : "";
       const errorCode = typeof record.errorCode === "string" ? record.errorCode : "";
       const inferred: Record<string, unknown> = { ...record };
       if (message === "invalid.recaptcha" || errorCode === "invalid.recaptcha") {
@@ -239,6 +245,11 @@ export const VehicleCreateResponseSchema = z.preprocess((value) => {
         inferred.status = "success";
       } else if (record.vehicle && typeof record.vehicle === "object") {
         inferred.status = "success";
+      } else {
+        // Reference hV(): any other 2xx envelope becomes a failed lookup
+        // carrying the provider message code (or "unknown").
+        inferred.status = "failed";
+        inferred.errorCode = message || errorCode || "unknown";
       }
       candidate = inferred;
     }

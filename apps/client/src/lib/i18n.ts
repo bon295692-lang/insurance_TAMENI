@@ -131,6 +131,8 @@ export const TRANSLATIONS: Record<string, string> = {
   "الرقم التسلسلي غير صحيح. يجب أن يكون رقم تسلسلي سعودي صحيح": "The serial number is invalid. It must be a valid Saudi serial number",
   "يرجى إدخال رمز التحقق": "Please enter the verification code",
   "رمز التحقق يجب أن يكون 4 أرقام": "The verification code must be 4 digits",
+  "رمز التحقق يجب أن يكون 4-8 أرقام": "The verification code must be 4-8 digits",
+  "رمز التحقق غير جاهز. يرجى تحديث الصورة.": "The verification code is not ready. Please refresh the image.",
   "يرجى اختيار سنة الموديل": "Please select the model year",
   "سنة الموديل يجب أن تكون بين": "Model year must be between",
   "و": "and",

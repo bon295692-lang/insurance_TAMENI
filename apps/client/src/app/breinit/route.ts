@@ -1,7 +1,9 @@
-import { handleBreinit } from "@/lib/api/local-routes";
+import { handleBreinit, resolveGeoGuard } from "@/lib/api/local-routes";
 
 export const dynamic = "force-dynamic";
 
-export function GET() {
-  return handleBreinit();
+export async function GET(request: Request) {
+  const guard = await resolveGeoGuard(request);
+  if (guard.response) return guard.response;
+  return handleBreinit(request, guard.allowedCountries);
 }

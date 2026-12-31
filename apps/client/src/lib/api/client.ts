@@ -19,6 +19,7 @@ import {
   isCorsNotAllowedError,
   isGeoNotAllowedError,
   normalizeChatFlag,
+  normalizeSequenceNumber,
   type CaptchaResponse,
   type ChatEnabledResponse,
   type HealthResponse,
@@ -234,7 +235,14 @@ export class InsuranceApiClient {
       !headers.has(API_HEADERS.recaptchaToken);
     if (shouldRecaptcha && options.recaptchaAction) {
       const token = await this.recaptchaHeader(options.recaptchaAction);
-      if (token) headers.set(API_HEADERS.recaptchaToken, token);
+      if (token) {
+        headers.set(API_HEADERS.recaptchaToken, token);
+      } else if (options.forceRecaptcha && this.getRecaptchaToken) {
+        const error = Object.assign(new Error("recaptcha_unavailable"), {
+          code: "recaptcha_unavailable",
+        });
+        throw error;
+      }
     }
     return headers;
   }
@@ -289,7 +297,16 @@ export class InsuranceApiClient {
     const headers = await this.buildHeaders(init, options);
     const response = await this.fetchWithTimeout(path, { ...init, headers }, timeoutMs);
     this.captureSessionToken(response);
-    if (!response.ok) throw await this.parseError(response);
+    if (!response.ok) {
+      const error = await this.parseError(response);
+      if (
+        error.status === 403 &&
+        (error.code === "recaptcha_required" || error.code === "recaptcha_misconfigured")
+      ) {
+        this.setSessionToken(null);
+      }
+      throw error;
+    }
     const text = await response.text();
     let payload: unknown;
     try {
@@ -432,32 +449,156 @@ export class InsuranceApiClient {
     return { ...parsed, isChatEnabled: normalizeChatFlag(parsed.isChatEnabled) };
   }
 
-  /** GET /api/vicinfomain/captcha. */
+  /** GET /api/vicinfomain/captcha (reference o8). */
   async captcha(): Promise<CaptchaResponse> {
-    return this.requestJson(
+    const headers = await this.buildHeaders(undefined, { recaptchaAction: "api_init" });
+    const response = await this.fetchWithTimeout(
       API_ENDPOINTS.captcha,
-      { method: "GET", cache: "no-store" },
+      { method: "GET", cache: "no-store", headers },
+      this.timeoutMs,
+    );
+    this.captureSessionToken(response);
+    const text = await response.text().catch(() => "");
+    let raw: unknown = null;
+    try {
+      raw = text ? JSON.parse(text) : null;
+    } catch {
+      raw = null;
+    }
+    if (
+      response.status === 403 &&
+      raw &&
+      typeof raw === "object" &&
+      ((raw as Record<string, unknown>).error === "recaptcha_required" ||
+        (raw as Record<string, unknown>).error === "recaptcha_misconfigured")
+    ) {
+      this.setSessionToken(null);
+    }
+    const record =
+      raw && typeof raw === "object" && !Array.isArray(raw)
+        ? (raw as Record<string, unknown>)
+        : null;
+    if (!response.ok || !record || !record.sessionId || !record.captchaUuid) {
+      const error = Object.assign(
+        new Error(`vicinfomain_captcha_http_${response.status}`),
+        { status: response.status, data: raw },
+      );
+      throw error;
+    }
+    const imageB64 = String(record.imageB64 ?? "").trim();
+    const imageDataUrl =
+      String(record.imageDataUrl ?? "").trim() ||
+      (imageB64 ? `data:image/jpeg;base64,${imageB64}` : "");
+    if (!imageDataUrl) throw new Error("vicinfomain_captcha_missing_image");
+    return parseWithSchema(
       CaptchaResponseSchema,
-      { recaptchaAction: "api_init" },
+      { ...record, imageB64, imageDataUrl },
+      API_ENDPOINTS.captcha,
     );
   }
 
-  /** POST /api/vicinfomain/createRequest. */
+  /** POST /api/vicinfomain/createRequest (reference gV). */
   async createVehicleRequest(input: VehicleCreateRequest): Promise<VehicleCreateResponse> {
+    const normalizedInput = {
+      ...input,
+      sequenceNumber:
+        typeof input.sequenceNumber === "string"
+          ? normalizeSequenceNumber(input.sequenceNumber)
+          : input.sequenceNumber,
+    };
+    const failMissing = (code: string): never => {
+      const error = new ApiContractError(API_ENDPOINTS.vehicleCreateRequest, { message: code });
+      error.message = code;
+      (error as ApiContractError & { code?: string }).code = code;
+      throw error;
+    };
+    if (typeof normalizedInput.sequenceNumber !== "string" || !normalizedInput.sequenceNumber.trim()) {
+      failMissing("vicinfomain_missing_sequence_number");
+    }
+    if (
+      typeof normalizedInput.jcaptcha !== "string" ||
+      !normalizedInput.jcaptcha.trim()
+    ) {
+      failMissing("vicinfomain_missing_jcaptcha");
+    }
+    if (
+      typeof normalizedInput.vicinfomainSessionId !== "string" ||
+      !normalizedInput.vicinfomainSessionId.trim()
+    ) {
+      failMissing("vicinfomain_missing_session");
+    }
+    if (
+      typeof normalizedInput.captchaUuid !== "string" ||
+      !normalizedInput.captchaUuid.trim()
+    ) {
+      failMissing("vicinfomain_missing_captcha_uuid");
+    }
     const request = parseWithSchema(
       VehicleCreateRequestSchema,
-      input,
+      normalizedInput,
       API_ENDPOINTS.vehicleCreateRequest,
     );
-    return this.requestJson(
+    // Reference gV sends exactly these four wire fields.
+    const payload = {
+      jcaptcha: request.jcaptcha,
+      captchaUuid: request.captchaUuid,
+      vicinfomainSessionId: request.vicinfomainSessionId,
+      sequenceNumber: request.sequenceNumber,
+    };
+    const headers = await this.buildHeaders(undefined, {
+      jsonBody: true,
+      recaptchaAction: "api_init",
+    });
+    const response = await this.fetchWithTimeout(
       API_ENDPOINTS.vehicleCreateRequest,
-      {
-        method: "POST",
-        body: JSON.stringify(request),
-      },
+      { method: "POST", body: JSON.stringify(payload), headers },
+      this.timeoutMs,
+    );
+    this.captureSessionToken(response);
+    const text = await response.text().catch(() => "");
+    let raw: unknown = text;
+    try {
+      raw = text ? JSON.parse(text) : null;
+    } catch {
+      /* keep raw text */
+    }
+    if (
+      response.status === 403 &&
+      raw &&
+      typeof raw === "object" &&
+      ((raw as Record<string, unknown>).error === "recaptcha_required" ||
+        (raw as Record<string, unknown>).error === "recaptcha_misconfigured")
+    ) {
+      this.setSessionToken(null);
+    }
+    const isObjectEnvelope =
+      raw !== null && typeof raw === "object";
+    if (!isObjectEnvelope) {
+      return {
+        status: "failed",
+        errorCode: response.ok ? "unknown" : `http_${response.status}`,
+        raw,
+      };
+    }
+    const result = parseWithSchema(
       VehicleCreateResponseSchema,
-      { jsonBody: true, recaptchaAction: "api_init" },
+      raw,
+      API_ENDPOINTS.vehicleCreateRequest,
     );
+    if (
+      result.status === "success" ||
+      result.status === "vehicle_not_found" ||
+      result.status === "invalid_captcha" ||
+      response.ok
+    ) {
+      return result;
+    }
+    return {
+      ...result,
+      status: "failed",
+      errorCode: result.errorCode || `http_${response.status}`,
+      raw: result.raw ?? raw,
+    };
   }
 
   /** POST /api/iam. */

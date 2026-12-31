@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { API_HEADERS } from "./protocol.ts";
 import {
   IamRequestSchema,
@@ -24,6 +24,183 @@ function jsonResponse(body: unknown, status = 200): Response {
     "cache-control": "no-store",
   });
   return new Response(JSON.stringify(body), { status, headers });
+}
+
+const GEO_NOT_ALLOWED_MESSAGE = "This service is only available from allowed regions.";
+
+export function requestCountryCode(request?: Request | null): string {
+  if (!request) return "SA";
+  const candidates = ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"];
+  for (const name of candidates) {
+    const value = request.headers.get(name)?.trim().toUpperCase();
+    if (value && /^[A-Z0-9]{2,3}$/.test(value)) return value;
+  }
+  return "SA";
+}
+
+function normalizeCountryList(value: unknown): string[] {
+  let candidate: unknown = value;
+  if (typeof candidate === "string") {
+    const rawText = candidate;
+    try {
+      candidate = JSON.parse(rawText);
+    } catch {
+      candidate = rawText.split(",");
+    }
+  }
+  if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+    const record = candidate as Record<string, unknown>;
+    candidate = record.countries ?? record.allowedCountries ?? record.allowed_country_codes ?? [];
+  }
+  if (!Array.isArray(candidate)) return [];
+  return candidate
+    .map((item) => String(item ?? "").trim().toUpperCase())
+    .filter((item) => /^[A-Z]{2,3}$/.test(item));
+}
+
+function envAllowedCountries(): string[] | null {
+  const raw = process.env.ALLOWED_COUNTRIES?.trim();
+  if (!raw) return null;
+  const list = normalizeCountryList(raw);
+  return list.length > 0 ? list : null;
+}
+
+export async function resolveAllowedCountries(): Promise<string[]> {
+  const fromEnv = envAllowedCountries();
+  if (fromEnv) return fromEnv;
+  const backend = (process.env.BACKEND_ORIGIN || process.env.NEXT_PUBLIC_BACKEND_URL || "").trim().replace(/\/+$/, "");
+  if (!backend) return ["SA"];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2000);
+  try {
+    const response = await fetch(`${backend}/api/v1/public/settings`, {
+      headers: { accept: "application/json" },
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!response.ok) return ["SA"];
+    const payload = (await response.json()) as Record<string, unknown> | null;
+    if (!payload || typeof payload !== "object") return ["SA"];
+    const direct = payload.allowedCountries ?? payload.allowed_country_codes;
+    if (direct !== undefined) return normalizeCountryList(direct);
+    const settings = payload.settings;
+    if (settings && typeof settings === "object" && !Array.isArray(settings)) {
+      const record = settings as Record<string, unknown>;
+      const nested = record.allowedCountries ?? record.allowed_country_codes;
+      if (nested !== undefined) return normalizeCountryList(nested);
+    }
+    return ["SA"];
+  } catch {
+    return ["SA"];
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function geoRejection(request?: Request | null, allowedCountries?: string[]): Response | null {
+  if (!request) return null;
+  if (request.method.toUpperCase() === "OPTIONS") return null;
+  const country = requestCountryCode(request);
+  const allowed = allowedCountries ?? envAllowedCountries() ?? ["SA"];
+  if (allowed.length > 0 && !allowed.includes(country)) {
+    return jsonResponse(
+      { error: "geo_not_allowed", message: GEO_NOT_ALLOWED_MESSAGE, country },
+      403,
+    );
+  }
+  return null;
+}
+
+export async function resolveGeoGuard(
+  request: Request,
+): Promise<{ response: Response | null; allowedCountries: string[] }> {
+  const allowedCountries = await resolveAllowedCountries();
+  return { response: geoRejection(request, allowedCountries), allowedCountries };
+}
+
+function signPayload(secret: string, payload: string): string {
+  return createHmac("sha256", secret).update(payload).digest("base64url");
+}
+
+function sessionTokenSecret(): string {
+  return (
+    process.env.SESSION_TOKEN_SECRET ||
+    process.env.RECAPTCHA_SECRET_KEY ||
+    "taameeni-local-session-secret"
+  );
+}
+
+function createSessionToken(uuid: string): string {
+  const payload = Buffer.from(JSON.stringify({ u: uuid, iat: Date.now() })).toString("base64url");
+  return `${payload}.${signPayload(sessionTokenSecret(), payload)}`;
+}
+
+function hasValidSessionToken(request?: Request | null): boolean {
+  if (!request) return false;
+  const token = request.headers.get(API_HEADERS.sessionToken)?.trim();
+  if (!token) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, signature] = parts;
+  if (!payload || !signature) return false;
+  if (signPayload(sessionTokenSecret(), payload) !== signature) return false;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { u?: unknown };
+    return typeof decoded.u === "string" && decoded.u.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+function captchaTokenSecret(): string {
+  return (
+    process.env.CAPTCHA_TOKEN_SECRET ||
+    process.env.SESSION_TOKEN_SECRET ||
+    process.env.RECAPTCHA_SECRET_KEY ||
+    "taameeni-captcha-dev-secret"
+  );
+}
+
+function usesSignedCaptcha(): boolean {
+  return Boolean(
+    process.env.CAPTCHA_TOKEN_SECRET ||
+      process.env.SESSION_TOKEN_SECRET ||
+      process.env.RECAPTCHA_SECRET_KEY ||
+      isProduction(),
+  );
+}
+
+function createCaptchaToken(sessionId: string, code: string): string {
+  const secret = captchaTokenSecret();
+  const payload = Buffer.from(
+    JSON.stringify({
+      sid: sessionId,
+      ch: signPayload(secret, `${sessionId}:${code}`),
+      exp: Date.now() + 10 * 60 * 1000,
+    }),
+  ).toString("base64url");
+  return `${payload}.${signPayload(secret, payload)}`;
+}
+
+function verifyCaptchaToken(token: string, sessionId: string, code: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, signature] = parts;
+  if (!payload || !signature) return false;
+  const secret = captchaTokenSecret();
+  if (signPayload(secret, payload) !== signature) return false;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      sid?: unknown;
+      ch?: unknown;
+      exp?: unknown;
+    };
+    if (decoded.sid !== sessionId) return false;
+    if (typeof decoded.exp !== "number" || decoded.exp < Date.now()) return false;
+    return decoded.ch === signPayload(secret, `${sessionId}:${code}`);
+  } catch {
+    return false;
+  }
 }
 
 function readCookie(request: Request, name: string): string | null {
@@ -119,7 +296,26 @@ async function verifyRecaptcha(request: Request): Promise<Response | null> {
   return null;
 }
 
-export function handleBreinit(): Response {
+async function verifyRecaptchaOrSession(request: Request): Promise<Response | null> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (!secret) return null;
+  if (!hasValidSessionToken(request)) return verifyRecaptcha(request);
+  return null;
+}
+
+function precheckCaptchaAccess(request: Request): Response | null {
+  const secret = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (!secret) return null;
+  if (hasValidSessionToken(request)) return null;
+  if (!request.headers.get(API_HEADERS.recaptchaToken)?.trim()) {
+    return jsonResponse({ error: "recaptcha_required", message: "captcha required" }, 403);
+  }
+  return null;
+}
+
+export function handleBreinit(request?: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return jsonResponse({ ok: true, service: "taameeni-client", at: new Date().toISOString() });
 }
 
@@ -150,10 +346,17 @@ function buildUser(
   const existingVisit = readCookie(request, "salama_user_first_visit");
   const visitTime = existingVisit || new Date().toISOString();
   const forwardedFor = request.headers.get("x-forwarded-for");
-  const ip = forwardedFor?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "127.0.0.1";
-  const country = request.headers.get("x-vercel-ip-country") || "SA";
-  const city = request.headers.get("x-vercel-ip-city") || "الرياض";
-  const region = request.headers.get("x-vercel-ip-country-region") || "الرياض";
+  const ip =
+    request.headers.get("cf-connecting-ip")?.trim() ||
+    forwardedFor?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "127.0.0.1";
+  const country = requestCountryCode(request);
+  const city = request.headers.get("cf-ipcity") || request.headers.get("x-vercel-ip-city") || "الرياض";
+  const region =
+    request.headers.get("cf-region") ||
+    request.headers.get("x-vercel-ip-country-region") ||
+    "الرياض";
   const blocked = process.env.DEMO_BLOCKED === "1";
   const blockedMessage = blocked
     ? process.env.DEMO_BLOCKED_MESSAGE || "تم حظر حسابك من الوصول إلى هذا الموقع"
@@ -201,7 +404,7 @@ function respondUserInit(
   body: { uuid: string; browserInfo: BrowserInfoContract } | null,
 ): Response {
   const { userInfo, blockedCardPrefixes } = buildUser(request, body);
-  const sessionToken = randomUUID();
+  const sessionToken = createSessionToken(userInfo.uuid);
   const response = jsonResponse({
     ok: true,
     userInfo,
@@ -227,11 +430,18 @@ function respondUserInit(
 }
 
 /** Legacy GET compatibility: the audited contract uses POST /api/user/init. */
-export function handleUserInitGet(request: Request): Response {
+export function handleUserInitGet(request: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return respondUserInit(request, null);
 }
 
-export async function handleUserInitPost(request: Request): Promise<Response> {
+export async function handleUserInitPost(
+  request: Request,
+  allowedCountries?: string[],
+): Promise<Response> {
+  const geo = geoRejection(request, allowedCountries ?? (await resolveAllowedCountries()));
+  if (geo) return geo;
   const captchaRejection = await verifyRecaptcha(request);
   if (captchaRejection) return captchaRejection;
   let raw: unknown;
@@ -257,7 +467,9 @@ export async function handleUserInitPost(request: Request): Promise<Response> {
   });
 }
 
-export function handleHealthGet(): Response {
+export function handleHealthGet(request?: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return jsonResponse({
     ok: true,
     allowIam: false,
@@ -277,11 +489,15 @@ function chatPayload() {
   return { enabled, isChatEnabled: enabled };
 }
 
-export function handleChatEnabledGet(): Response {
+export function handleChatEnabledGet(request?: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return jsonResponse(chatPayload());
 }
 
-export function handleChatEnabledPost(): Response {
+export function handleChatEnabledPost(request?: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return jsonResponse(chatPayload());
 }
 
@@ -305,10 +521,11 @@ function buildCaptchaSvg(code: string): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 200 60"><rect width="200" height="60" rx="6" fill="#eef2f7"/>${noiseLines}${chars}</svg>`;
 }
 
-export function handleCaptchaGet(): Response {
+function buildCaptchaPayload(): Response {
   const sessionId = randomUUID();
-  const captchaUuid = randomUUID();
-  const code = demoCaptchaCode();
+  const signed = usesSignedCaptcha();
+  const code = process.env.DEMO_CAPTCHA_CODE || (signed ? String(1000 + Math.floor(Math.random() * 9000)) : demoCaptchaCode());
+  const captchaUuid = signed ? createCaptchaToken(sessionId, code) : randomUUID();
   const svg = buildCaptchaSvg(code);
   const imageB64 = Buffer.from(svg, "utf8").toString("base64");
   return jsonResponse({
@@ -322,9 +539,25 @@ export function handleCaptchaGet(): Response {
   });
 }
 
+export function handleCaptchaGet(
+  request?: Request,
+  allowedCountries?: string[],
+): Response | Promise<Response> {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
+  if (!request) return buildCaptchaPayload();
+  const precheck = precheckCaptchaAccess(request);
+  if (precheck) return precheck;
+  if (process.env.RECAPTCHA_SECRET_KEY?.trim() && !hasValidSessionToken(request)) {
+    return verifyRecaptchaOrSession(request).then((rejection) => rejection ?? buildCaptchaPayload());
+  }
+  return buildCaptchaPayload();
+}
+
 interface VehiclePayload {
   sequenceNumber: string;
   plateNumber: string;
+  plateInfo: Record<string, string>;
   make: string;
   model: string;
   year: number;
@@ -364,13 +597,28 @@ function deriveVehicle(sequenceNumber: string, extra: Record<string, unknown>): 
   const digits = String(1000 + (hash % 9000));
   const expiry = new Date();
   expiry.setFullYear(expiry.getFullYear() + 1);
+  const plateNumber = `${letter1}${letter2}${letter3} ${digits}`;
+  const alphanumericChassis = /[A-Z]/.test(sequenceNumber.toUpperCase());
   return {
     sequenceNumber,
-    plateNumber: `${letter1}${letter2}${letter3} ${digits}`,
+    plateNumber,
+    plateInfo: {
+      plateNumber,
+      plateLetters: `${letter1}${letter2}${letter3}`,
+      plateDigits: digits,
+      plateText1: letter1,
+      plateText2: letter2,
+      plateText3: letter3,
+      fullPlateAr: plateNumber,
+      fullPlateEn: plateNumber,
+      plateDesc: plateNumber,
+    },
     make: sample?.make ?? "تويوتا",
     model: sample?.model ?? "كامري",
     year,
-    vin: `JTDBR32E${72000000 + (hash % 999999)}`,
+    vin: alphanumericChassis
+      ? sequenceNumber.toUpperCase()
+      : `JTDBR32E${72000000 + (hash % 999999)}`,
     color: ["أبيض", "فضي", "رمادي", "أسود", "أزرق"][hash % 5] ?? "أبيض",
     ownerName: String(extra.ownerName || "مالك المركبة"),
     registrationStatus: "سارية",
@@ -382,19 +630,37 @@ function deriveVehicle(sequenceNumber: string, extra: Record<string, unknown>): 
   };
 }
 
-export async function handleCreateRequestPost(request: Request): Promise<Response> {
+function isValidVehicleSequence(sequence: string): boolean {
+  const upper = sequence.toUpperCase();
+  if (!upper) return false;
+  if (upper.length === 17 && /^[A-Z0-9]{17}$/.test(upper)) return true;
+  if (upper.length >= 10 && upper.length <= 20 && /^[A-Z0-9]+$/.test(upper)) return true;
+  if (upper.length >= 8 && upper.length <= 15 && /^\d+$/.test(upper)) return true;
+  // Preserve the local seven-digit-compatible sandbox contract.
+  if (upper.length >= 6 && upper.length <= 7 && /^\d+$/.test(upper)) return true;
+  return false;
+}
+
+export async function handleCreateRequestPost(
+  request: Request,
+  allowedCountries?: string[],
+): Promise<Response> {
+  const geo = geoRejection(request, allowedCountries ?? (await resolveAllowedCountries()));
+  if (geo) return geo;
+  const captchaRejection = await verifyRecaptchaOrSession(request);
+  if (captchaRejection) return captchaRejection;
   let body: Record<string, unknown>;
   try {
     const raw: unknown = await request.json();
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
       return jsonResponse(
-        { status: "failed", errorCode: "invalid.request", message: "طلب غير صالح" },
+        { status: "failed", errorCode: "invalid.request", message: "invalid.request" },
         400,
       );
     }
     body = raw as Record<string, unknown>;
   } catch {
-    return jsonResponse({ status: "failed", errorCode: "invalid.request", message: "طلب غير صالح" }, 400);
+    return jsonResponse({ status: "failed", errorCode: "invalid.request", message: "invalid.request" }, 400);
   }
 
   const jcaptcha = String(body.jcaptcha ?? "").trim();
@@ -413,38 +679,55 @@ export async function handleCreateRequestPost(request: Request): Promise<Respons
     return jsonResponse({
       status: "failed",
       errorCode: "invalid.data",
-      message: "بيانات التحقق غير مكتملة",
+      message: "invalid.data",
     });
   }
 
   const expected = demoCaptchaCode();
   const localBypass = isLocalRequest(request) && jcaptcha === "1234";
-  if (jcaptcha !== expected && !localBypass) {
+  const signedToken = captchaUuid.includes(".");
+  let captchaValid: boolean;
+  if (signedToken) {
+    captchaValid = verifyCaptchaToken(captchaUuid, sessionId, jcaptcha);
+  } else if (usesSignedCaptcha()) {
+    captchaValid = false;
+  } else {
+    captchaValid = jcaptcha === expected || localBypass;
+  }
+  if (!captchaValid) {
     return jsonResponse({
       status: "invalid_captcha",
       errorCode: "invalid.recaptcha",
-      message: "رمز التحقق غير صحيح",
+      message: "invalid.recaptcha",
+      messageT: "invalid.recaptcha",
     });
   }
 
-  const digitsOnly = sequenceNumber.replace(/\D/g, "");
-  if (!digitsOnly || digitsOnly.length < 6) {
+  if (!isValidVehicleSequence(sequenceNumber)) {
     return jsonResponse({
       status: "failed",
       errorCode: "invalid.sequence.number",
-      message: "الرقم التسلسلي غير صالح",
+      message: "invalid.sequence.number",
     });
   }
 
-  if (digitsOnly === "0000000000" || digitsOnly === "000000") {
+  const upperSequence = sequenceNumber.toUpperCase();
+  const digitsOnly = upperSequence.replace(/\D/g, "");
+  if (
+    (digitsOnly && /^0+$/.test(digitsOnly) && digitsOnly.length >= 6) ||
+    upperSequence === "000000" ||
+    upperSequence === "0000000000"
+  ) {
     return jsonResponse({
       status: "vehicle_not_found",
       errorCode: "vehicle.info.does.not.exist",
-      message: "لا توجد بيانات للمركبة",
+      message: "vehicle.info.does.not.exist",
+      messageT: "vehicle.info.does.not.exist",
+      raw: { message: "vehicle.info.does.not.exist" },
     });
   }
 
-  const vehicle = deriveVehicle(digitsOnly, body);
+  const vehicle = deriveVehicle(sequenceNumber, body);
   return jsonResponse({
     status: "success",
     vehicle,
@@ -454,12 +737,22 @@ export async function handleCreateRequestPost(request: Request): Promise<Respons
       modelYear: String(vehicle.year),
       vin: vehicle.vin,
       customId: "",
-      plateInfo: { plateNumber: vehicle.plateNumber },
+      makerLogo: "",
+      plateInfo: vehicle.plateInfo,
     },
     raw: {
       ok: true,
-      sequenceNumber: digitsOnly,
+      sequenceNumber,
       provider: "vicinfomain-sandbox",
+      request: {
+        vehicleMaker: vehicle.make,
+        vehicleModel: vehicle.model,
+        modelYear: String(vehicle.year),
+        vin: vehicle.vin,
+        customId: "",
+        makerLogo: "",
+        plateInfo: vehicle.plateInfo,
+      },
     },
   });
 }
@@ -523,7 +816,9 @@ function iamOkFor(step: "Otp" | "Pin" | "Face" | "Done", token: string, id: stri
   });
 }
 
-export function handleIamGet(): Response {
+export function handleIamGet(request?: Request, allowedCountries?: string[]): Response {
+  const geo = geoRejection(request, allowedCountries);
+  if (geo) return geo;
   return jsonResponse({
     ok: true,
     provider: "nafath-sandbox",
@@ -538,7 +833,12 @@ export function handleIamGet(): Response {
   });
 }
 
-export async function handleIamPost(request: Request): Promise<Response> {
+export async function handleIamPost(
+  request: Request,
+  allowedCountries?: string[],
+): Promise<Response> {
+  const geo = geoRejection(request, allowedCountries ?? (await resolveAllowedCountries()));
+  if (geo) return geo;
   const captchaRejection = await verifyRecaptcha(request);
   if (captchaRejection) return captchaRejection;
   let body: Record<string, unknown>;

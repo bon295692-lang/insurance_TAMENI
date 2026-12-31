@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { ChatWidget } from "@/components/ChatWidget";
 import { Header } from "@/components/layout/Header";
 import { AppFooter } from "@/components/layout/AppFooter";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
-import { AlertTriangleIcon } from "@/components/ui/Icons";
 
 const CHAT_PAGES = new Set([
   "pay",
@@ -51,9 +50,27 @@ const NO_FOOTER_PAGES = new Set([
   "payment_success",
 ]);
 
+/** Reference Fz()/MC(): public pages are mobile-only; desktop gets the locked spinner. */
+function isDesktopBlocked(): boolean {
+  if (typeof window === "undefined") return false;
+  const ua = navigator.userAgent || "";
+  const uaMobile = /Mobile|Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
+  const device = /Mobile|Android|iPhone|iPad/i.test(ua)
+    ? /iPad/i.test(ua)
+      ? "Tablet"
+      : "Mobile"
+    : "Desktop";
+  return !(uaMobile || device === "Mobile");
+}
+
 export function AppChrome({ children }: { children: ReactNode }) {
-  const { currentPage, isBlocked, blockedMessage, navigate, userInfo, t, initReady, initError, geoBlocked, retryInit } = useApp();
+  const { currentPage, isBlocked, userInfo, t, initReady, initError, corsError, geoBlocked, retryInit } = useApp();
   const mainRef = useRef<HTMLDivElement>(null);
+  const [desktopBlocked, setDesktopBlocked] = useState(false);
+
+  useEffect(() => {
+    setDesktopBlocked(isDesktopBlocked());
+  }, []);
 
   useEffect(() => {
     // Move focus to the main region on route changes for keyboard/screen-reader users.
@@ -64,10 +81,21 @@ export function AppChrome({ children }: { children: ReactNode }) {
     return undefined;
   }, [currentPage]);
 
-  if (!initReady) {
+  useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+    if (!geoBlocked && !isBlocked) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [geoBlocked, isBlocked]);
+
+  const isLoginFlow = currentPage === "loginflow";
+  if ((!initReady && !isLoginFlow) || (desktopBlocked && !isLoginFlow)) {
     return (
       <div
-        className="fixed inset-0 bg-blue-100/50 flex items-center justify-center z-50"
+        className="fixed inset-0 bg-blue-100/50  flex items-center justify-center z-50"
         role="status"
         aria-label={t("جارٍ تحميل بيانات الجلسة")}
       >
@@ -81,62 +109,25 @@ export function AppChrome({ children }: { children: ReactNode }) {
     );
   }
 
-  if (geoBlocked) {
+  if (!isLoginFlow && (geoBlocked || isBlocked)) {
     return (
-      <div className="fixed inset-0 bg-blue-100/50 flex items-center justify-center z-50">
-        <section className="flex justify-center items-center bg-[#f1f9ff] border-y border-slate-100 overflow-hidden p-6 lg:py-12">
-          <div className="box flex flex-col-reverse justify-between lg:flex-row gap-3 lg:gap-6 lg:items-center">
-            <div className="pt-4 pb-8 lg:py-12 lg:w-[56%] text-center">
-              <h1 className="text-xl lg:text-xl font-bold text-slate-900 mb-2 !leading-snug">طريقك إلى تغطية مطمئنة</h1>
-              <p className="text-slate-600 text-base lg:text-xl mb-6 leading-relaxed text-center">
-                حلول تأمين للمركبات تساعدك على اختيار التغطية المناسبة بسرعة، وبخطوات بسيطة.
-              </p>
-            </div>
-            <div className="w-full lg:w-[44%]">
-              <div className="relative flex justify-center items-center mx-auto">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/assets/homehero.png"
-                  loading="eager"
-                  decoding="async"
-                  alt="المنصة الأذكى لمقارنة عروض تأمين السيارات في السعودية"
-                  width={900}
-                  height={1000}
-                  className="relative w-full h-auto rtl:scale-x-[-1] max-w-[280px] sm:max-w-[360px] md:max-w-[420px] lg:max-w-full geo-homehero"
-                />
-              </div>
-            </div>
+      <div
+        className="fixed inset-0 bg-blue-100/50  flex items-center justify-center z-50"
+        role="status"
+        aria-label={t("عذرا، الموقع غير متاح حاليا.")}
+      >
+        <div className="text-center">
+          <div className="mb-6" />
+          <div className="mb-4">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto" />
           </div>
-        </section>
+        </div>
       </div>
     );
   }
 
-  if (isBlocked) {
-    return (
-      <div className="app flex min-h-screen flex-col">
-        <Header compact />
-        <main id="main-content" className="flex min-h-[70vh] flex-1 flex-col items-center justify-center bg-slate-50 px-4 py-16 text-center">
-          <div className="taam-card w-full max-w-lg">
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-red-600">
-              <AlertTriangleIcon className="h-9 w-9" />
-            </div>
-            <h1 className="mb-3 text-2xl font-bold text-slate-900">{t("تم حظر حسابك من الوصول إلى هذا الموقع")}</h1>
-            <p className="mb-6 text-slate-600">
-              {blockedMessage || t("نعتذر منك، لا يمكنك إكمال العملية الحالية. يرجى التواصل مع خدمة العملاء.")}
-            </p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <a href="tel:8002444455" className="taam-btn taam-btn--primary" dir="ltr">
-                8002444455
-              </a>
-              <button type="button" onClick={() => navigate("support")} className="taam-btn taam-btn--outline">
-                {t("تواصل معنا")}
-              </button>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
+  if (!isLoginFlow && corsError) {
+    return <div className="min-h-screen bg-white text-gray-900" dir={"rtl"} />;
   }
 
   const hideHeader = currentPage ? NO_GLOBAL_HEADER_PAGES.has(currentPage) : false;

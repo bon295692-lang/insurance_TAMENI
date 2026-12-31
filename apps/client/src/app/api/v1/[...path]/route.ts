@@ -1,4 +1,5 @@
 import type { NextRequest } from "next/server";
+import { resolveGeoGuard } from "@/lib/api/local-routes";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,6 +23,8 @@ function backendOrigin(): string {
 }
 
 async function proxy(request: NextRequest): Promise<Response> {
+  const geo = await resolveGeoGuard(request);
+  if (geo.response) return geo.response;
   const incoming = new URL(request.url);
   const target = new URL(`${backendOrigin()}${incoming.pathname}${incoming.search}`);
   const headers = new Headers(request.headers);
@@ -91,5 +94,9 @@ export async function PATCH(request: NextRequest): Promise<Response> {
 }
 
 export async function DELETE(request: NextRequest): Promise<Response> {
+  return proxy(request);
+}
+
+export async function OPTIONS(request: NextRequest): Promise<Response> {
   return proxy(request);
 }

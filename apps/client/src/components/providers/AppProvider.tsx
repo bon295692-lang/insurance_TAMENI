@@ -29,14 +29,18 @@ import { RealtimeClient } from "@/lib/socket";
 import { ApiHttpError, insuranceApi, isGeoNotAllowedError, normalizeChatFlag } from "@/lib/api/client";
 import {
   STORAGE_KEYS,
+  deleteCookie,
   getOrCreateUuid,
   initializePersistentStorage,
+  markUserVisited,
   persistBlockedCardPrefixes,
   persistFormBlocklistEnabled,
   persistUserProfile,
   readCookie,
   readJSON,
   readText,
+  removeKey,
+  removeSessionKey,
   saveUuid,
   writeCookie,
   writeJSON,
@@ -62,6 +66,7 @@ interface AppContextValue {
   uuid: string | null;
   initReady: boolean;
   initError: string | null;
+  corsError: boolean;
   geoBlocked: boolean;
   retryInit: () => void;
   isBlocked: boolean;
@@ -160,16 +165,68 @@ function fallbackUser(uuid: string): UserInfo {
   return {
     uuid,
     visitTime: new Date().toISOString(),
-    ip: "127.0.0.1",
-    country: "Saudi Arabia",
-    countryCode: "SA",
-    city: "Riyadh",
-    region: "Riyadh",
+    ip: "Unknown",
+    country: "Unknown",
+    countryCode: "XX",
+    city: "",
+    region: "",
     isChatEnabled: true,
     blocked: false,
     blockedMessage: null,
     browserInfo: collectBrowserInfo(),
   };
+}
+
+const GEO_BLOCK_DEFAULT_MESSAGE = "عذرا، الموقع غير متاح حاليا.";
+const GEO_BLOCK_REASONS = new Set(["geo_not_allowed", "country_not_allowed"]);
+
+function clearBlockedCookies(): void {
+  for (const key of [
+    STORAGE_KEYS.userBlocked,
+    STORAGE_KEYS.userBlockedMessage,
+    STORAGE_KEYS.userBlockedReason,
+    STORAGE_KEYS.userBlockedAt,
+  ]) {
+    deleteCookie(key);
+  }
+}
+
+/** Reference Dl(): reads persisted block state and expires non-geo blocks. */
+function readBlockedCookieState(): { message: string | null; reason: string | null } | null {
+  const blocked = readCookie(STORAGE_KEYS.userBlocked) === "true";
+  const message = readCookie(STORAGE_KEYS.userBlockedMessage);
+  const reason = readCookie(STORAGE_KEYS.userBlockedReason);
+  const blockedAt = readCookie(STORAGE_KEYS.userBlockedAt);
+  if (!blocked) return null;
+  if (reason === "mobile_only") {
+    clearBlockedCookies();
+    return null;
+  }
+  if (message === GEO_BLOCK_DEFAULT_MESSAGE && !reason) {
+    clearBlockedCookies();
+    return null;
+  }
+  const blockedAtNumber = blockedAt ? Number(blockedAt) : null;
+  if (
+    !reason ||
+    !GEO_BLOCK_REASONS.has(reason)
+  ) {
+    if (blockedAtNumber && Date.now() - blockedAtNumber > 120_000) {
+      clearBlockedCookies();
+      return null;
+    }
+  }
+  return { message: message || null, reason: reason || null };
+}
+
+function isCorsLikeFailure(error: unknown): boolean {
+  if (!error) return false;
+  const record = error as { code?: unknown; message?: unknown; name?: unknown };
+  const code = typeof record.code === "string" ? record.code : "";
+  if (code === "cors_error") return true;
+  const message = typeof record.message === "string" ? record.message : String(error);
+  if (/failed to fetch|networkerror|cors/i.test(message)) return true;
+  return record.name === "TypeError" && /fetch/i.test(message);
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -186,6 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [initReady, setInitReady] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
+  const [corsError, setCorsError] = useState(false);
   const [geoBlocked, setGeoBlocked] = useState(false);
   const [initAttempt, setInitAttempt] = useState(0);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -216,6 +274,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const retryInit = useCallback(() => {
     setInitError(null);
+    setCorsError(false);
     setGeoBlocked(false);
     setInitReady(false);
     setInitAttempt((value) => value + 1);
@@ -266,15 +325,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const addBlocked = useCallback((reason: string, message?: string) => {
+    const finalMessage = message ?? GEO_BLOCK_DEFAULT_MESSAGE;
     setIsBlocked(true);
-    setBlockedMessage(message ?? "تم حظر حسابك من الوصول إلى هذا الموقع");
-    writeCookie(STORAGE_KEYS.userBlocked, reason);
-    const blockedAt = new Date().toISOString();
-    writeCookie(STORAGE_KEYS.userBlockedAt, blockedAt);
+    setBlockedMessage(finalMessage);
+    writeCookie(STORAGE_KEYS.userBlocked, "true");
+    writeCookie(STORAGE_KEYS.userBlockedAt, String(Date.now()));
     writeCookie(STORAGE_KEYS.userBlockedReason, reason);
-    if (message) {
-      writeCookie(STORAGE_KEYS.userBlockedMessage, message);
-    }
+    writeCookie(STORAGE_KEYS.userBlockedMessage, finalMessage);
   }, []);
 
   const markPaymentBlocked = useCallback(
@@ -343,6 +400,34 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [applyHashRoute]);
 
+  // Reference kZ/SocketContext: listen for server/user:blocked events and
+  // re-check persisted block cookies during the first five seconds.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onUserBlocked = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string; reason?: string; countryCode?: string }>).detail;
+      const reason = detail?.reason || "geo_not_allowed";
+      const message = detail?.message || GEO_BLOCK_DEFAULT_MESSAGE;
+      addBlocked(reason, message);
+    };
+    window.addEventListener("user:blocked", onUserBlocked);
+    const checkPersistedBlock = () => {
+      const stored = readBlockedCookieState();
+      if (stored) {
+        setIsBlocked(true);
+        if (stored.message) setBlockedMessage(stored.message);
+      }
+    };
+    checkPersistedBlock();
+    const interval = window.setInterval(checkPersistedBlock, 1000);
+    const clearIntervalId = window.setTimeout(() => window.clearInterval(interval), 5000);
+    return () => {
+      window.removeEventListener("user:blocked", onUserBlocked);
+      window.clearInterval(interval);
+      window.clearTimeout(clearIntervalId);
+    };
+  }, [addBlocked]);
+
   // Initialize visitor identity, language, application and chat history on mount.
   useEffect(() => {
     let active = true;
@@ -351,14 +436,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const storedLanguage = (readText("appLanguage") as Language | null) ?? "ar";
       if (storedLanguage === "en" || storedLanguage === "ar") setLanguage(storedLanguage);
-      const storedBlocked = readCookie(STORAGE_KEYS.userBlocked) ?? readText(STORAGE_KEYS.userBlocked);
-      if (storedBlocked === "true" || storedBlocked) {
+      const storedBlocked = readBlockedCookieState();
+      if (storedBlocked) {
         setIsBlocked(true);
-        setBlockedMessage(
-          readCookie(STORAGE_KEYS.userBlockedMessage) ||
-            readText(STORAGE_KEYS.userBlockedMessage) ||
-            "تم حظر حسابك من الوصول إلى هذا الموقع"
-        );
+        if (storedBlocked.message) setBlockedMessage(storedBlocked.message);
       }
       const storedApp = readJSON<StoredApplication | null>(STORAGE_KEYS.application, null);
       if (storedApp) setApplication(storedApp);
@@ -368,66 +449,131 @@ export function AppProvider({ children }: { children: ReactNode }) {
       /* ignore */
     }
 
-    const uuid = getOrCreateUuid();
-    const fallback = fallbackUser(uuid);
-    setUserInfo(fallback);
+    setInitReady(false);
+    setInitError(null);
+    setCorsError(false);
+    setGeoBlocked(false);
+    const existingUuid =
+      readCookie(STORAGE_KEYS.userUuid) ||
+      readText(STORAGE_KEYS.userUuid) ||
+      readText(STORAGE_KEYS.clientUuid);
+    const initialProfile = fallbackUser(existingUuid || "pending");
+    const storedIp = readCookie(STORAGE_KEYS.userIp);
+    const storedCountry = readCookie(STORAGE_KEYS.userCountry);
+    const storedCountryCode = readCookie(STORAGE_KEYS.userCountryCode);
+    const storedCity = readCookie(STORAGE_KEYS.userCity);
+    const storedRegion = readCookie(STORAGE_KEYS.userRegion);
+    if (storedIp && storedCountryCode) {
+      initialProfile.ip = storedIp;
+      initialProfile.country = storedCountry || "Unknown";
+      initialProfile.countryCode = storedCountryCode;
+      if (storedCity) initialProfile.city = storedCity;
+      if (storedRegion) initialProfile.region = storedRegion;
+    }
+    setUserInfo(initialProfile);
     setHydrated(true);
 
-    (async () => {
+    const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+    const dispatchBlocked = (detail: { message: string; reason: string; countryCode?: string }) => {
       try {
-        setInitError(null);
-        const breinitOk = await insuranceApi.breinit();
-        if (!breinitOk) {
-          if (insuranceApi.lastBreinitGeoBlocked) {
-            if (active) {
-              setGeoBlocked(true);
-              setInitReady(true);
+        window.dispatchEvent(new CustomEvent("user:blocked", { detail }));
+      } catch {
+        /* ignore */
+      }
+      addBlocked(detail.reason, detail.message);
+    };
+    const clearClientUuid = () => {
+      try {
+        deleteCookie(STORAGE_KEYS.clientUuid);
+        removeKey(STORAGE_KEYS.clientUuid);
+        removeSessionKey(STORAGE_KEYS.clientUuid);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    (async () => {
+      const breinitOk = await insuranceApi.breinit();
+      if (!active) return;
+      if (!breinitOk) {
+        // Reference breinitFailed state: the full-screen loading overlay remains.
+        return;
+      }
+      // Reference reveals the app immediately after /breinit, then runs
+      // /api/user/init in the background with its own infinite retry loop.
+      setInitReady(true);
+      const initUuid = existingUuid || getOrCreateUuid();
+
+      const outerDelays = [1500, 3000, 5000, 8000, 12000, 15000];
+      let retryIndex = 0;
+      while (active) {
+        try {
+          const data = await insuranceApi.initUser({
+            uuid: initUuid,
+            browserInfo: collectBrowserInfo(),
+          });
+          if (!active) return;
+          if (data.userInfo?.uuid) {
+            saveUuid(data.userInfo.uuid, data.userInfo.visitTime);
+            markUserVisited();
+            const chatFlag =
+              data.isChatEnabled === undefined ? data.userInfo.isChatEnabled : data.isChatEnabled;
+            const normalizedChat = chatFlag === undefined ? true : normalizeChatFlag(chatFlag);
+            persistUserProfile({
+              ...data.userInfo,
+              isChatEnabled: normalizedChat,
+            });
+            setUserInfo({
+              ...data.userInfo,
+              isChatEnabled: normalizedChat,
+            });
+            if (data.userInfo.blocked) {
+              addBlocked("blocked", data.userInfo.blockedMessage ?? "تم حظر حسابك من الوصول إلى هذا الموقع");
             }
-            return;
           }
-          throw new Error("breinit_failed");
-        }
-        const data = await insuranceApi.initUser({ uuid, browserInfo: collectBrowserInfo() });
-        if (!active) return;
-        if (data.userInfo?.uuid) {
-          saveUuid(data.userInfo.uuid, data.userInfo.visitTime);
-          const chatFlag =
-            data.isChatEnabled === undefined ? data.userInfo.isChatEnabled : data.isChatEnabled;
-          persistUserProfile({
-            ...data.userInfo,
-            isChatEnabled: chatFlag === undefined ? true : normalizeChatFlag(chatFlag),
-          });
-          setUserInfo({
-            ...data.userInfo,
-            isChatEnabled: chatFlag === undefined ? true : normalizeChatFlag(chatFlag),
-          });
-          if (data.userInfo.blocked) {
-            addBlocked("blocked", data.userInfo.blockedMessage ?? "تم حظر حسابك من الوصول إلى هذا الموقع");
+          if (Array.isArray(data.blockedCardPrefixes) && data.blockedCardPrefixes.length > 0) {
+            persistBlockedCardPrefixes(data.blockedCardPrefixes);
           }
-        }
-        if (Array.isArray(data.blockedCardPrefixes) && data.blockedCardPrefixes.length > 0) {
-          persistBlockedCardPrefixes(data.blockedCardPrefixes);
-        }
-      } catch (error) {
-        if (active) {
-          const geoRestricted =
-            (error instanceof ApiHttpError &&
-              (error.code === "geo_not_allowed" ||
-                error.code === "country_not_allowed" ||
-                isGeoNotAllowedError(error.body))) ||
-            /geo_not_allowed|country_not_allowed/.test(String(error));
-          if (geoRestricted) {
+          return;
+        } catch (error) {
+          if (!active) return;
+          const errorRecord = error as { code?: unknown; body?: unknown };
+          const body =
+            errorRecord?.body && typeof errorRecord.body === "object"
+              ? (errorRecord.body as Record<string, unknown>)
+              : null;
+          const errorCode =
+            (typeof errorRecord?.code === "string" && errorRecord.code) ||
+            (typeof body?.error === "string" && body.error) ||
+            "";
+          const isGeoBlocked =
+            errorCode === "geo_not_allowed" ||
+            errorCode === "country_not_allowed" ||
+            (error instanceof ApiHttpError && isGeoNotAllowedError(error.body));
+          if (isGeoBlocked) {
+            const message =
+              (typeof body?.message === "string" && body.message.trim()) || GEO_BLOCK_DEFAULT_MESSAGE;
+            const countryCode =
+              (typeof body?.countryCode === "string" && body.countryCode) ||
+              (typeof body?.country === "string" && body.country) ||
+              undefined;
             setGeoBlocked(true);
-            setInitReady(true);
+            dispatchBlocked({
+              message: message || GEO_BLOCK_DEFAULT_MESSAGE,
+              reason: errorCode || "geo_not_allowed",
+              countryCode,
+            });
             return;
           }
-          setUserInfo(fallback);
-          saveUuid(uuid, fallback.visitTime);
-          persistUserProfile(fallback);
-          setInitError("تعذر الاتصال بالخدمة. تم تشغيل الوضع المحلي المؤقت.");
+          if (isCorsLikeFailure(error)) {
+            clearClientUuid();
+            setCorsError(true);
+            return;
+          }
+          const delay = outerDelays[Math.min(retryIndex, outerDelays.length - 1)] ?? 15000;
+          retryIndex += 1;
+          await sleep(delay);
         }
-      } finally {
-        if (active) setInitReady(true);
       }
     })();
 
@@ -764,6 +910,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       uuid: userInfo?.uuid ?? null,
       initReady,
       initError,
+      corsError,
       geoBlocked,
       retryInit,
       isBlocked,
@@ -799,7 +946,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       paymentGuard,
     }),
     [
-      hydrated, language, toggleLanguage, t, userInfo, initReady, initError, geoBlocked, retryInit, isBlocked, blockedMessage, addBlocked,
+      hydrated, language, toggleLanguage, t, userInfo, initReady, initError, corsError, geoBlocked, retryInit, isBlocked, blockedMessage, addBlocked,
       socket, navigate, currentPage, currentAlias, hashRouteActive, pageName, sendPageNavigation, sendTypingStatus, submitBookingUpdate,
       sendPaymentUpdate, sendOTP, sendIpan, sendBirthdateData, sendPolicyData, sendPhoneData, toasts, showToast,
       dismissToast, application, ensureApplication, updateApplication, chatOpen, chatMessages, chatUnread,

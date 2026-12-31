@@ -35,7 +35,17 @@ async function bootstrap(): Promise<void> {
     origin: [env.CLIENT_URL, env.ADMIN_URL],
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["content-type", "authorization", "x-csrf-token", "idempotency-key", "x-request-id"]
+    allowedHeaders: [
+      "content-type",
+      "authorization",
+      "x-csrf-token",
+      "idempotency-key",
+      "x-request-id",
+      "x-api-session-token",
+      "x-recaptcha-token",
+      "x-client-uuid",
+      "x-lab-session-id"
+    ]
   });
 
   // Reference-compatible `/api/admin/*` aliases are registered without the
@@ -66,10 +76,74 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
 
   const fastifyInstance = app.getHttpAdapter().getInstance();
+  const prisma = app.get(PrismaService);
+  const GEO_MESSAGE = "This service is only available from allowed regions.";
+  const defaultAllowedCountries = ["SA"];
+  const headerCountry = (request: { headers: Record<string, unknown> }): string => {
+    const candidates = ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"];
+    for (const name of candidates) {
+      const raw = request.headers[name];
+      const value = Array.isArray(raw) ? raw[0] : raw;
+      if (typeof value === "string" && value.trim()) {
+        const normalized = value.trim().toUpperCase();
+        if (/^[A-Z0-9]{2,3}$/.test(normalized)) return normalized;
+      }
+    }
+    // Local health checks and direct backend calls have no CDN geolocation
+    // header; treat them as originating from the primary allowed region.
+    return "SA";
+  };
+  const normalizeCountries = (value: unknown): string[] => {
+    let candidate: unknown = value;
+    if (typeof candidate === "string") {
+      const rawText = candidate;
+      try {
+        candidate = JSON.parse(rawText);
+      } catch {
+        candidate = rawText.split(",");
+      }
+    }
+    if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
+      const record = candidate as Record<string, unknown>;
+      candidate = record.countries ?? record.allowedCountries ?? record.allowed_country_codes ?? [];
+    }
+    if (!Array.isArray(candidate)) return [];
+    return candidate
+      .map((item) => String(item ?? "").trim().toUpperCase())
+      .filter((item) => /^[A-Z]{2,3}$/.test(item));
+  };
+  fastifyInstance.addHook("onRequest", async (request, reply) => {
+    if (request.method === "OPTIONS") return;
+    const pathname = String(request.url || "").split("?")[0] || "";
+    if (
+      pathname.startsWith("/api/v1/admin") ||
+      pathname.startsWith("/api/admin") ||
+      pathname === "/api/v1/public/settings"
+    ) {
+      return;
+    }
+    let allowedCountries = defaultAllowedCountries;
+    try {
+      const row = await prisma.siteSetting.findUnique({ where: { key: "allowedCountries" } });
+      if (row) allowedCountries = normalizeCountries(row.value);
+      else allowedCountries = defaultAllowedCountries;
+    } catch {
+      allowedCountries = defaultAllowedCountries;
+    }
+    const country = headerCountry(request);
+    if (allowedCountries.length > 0 && !allowedCountries.includes(country)) {
+      reply
+        .code(403)
+        .header("content-type", "application/json; charset=utf-8")
+        .header("cache-control", "no-store")
+        .send(JSON.stringify({ error: "geo_not_allowed", message: GEO_MESSAGE, country }));
+      return reply;
+    }
+  });
   attachSocketGateway(
     fastifyInstance.server,
     app.get(AdminService),
-    app.get(PrismaService),
+    prisma,
     app.get(SessionService)
   );
 

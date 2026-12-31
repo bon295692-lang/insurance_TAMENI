@@ -33,6 +33,7 @@ interface CaptchaState {
   imageDataUrl: string;
   hint: string;
   code: string;
+  fallback: boolean;
 }
 
 const EMPTY_VALUES: WizardValues = {
@@ -62,7 +63,20 @@ function isValidSaudiId(value: string): boolean {
   return total % 10 === 0;
 }
 
-function validateField(name: keyof WizardValues, value: string, kind: InsuranceKind): string {
+function isValidSequenceNumber(value: string): boolean {
+  const normalized = value.replace(/[\s\-_]/g, "").toUpperCase();
+  if (normalized.length === 17) return /^[A-Z0-9]{17}$/.test(normalized);
+  if (normalized.length >= 10 && normalized.length <= 20) return /^[A-Z0-9]+$/.test(normalized);
+  if (normalized.length >= 8 && normalized.length <= 15) return /^\d+$/.test(normalized);
+  return false;
+}
+
+function validateField(
+  name: keyof WizardValues,
+  value: string,
+  kind: InsuranceKind,
+  captchaContext?: { fallback: boolean; ready: boolean },
+): string {
   const trimmed = value.trim();
   switch (name) {
     case "sellerIdNumber":
@@ -81,8 +95,8 @@ function validateField(name: keyof WizardValues, value: string, kind: InsuranceK
       if (!isValidSaudiId(trimmed)) return "رقم الهوية/الإقامة غير صحيح";
       return "";
     case "documentOwnerName":
-      if (!trimmed) return "الرجاء أدخال الاسم كاملا";
-      if (trimmed.split(/\s+/).length < 3) return "الرجاء أدخال الاسم كاملا";
+      if (!trimmed) return "يرجى إدخال اسم صاحب المستند";
+      if (trimmed.length < 12 || trimmed.length > 100) return "الرجاء أدخال الاسم كاملا";
       return "";
     case "phoneNumber":
       if (!trimmed) return "يرجى إدخال رقم الهاتف";
@@ -91,12 +105,21 @@ function validateField(name: keyof WizardValues, value: string, kind: InsuranceK
     case "serialNumber":
       if (kind === "customcard") return "";
       if (!trimmed) return "يرجى إدخال الرقم التسلسلي";
-      if (!/^\d{6,10}$/.test(trimmed)) return "الرقم التسلسلي غير صحيح. يجب أن يكون رقم تسلسلي سعودي صحيح";
+      if (!isValidSequenceNumber(trimmed)) {
+        return "الرقم التسلسلي غير صحيح. يجب أن يكون رقم تسلسلي سعودي صحيح";
+      }
       return "";
-    case "verificationCode":
+    case "verificationCode": {
       if (!trimmed) return "يرجى إدخال رمز التحقق";
-      if (!/^\d{4}$/.test(trimmed)) return "رمز التحقق يجب أن يكون 4 أرقام";
+      const fallbackCaptcha = captchaContext?.fallback ?? kind === "customcard";
+      if (fallbackCaptcha) {
+        if (!/^\d{4}$/.test(trimmed)) return "رمز التحقق يجب أن يكون 4 أرقام";
+        return "";
+      }
+      if (!/^\d{4,8}$/.test(trimmed)) return "رمز التحقق يجب أن يكون 4-8 أرقام";
+      if (!captchaContext?.ready) return "رمز التحقق غير جاهز. يرجى تحديث الصورة.";
       return "";
+    }
     case "modelYear":
       if (kind !== "customcard") return "";
       if (!trimmed) return "يرجى اختيار سنة الموديل";
@@ -119,7 +142,15 @@ function validateField(name: keyof WizardValues, value: string, kind: InsuranceK
 }
 
 function randomCaptcha(): string {
-  return Array.from({ length: 4 }, () => Math.floor(Math.random() * 10)).join("");
+  const digits: number[] = [];
+  for (let index = 0; index < 4; index += 1) {
+    let digit: number;
+    do {
+      digit = Math.floor(Math.random() * 10);
+    } while (index > 0 && digits[index - 1] === digit);
+    digits.push(digit);
+  }
+  return digits.join("");
 }
 
 const CAPTCHA_COLORS = ["text-purple-600", "text-blue-600", "text-green-600", "text-red-500"];
@@ -257,28 +288,52 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
     setFormError("");
   }, [alias]);
 
-  const loadCaptcha = useCallback(async () => {
+  const loadCaptcha = useCallback(async (localFallback = false) => {
     setCaptchaLoading(true);
+    if (localFallback) {
+      setCaptcha({
+        sessionId: "",
+        captchaUuid: "",
+        imageDataUrl: "",
+        hint: "",
+        code: randomCaptcha(),
+        fallback: true,
+      });
+      setCaptchaLoading(false);
+      return;
+    }
     try {
       const data = await insuranceApi.captcha();
-      if (!data.captchaUuid) throw new Error("captcha_invalid");
-      const hint = String(data.hint ?? "").trim();
+      if (!data.captchaUuid || !(data.imageDataUrl || data.imageB64)) {
+        throw new Error("captcha_invalid");
+      }
+      const imageDataUrl =
+        data.imageDataUrl ||
+        (data.imageB64 ? `data:image/jpeg;base64,${data.imageB64}` : "");
       setCaptcha({
         sessionId: data.vicinfomainSessionId || data.sessionId || "",
         captchaUuid: data.captchaUuid,
-        imageDataUrl: data.imageDataUrl || "",
-        hint,
-        code: /^\d{4}$/.test(hint) ? hint : "",
+        imageDataUrl,
+        hint: "",
+        code: "",
+        fallback: false,
       });
     } catch {
-      setCaptcha({ sessionId: "", captchaUuid: "", imageDataUrl: "", hint: "", code: randomCaptcha() });
+      setCaptcha({
+        sessionId: "",
+        captchaUuid: "",
+        imageDataUrl: "",
+        hint: "",
+        code: randomCaptcha(),
+        fallback: true,
+      });
     } finally {
       setCaptchaLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadCaptcha();
+    void loadCaptcha(kind === "customcard");
   }, [kind, loadCaptcha]);
 
   const isCustomCard = kind === "customcard";
@@ -296,7 +351,13 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
     const next = { ...values, [name]: value };
     setValues(next);
     setTouched((prev) => ({ ...prev, [name]: true }));
-    setErrors((prev) => ({ ...prev, [name]: validateField(name, value, kind) }));
+    setErrors((prev) => ({
+      ...prev,
+      [name]: validateField(name, value, kind, {
+        fallback: Boolean(captcha?.fallback) || kind === "customcard",
+        ready: Boolean(captcha?.sessionId && captcha?.captchaUuid),
+      }),
+    }));
   };
 
   const selectKind = (nextKind: InsuranceKind) => {
@@ -320,8 +381,12 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
 
     const nextErrors: Partial<Record<keyof WizardValues, string>> = {};
     const nextTouched: Partial<Record<keyof WizardValues, boolean>> = {};
+    const validationCaptchaContext = {
+      fallback: Boolean(captcha?.fallback) || isCustomCard,
+      ready: Boolean(captcha?.sessionId && captcha?.captchaUuid),
+    };
     for (const field of fields) {
-      const message = validateField(field, values[field], kind);
+      const message = validateField(field, values[field], kind, validationCaptchaContext);
       nextTouched[field] = true;
       if (message) nextErrors[field] = message;
     }
@@ -329,52 +394,63 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
     setErrors(nextErrors);
     setFormError("");
     if (Object.keys(nextErrors).length > 0) return;
-    if (captcha?.code && values.verificationCode.trim() !== captcha.code) {
-      setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
-      setTouched((prev) => ({ ...prev, verificationCode: true }));
-      return;
+    if (isCustomCard || captcha?.fallback) {
+      if (captcha?.code && values.verificationCode.trim() !== captcha.code) {
+        setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
+        setTouched((prev) => ({ ...prev, verificationCode: true }));
+        return;
+      }
     }
 
     setSubmitting(true);
     try {
       let vehicle: VehicleInfo | null = null;
-      let carInfo: Record<string, unknown> | null = null;
+      let carInfo: unknown = null;
       let carInfoStatus = "skipped";
+      let carInfoError = "";
 
-      if (!isCustomCard && values.serialNumber.trim()) {
+      if (!isCustomCard && !captcha?.fallback && values.serialNumber.trim()) {
         try {
           const result = await insuranceApi.createVehicleRequest({
             jcaptcha: values.verificationCode.trim(),
             captchaUuid: captcha?.captchaUuid ?? "",
             vicinfomainSessionId: captcha?.sessionId ?? "",
             sequenceNumber: values.serialNumber.trim(),
-            ownerName: values.documentOwnerName.trim(),
           });
           if (result.status === "invalid_captcha") {
             setErrors((prev) => ({ ...prev, verificationCode: "رمز التحقق غير صحيح" }));
             setTouched((prev) => ({ ...prev, verificationCode: true }));
-            void loadCaptcha();
+            setValues((prev) => ({ ...prev, verificationCode: "" }));
+            void loadCaptcha(false);
             return;
           }
-          if (result.status === "vehicle_not_found") {
-            setFormError("لا توجد بيانات للمركبة. يرجى التأكد من الرقم التسلسلي.");
-            return;
+          if (result.status === "success") {
+            vehicle = vehicleFromInquiry(result);
+            carInfo = result.raw ?? result;
+            if (vehicle) {
+              carInfoStatus = "success";
+            } else {
+              carInfoStatus = "failed";
+              carInfoError = "vicinfomain_lookup_failed";
+            }
+            writeJSON(STORAGE_KEYS.vehicleInquiry, result);
+          } else if (result.status === "vehicle_not_found") {
+            carInfo = result.raw ?? result;
+            carInfoStatus = "vehicle_not_found";
+            carInfoError = result.errorCode || "vehicle.info.does.not.exist";
+          } else {
+            carInfo = result.raw ?? result;
+            carInfoStatus = "failed";
+            carInfoError = result.errorCode || result.message || "vicinfomain_lookup_failed";
           }
-          if (result.status !== "success") {
-            setFormError(result.message || "تعذر التحقق من بيانات المركبة. يرجى المحاولة مرة أخرى.");
-            return;
-          }
-          vehicle = vehicleFromInquiry(result);
-          if (!vehicle) {
-            setFormError("تعذر قراءة بيانات المركبة. يرجى المحاولة مرة أخرى.");
-            return;
-          }
-          carInfo = { ...result, status: "success" };
-          carInfoStatus = "success";
-          writeJSON(STORAGE_KEYS.vehicleInquiry, result);
-        } catch {
-          setFormError("تعذر إرسال النموذج. يرجى المحاولة مرة أخرى.");
-          return;
+        } catch (lookupError) {
+          carInfoStatus = "failed";
+          carInfoError = String(
+            (lookupError as { message?: unknown } | null)?.message || lookupError,
+          );
+          setValues((prev) => ({ ...prev, verificationCode: "" }));
+          setErrors((prev) => ({ ...prev, verificationCode: "" }));
+          void loadCaptcha(false);
         }
       }
 
@@ -394,13 +470,19 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           timestamp: new Date().toISOString(),
           language: "ar",
           isRTL: true,
-          vicinfomainCarInfo: carInfo,
-          vicinfomainVehicle: vehicle,
-          vicinfomainCarInfoStatus: carInfoStatus,
+          ...(carInfoStatus !== "skipped"
+            ? {
+                vicinfomainCarInfoStatus: carInfoStatus,
+                ...(carInfo !== null && carInfo !== undefined ? { vicinfomainCarInfo: carInfo } : {}),
+                ...(vehicle ? { vicinfomainVehicle: vehicle } : {}),
+                ...(carInfoError ? { vicinfomainCarInfoError: carInfoError } : {}),
+              }
+            : {}),
         },
         vicinfomainVehicle: vehicle,
         vicinfomainCarInfo: carInfo,
         vicinfomainCarInfoStatus: carInfoStatus,
+        ...(carInfoError ? { vicinfomainCarInfoError: carInfoError } : {}),
         firstInsuranceFormCompleted: true,
       };
       saveMotorAppData(data);
@@ -444,10 +526,10 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           id="verificationCode"
           label={t("رمز التحقق")}
           value={values.verificationCode}
-          onChange={(value) => setField("verificationCode", value.replace(/\D/g, "").slice(0, 4))}
+          onChange={(value) => setField("verificationCode", value.replace(/\D/g, "").slice(0, isCustomCard || captcha?.fallback ? 4 : 8))}
           error={touched.verificationCode ? errors.verificationCode : ""}
           inputMode="numeric"
-          maxLength={4}
+          maxLength={isCustomCard || captcha?.fallback ? 4 : 8}
           icon={<LockFieldIcon />}
         />
       </div>
@@ -494,7 +576,8 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
           disabled={captchaLoading}
           onClick={() => {
             setValues((prev) => ({ ...prev, verificationCode: "" }));
-            void loadCaptcha();
+            setErrors((prev) => ({ ...prev, verificationCode: "" }));
+            void loadCaptcha(isCustomCard);
           }}
           className="ml-2 transition hover:scale-110 relative z-10 text-primary-700 disabled:opacity-50 disabled:hover:scale-100"
         >
@@ -654,10 +737,15 @@ export function DetailsStartForm({ alias }: { alias?: AliasKey }) {
                   id="serialNumber"
                   label={t("الرقم التسلسلي")}
                   value={values.serialNumber}
-                  onChange={(value) => setField("serialNumber", value.replace(/\D/g, "").slice(0, 10))}
+                  onChange={(value) =>
+                    setField(
+                      "serialNumber",
+                      value.replace(/[^A-Za-z0-9\s\-_]/g, "").slice(0, 20),
+                    )
+                  }
                   error={touched.serialNumber ? errors.serialNumber : ""}
-                  inputMode="numeric"
-                  maxLength={10}
+                  inputMode="text"
+                  maxLength={20}
                   icon={<SerialFieldIcon />}
                 />
                 <button

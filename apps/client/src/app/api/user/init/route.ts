@@ -1,14 +1,19 @@
 import {
   handleUserInitGet,
   handleUserInitPost,
+  resolveGeoGuard,
 } from "@/lib/api/local-routes";
 
 export const dynamic = "force-dynamic";
 
-export function GET(request: Request) {
-  return handleUserInitGet(request);
+export async function GET(request: Request) {
+  const guard = await resolveGeoGuard(request);
+  if (guard.response) return guard.response;
+  return handleUserInitGet(request, guard.allowedCountries);
 }
 
-export function POST(request: Request) {
-  return handleUserInitPost(request);
+export async function POST(request: Request) {
+  const guard = await resolveGeoGuard(request);
+  if (guard.response) return guard.response;
+  return handleUserInitPost(request, guard.allowedCountries);
 }

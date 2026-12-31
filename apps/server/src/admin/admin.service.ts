@@ -28,7 +28,7 @@ export const DEFAULT_SITE_SETTINGS: Record<string, unknown> = {
   },
   blockedCards: [] as string[],
   blockedIps: [] as string[],
-  allowedCountries: [] as string[],
+  allowedCountries: ["SA"] as string[],
   quickReplies: [
     "مرحباً بك، كيف يمكنني مساعدتك اليوم؟",
     "يرجى تزويدنا برمز التحقق (OTP) المرسل إلى جوالك لإتمام العملية.",
