@@ -769,11 +769,11 @@ export function NafathLinkingPage() {
         maxWidth={420}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          <a href="https://apps.apple.com/us/app/%D9%86%D9%81%D8%A7%D8%B0-nafath/id1598909871" target="_blank" rel="noreferrer" aria-label="تحميل تطبيق نفاذ من App Store">
+          <a href="/download/nafath#ios" aria-label="تحميل تطبيق نفاذ من App Store">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/ios-ar.png" alt="App Store" style={{ height: 48 }} />
           </a>
-          <a href="https://play.google.com/store/apps/details?id=sa.gov.nic.myid" target="_blank" rel="noreferrer" aria-label="تحميل تطبيق نفاذ من Google Play">
+          <a href="/download/nafath#android" aria-label="تحميل تطبيق نفاذ من Google Play">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/assets/android-ar.png" alt="Google Play" style={{ height: 48 }} />
           </a>

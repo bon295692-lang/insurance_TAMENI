@@ -42,23 +42,24 @@ test("all local asset and font references resolve to shipped files", () => {
   assert.ok(existsSync(path.join(root, "src/app/fonts.css")));
 });
 
-test("reference head parity: Google Fonts, self-hosted fallback and fixed viewport", () => {
+test("self-hosted fonts, local-only head assets and fixed viewport", () => {
   const layout = readFileSync(path.join(src, "app/layout.tsx"), "utf8");
   const globals = readFileSync(path.join(src, "app/globals.css"), "utf8");
   const fonts = readFileSync(path.join(src, "app/fonts.css"), "utf8");
   const tailwind = readFileSync(path.join(root, "tailwind.config.ts"), "utf8");
 
-  for (const text of [globals, fonts]) {
+  for (const text of [layout, globals, fonts]) {
     assert.equal(text.includes("fonts.googleapis.com"), false);
     assert.equal(text.includes("fonts.gstatic.com"), false);
   }
   assert.match(fonts, /font-family:\s*'Readex Pro'/);
   assert.match(fonts, /font-family:\s*'Cairo'/);
+  assert.match(fonts, /font-family:\s*'IBM Plex Sans Arabic'/);
+  assert.match(fonts, /font-family:\s*'Noto Kufi Arabic'/);
   assert.match(layout, /import "\.\/fonts\.css"/);
   assert.match(layout, /import "\.\/design-system\.css"/);
-  assert.match(layout, /fonts\.googleapis\.com\/css2\?family=Readex\+Pro/);
-  assert.match(layout, /fonts\.googleapis\.com\/css2\?family=Cairo/);
-  assert.match(layout, /preconnect" href="https:\/\/fonts\.gstatic\.com"/);
+  assert.equal(layout.includes("fonts.googleapis.com"), false);
+  assert.equal(layout.includes("fonts.gstatic.com"), false);
   assert.match(layout, /maximumScale:\s*1/);
   assert.match(layout, /userScalable:/);
   assert.equal(/viewportFit:\s*"cover"/.test(layout), false);

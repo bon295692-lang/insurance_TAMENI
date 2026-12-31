@@ -13,8 +13,13 @@ function sha(file) {
   return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 }
 
-test("admin reference stylesheet is byte-identical to the hellopeloha.cc reference CSS", () => {
-  assert.equal(sha(path.join(adminRoot, "src", "reference.css")), sha(path.join(repoRoot, "reference", "decompiled", "reference.css")));
+test("admin reference stylesheet matches reference CSS without external font imports", () => {
+  const stripExternalFontImports = (value) =>
+    value.replace(/@import\s*"https:\/\/fonts\.googleapis\.com[^"]*";?/g, "");
+  const localCss = fs.readFileSync(path.join(adminRoot, "src", "reference.css"), "utf8");
+  const referenceCss = fs.readFileSync(path.join(repoRoot, "reference", "decompiled", "reference.css"), "utf8");
+  assert.equal(stripExternalFontImports(localCss), stripExternalFontImports(referenceCss));
+  assert.equal(/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(localCss), false);
 });
 
 test("design tokens carry the extracted reference palette and typography", () => {

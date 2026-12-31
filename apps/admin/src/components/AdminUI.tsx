@@ -5,7 +5,7 @@ import { CloseIcon } from "./AdminIcons";
 
 export const ui = {
   input: "ui-input w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white",
-  // Reference modal input style from hellopeloha.cc admin blob
+  // Reference modal input style from the local admin reference stylesheet
   inputRef: "w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm bg-white",
   primaryButton: "px-4 py-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 text-sm inline-flex items-center justify-center gap-1.5",
   secondaryButton: "px-4 py-2 text-gray-700 bg-gray-100 rounded-md hover:bg-gray-200 transition-colors disabled:opacity-50 text-sm inline-flex items-center justify-center gap-1.5",

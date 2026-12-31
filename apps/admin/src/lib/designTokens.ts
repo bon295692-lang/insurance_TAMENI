@@ -1,10 +1,10 @@
 /**
- * Design tokens extracted directly from the hellopeloha.cc admin reference bundle
- * (`reference/decompiled/reference.css`, byte-identical to the live site CSS).
+ * Design tokens extracted from the local admin reference stylesheet
+ * (`reference.css`; remote font imports removed so all fonts are self-hosted).
  * Keep this file as the single source of truth for admin look & feel.
  */
 export const designTokens = {
-  source: "https://hellopeloha.cc (reference.css)",
+  source: "local reference.css (self-hosted fonts)",
   color: {
     primary: "#0088eb",
     primaryForeground: "#ffffff",

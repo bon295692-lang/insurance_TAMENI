@@ -307,11 +307,11 @@ export function HealthStep3Page() {
                     </p>
                     <p>
                       <strong>٤ - </strong> أعلن كصاحب عمل ان التزم بجميع متطلبات{" "}
-                      <a className="font-bold underline" href="https://cchi.gov.sa/rules/pages/decisions.aspx" target="_blank" rel="noreferrer">
+                      <a className="font-bold underline" href="/legal/health-rules#decisions">
                         قواعد مجلس الضمان الصحي التعاوني
                       </a>{" "}
                       و{" "}
-                      <a className="font-bold underline" href="https://cchi.gov.sa/rules/pages/list5.aspx" target="_blank" rel="noreferrer">
+                      <a className="font-bold underline" href="/legal/health-rules#list5">
                         لوائح المجلس
                       </a>{" "}
                       والقرارات ذات الصلة.

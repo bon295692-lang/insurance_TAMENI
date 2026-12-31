@@ -333,7 +333,7 @@ export function HealthStep1Page() {
                 />
                 <p className="text-sm">
                   بالمتابعة، أقر بقراءة وفهم وقبول{" "}
-                  <a target="_blank" rel="noreferrer" className="text-primary-700 underline hover:text-primary-800" href="https://short.tree.com.sa/oaPNt7Ash">
+                  <a className="text-primary-700 underline hover:text-primary-800" href="/legal/privacy">
                     إشعار الخصوصية
                   </a>{" "}
                   لشركة تري الرقمية لوكالة التأمين

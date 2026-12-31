@@ -1,5 +1,5 @@
 /* Design tokens + targeted responsive/accessibility additions layered on top of
-   the exact hellopeloha.cc reference stylesheet (`reference.css`). */
+   the local reference stylesheet (`reference.css`), with fonts self-hosted. */
 :root {
   --ui-primary: #0088eb;
   --ui-primary-active: #166aea;

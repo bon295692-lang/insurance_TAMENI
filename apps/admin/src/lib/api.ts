@@ -1,6 +1,7 @@
 import { isLoginPath } from "./authRoute";
 
-export const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
+// Same-origin by default so production builds never depend on a developer host.
+export const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 export class ApiError extends Error {
   constructor(

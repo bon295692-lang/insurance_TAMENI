@@ -47,7 +47,7 @@ test("reCAPTCHA public site key is rendered with the Google render script", () =
     "https://www.google.com/recaptcha/api.js?render=6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo"
   );
   assert.ok(layout.includes("recaptchaScriptUrl(siteKey)"));
-  assert.ok(layout.includes("www.google.com"));
+  assert.ok(config.includes("https://www.google.com/recaptcha/api.js?render="));
   assert.ok(config.includes(DEFAULT_RECAPTCHA_SITE_KEY));
   // The secret is server-only and must never be shipped in client source.
   const sourceFiles = [];
