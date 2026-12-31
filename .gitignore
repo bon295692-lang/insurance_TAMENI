@@ -11,6 +11,7 @@ coverage
 .env
 .env.*
 !.env.example
+infra/production/certs/
 .DS_Store
 *.log
 .turbo

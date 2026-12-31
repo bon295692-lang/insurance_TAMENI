@@ -44,6 +44,9 @@ services:
       API_PORT: 4000
       CLIENT_URL: ${CLIENT_URL}
       ADMIN_URL: ${ADMIN_URL}
+      APP_URL: ${APP_URL}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS}
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379
       SESSION_STORE: redis
@@ -80,6 +83,7 @@ services:
       BACKEND_DOMAIN: ${BACKEND_DOMAIN}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
       - caddy-data:/data
       - caddy-config:/config
     depends_on:

@@ -1,6 +1,10 @@
-{$BACKEND_DOMAIN} {
+bondata.cc {
+	tls /etc/caddy/certs/bondata.cc.pem /etc/caddy/certs/bondata.cc.key
 	encode zstd gzip
-	reverse_proxy server:4000
+	reverse_proxy server:4000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+	}
 
 	header {
 		X-Content-Type-Options "nosniff"

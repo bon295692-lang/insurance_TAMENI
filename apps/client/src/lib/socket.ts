@@ -13,7 +13,9 @@ export interface SocketHistoryEntry {
 function configuredSocketUrl(): string | undefined {
   const configured =
     (typeof process !== "undefined" &&
-      (process.env.NEXT_PUBLIC_SOCKET_URL || process.env.NEXT_PUBLIC_BACKEND_URL)) ||
+      (process.env.NEXT_PUBLIC_SOCKET_URL ||
+        process.env.NEXT_PUBLIC_API_URL ||
+        process.env.NEXT_PUBLIC_BACKEND_URL)) ||
     "";
   const trimmed = String(configured).trim();
   return trimmed ? trimmed.replace(/\/+$/, "") : undefined;

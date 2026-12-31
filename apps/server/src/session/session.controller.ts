@@ -1,5 +1,6 @@
 import { Controller, Get, Post, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { sessionCookiePolicy } from "../common/public-origins";
 import { env } from "../config/env";
 import { SessionService } from "./session.service";
 
@@ -24,11 +25,15 @@ export class SessionController {
     const result = await this.sessions.resolve(existingToken);
 
     if (result.created) {
+      const policy = sessionCookiePolicy(
+        (request.headers ?? {}) as Record<string, string | string[] | undefined>
+      );
       reply.setCookie(env.SESSION_COOKIE_NAME, result.token, {
         path: "/",
         httpOnly: true,
-        secure: env.NODE_ENV === "production",
-        sameSite: "lax",
+        secure: policy.secure,
+        sameSite: policy.sameSite,
+        ...(policy.domain ? { domain: policy.domain } : {}),
         maxAge: env.SESSION_TTL_SECONDS
       });
     }

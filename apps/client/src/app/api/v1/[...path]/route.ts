@@ -30,6 +30,7 @@ async function proxy(request: NextRequest): Promise<Response> {
   const headers = new Headers(request.headers);
   for (const name of HOP_BY_HOP) headers.delete(name);
   headers.set("x-forwarded-host", incoming.host);
+  headers.set("x-origin-forwarded-host", incoming.host);
   headers.set("x-forwarded-proto", incoming.protocol.replace(":", ""));
 
   let body: ArrayBuffer | undefined;

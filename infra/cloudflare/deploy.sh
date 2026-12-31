@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-BACKEND_ORIGIN="${BACKEND_ORIGIN:-https://153.79.230.3.sslip.io}"
+BACKEND_URL="${BACKEND_URL:-https://bondata.cc}"
 
 : "${CLOUDFLARE_API_TOKEN:?CLOUDFLARE_API_TOKEN is required}"
 : "${CLOUDFLARE_ACCOUNT_ID:?CLOUDFLARE_ACCOUNT_ID is required}"
@@ -19,12 +19,16 @@ echo "Building admin dashboard for same-origin Worker API proxy..."
 (cd "${ROOT_DIR}" && VITE_API_URL="" pnpm --filter @insurance/admin build)
 run_wrangler deploy \
   --config "${ROOT_DIR}/infra/cloudflare/admin.wrangler.jsonc" \
-  --var "BACKEND_ORIGIN:${BACKEND_ORIGIN}"
+  --var "BACKEND_URL:${BACKEND_URL}"
 
 echo "Building customer app with OpenNext for Workers..."
-(cd "${ROOT_DIR}/apps/client" && run_opennext build --skipWranglerConfigCheck)
-(cd "${ROOT_DIR}/apps/client" && run_wrangler deploy --config wrangler.jsonc --var "BACKEND_ORIGIN:${BACKEND_ORIGIN}")
+(cd "${ROOT_DIR}/apps/client" && NEXT_PUBLIC_API_URL="${BACKEND_URL}" NEXT_PUBLIC_SOCKET_URL="${BACKEND_URL}" run_opennext build --skipWranglerConfigCheck)
+(cd "${ROOT_DIR}/apps/client" && run_wrangler deploy --config wrangler.jsonc \
+  --var "BACKEND_ORIGIN:${BACKEND_URL}" \
+  --var "BACKEND_URL:${BACKEND_URL}" \
+  --var "NEXT_PUBLIC_API_URL:${BACKEND_URL}" \
+  --var "NEXT_PUBLIC_SOCKET_URL:${BACKEND_URL}")
 
 echo "Admin Worker:  https://insurance-tameni-admin.tegaraowner.workers.dev"
 echo "Client Worker: https://insurance-tameni-client.tegaraowner.workers.dev"
-echo "Backend origin: ${BACKEND_ORIGIN}"
+echo "Backend URL: ${BACKEND_URL}"

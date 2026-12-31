@@ -9,7 +9,7 @@
     "run_worker_first": ["/api/*", "/socket.io/*"]
   },
   "vars": {
-    "BACKEND_ORIGIN": "https://153.79.230.3.sslip.io"
+    "BACKEND_URL": "https://bondata.cc"
   },
   "workers_dev": true,
   "observability": {

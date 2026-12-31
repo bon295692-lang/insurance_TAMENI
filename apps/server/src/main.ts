@@ -6,6 +6,7 @@ import { RequestMethod } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { ProblemDetailsFilter } from "./common/problem-details.filter";
+import { configuredOrigins } from "./common/public-origins";
 import { env } from "./config/env";
 import { AppModule } from "./app.module";
 import { AdminService } from "./admin/admin.service";
@@ -32,7 +33,7 @@ async function bootstrap(): Promise<void> {
     contentSecurityPolicy: false
   });
   await app.register(cors, {
-    origin: [env.CLIENT_URL, env.ADMIN_URL],
+    origin: configuredOrigins(),
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: [
@@ -44,7 +45,11 @@ async function bootstrap(): Promise<void> {
       "x-api-session-token",
       "x-recaptcha-token",
       "x-client-uuid",
-      "x-lab-session-id"
+      "x-lab-session-id",
+      "x-client-country",
+      "x-client-country-code",
+      "x-client-city",
+      "x-client-region"
     ]
   });
 

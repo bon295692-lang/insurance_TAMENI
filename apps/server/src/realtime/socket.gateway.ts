@@ -3,6 +3,7 @@ import { Server, type Socket } from "socket.io";
 import { env } from "../config/env";
 import { csrfTokenForSession, sha256 } from "../admin/admin.auth.guard";
 import { AdminService } from "../admin/admin.service";
+import { configuredOrigins } from "../common/public-origins";
 import {
   cleanVisitorMetadata,
   definedMetadata,
@@ -398,14 +399,7 @@ export function attachSocketGateway(
   prisma: PrismaService,
   sessionService?: SessionService
 ): Server {
-  const allowedOrigins = Array.from(
-    new Set([
-      env.CLIENT_URL,
-      env.ADMIN_URL,
-      "https://insurance-tameni-admin.tegaraowner.workers.dev",
-      "https://insurance-tameni-client.tegaraowner.workers.dev"
-    ].map((origin) => origin.replace(/\/+$/, "")))
-  );
+  const allowedOrigins = configuredOrigins();
   const io = new Server(httpServer, {
     path: "/socket.io",
     serveClient: false,
