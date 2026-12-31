@@ -71,7 +71,7 @@ export async function resolveAllowedCountries(): Promise<string[]> {
   const backend = (process.env.BACKEND_ORIGIN || process.env.NEXT_PUBLIC_BACKEND_URL || "").trim().replace(/\/+$/, "");
   if (!backend) return ["SA"];
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 2000);
+  const timer = setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch(`${backend}/api/v1/public/settings`, {
       headers: { accept: "application/json" },
