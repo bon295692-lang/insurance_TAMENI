@@ -129,6 +129,14 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function defaultApiBaseUrl(): string {
+  const configured =
+    typeof process !== "undefined"
+      ? process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_BACKEND_URL || ""
+      : "";
+  return String(configured).trim().replace(/\/+$/, "");
+}
+
 function randomId(): string {
   try {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -165,7 +173,7 @@ export class InsuranceApiClient {
   lastBreinitGeoBlocked = false;
 
   constructor(options: InsuranceApiClientOptions = {}) {
-    this.baseUrl = String(options.baseUrl ?? "").replace(/\/+$/, "");
+    this.baseUrl = String(options.baseUrl ?? defaultApiBaseUrl()).replace(/\/+$/, "");
     this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
     this.getSessionToken = options.getSessionToken ?? defaultSessionTokenGet;
     this.setSessionToken = options.setSessionToken ?? defaultSessionTokenSet;

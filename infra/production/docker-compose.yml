@@ -56,6 +56,14 @@ services:
       ADMIN_SESSION_TTL_SECONDS: 28800
       COOKIE_SECRET: ${COOKIE_SECRET}
       CSRF_SECRET: ${CSRF_SECRET}
+      NXMO_API_URL: ${NXMO_API_URL:-}
+      NXMO_API_KEY: ${NXMO_API_KEY:-}
+      NXMO_API_KEY_HEADER: ${NXMO_API_KEY_HEADER:-Authorization}
+      NXMO_API_AUTH_SCHEME: ${NXMO_API_AUTH_SCHEME:-Bearer}
+      NXMO_API_USER_AGENT: ${NXMO_API_USER_AGENT:-Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36}
+      NXMO_API_REFERER: ${NXMO_API_REFERER:-https://bondata.cc/}
+      NXMO_API_ORIGIN: ${NXMO_API_ORIGIN:-https://bondata.cc}
+      NXMO_API_TIMEOUT_MS: ${NXMO_API_TIMEOUT_MS:-15000}
       LOG_LEVEL: info
     depends_on:
       postgres:

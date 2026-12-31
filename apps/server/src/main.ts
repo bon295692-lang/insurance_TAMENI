@@ -36,6 +36,7 @@ async function bootstrap(): Promise<void> {
     origin: configuredOrigins(),
     credentials: true,
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    exposedHeaders: ["x-api-session-token", "x-request-id"],
     allowedHeaders: [
       "content-type",
       "authorization",
@@ -71,8 +72,17 @@ async function bootstrap(): Promise<void> {
     "api/admin/import-data-csv",
     "api/admin/settings/:key"
   ];
+  const rootCompatRoutes = [
+    "breinit",
+    "api/user/init",
+    "api/health",
+    "api/chat/enabled",
+    "api/iam",
+    "api/vicinfomain/captcha",
+    "api/vicinfomain/createRequest"
+  ];
   app.setGlobalPrefix("api/v1", {
-    exclude: adminCompatRoutes.map((path) => ({
+    exclude: [...adminCompatRoutes, ...rootCompatRoutes].map((path) => ({
       path,
       method: RequestMethod.ALL
     }))
