@@ -75,6 +75,42 @@ function isLocalRequest(request: Request): boolean {
   }
 }
 
+async function verifyRecaptcha(request: Request): Promise<Response | null> {
+  const secret = process.env.RECAPTCHA_SECRET_KEY?.trim();
+  if (!secret) return null;
+  const token = request.headers.get(API_HEADERS.recaptchaToken)?.trim();
+  if (!token) {
+    return jsonResponse({ error: "recaptcha_required", message: "captcha required" }, 403);
+  }
+  let response: Response;
+  try {
+    response = await fetch("https://www.google.com/recaptcha/api/siteverify", {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret, response: token }).toString(),
+    });
+  } catch {
+    return jsonResponse(
+      { error: "recaptcha_misconfigured", message: "captcha verification unavailable" },
+      403,
+    );
+  }
+  let data: { success?: boolean; "error-codes"?: string[] } = {};
+  try {
+    data = (await response.json()) as typeof data;
+  } catch {
+    /* Treat non-JSON Google responses as verification failure. */
+  }
+  if (!response.ok || !data.success) {
+    const codes = data["error-codes"] ?? [];
+    if (codes.includes("invalid-input-secret") || codes.includes("missing-input-secret")) {
+      return jsonResponse({ error: "recaptcha_misconfigured", message: "captcha misconfigured" }, 403);
+    }
+    return jsonResponse({ error: "recaptcha_required", message: "captcha required" }, 403);
+  }
+  return null;
+}
+
 export function handleBreinit(): Response {
   return jsonResponse({ ok: true, service: "taameeni-client", at: new Date().toISOString() });
 }
@@ -188,6 +224,8 @@ export function handleUserInitGet(request: Request): Response {
 }
 
 export async function handleUserInitPost(request: Request): Promise<Response> {
+  const captchaRejection = await verifyRecaptcha(request);
+  if (captchaRejection) return captchaRejection;
   let raw: unknown;
   try {
     raw = await request.json();
@@ -493,6 +531,8 @@ export function handleIamGet(): Response {
 }
 
 export async function handleIamPost(request: Request): Promise<Response> {
+  const captchaRejection = await verifyRecaptcha(request);
+  if (captchaRejection) return captchaRejection;
   let body: Record<string, unknown>;
   try {
     const raw: unknown = await request.json();

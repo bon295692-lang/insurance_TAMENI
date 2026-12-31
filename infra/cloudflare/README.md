@@ -37,3 +37,19 @@ The backend script installs Docker CE, starts PostgreSQL, Redis, the NestJS API 
 Caddy with automatic HTTPS, applies Prisma migrations, creates a SUPERADMIN account,
 and stores its password/TOTP secret in `/opt/insurance-tameni/admin-credentials.txt`
 (mode `600`).
+
+## Google reCAPTCHA
+
+The public site key is rendered by the customer app layout
+(`NEXT_PUBLIC_RECAPTCHA_SITE_KEY`, defaulting to the production site key).
+The secret is server-only and must never be placed in the frontend bundle or
+committed to the repository. Configure it as a Worker secret on the customer
+Worker:
+
+```bash
+printf '%s' "$RECAPTCHA_SECRET_KEY" | \
+  wrangler secret put RECAPTCHA_SECRET_KEY --config apps/client/wrangler.jsonc
+```
+
+When `RECAPTCHA_SECRET_KEY` is configured, `/api/user/init` and `/api/iam`
+verify the `X-Recaptcha-Token` header with Google's siteverify endpoint.

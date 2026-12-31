@@ -31,6 +31,7 @@ import {
   type VehicleCreateResponse,
 } from "./contracts.ts";
 import type { ZodTypeAny, z } from "zod";
+import { getRecaptchaToken } from "../recaptcha.ts";
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -490,7 +491,9 @@ export function createInsuranceApiClient(
 }
 
 /** Default singleton used by the local client; same-origin API base. */
-export const insuranceApi = new InsuranceApiClient();
+export const insuranceApi = new InsuranceApiClient({
+  getRecaptchaToken: (action) => getRecaptchaToken(action),
+});
 
 export { isGeoNotAllowedError, isCorsNotAllowedError };
 export * from "./contracts.ts";

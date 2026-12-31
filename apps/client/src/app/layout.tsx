@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppChrome } from "@/components/AppChrome";
 import { AppProvider } from "@/components/providers/AppProvider";
+import { recaptchaScriptUrl, recaptchaSiteKey } from "../lib/recaptcha-config";
 import "./globals.css";
 import "./fonts.css";
 import "./design-system.css";
@@ -40,6 +41,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const siteKey = recaptchaSiteKey();
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
@@ -54,6 +56,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
+        <link rel="preconnect" href="https://www.google.com" />
+        <script src={recaptchaScriptUrl(siteKey)} async defer />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="googlebot" content="noindex, nofollow, noarchive" />
         <meta name="bingbot" content="noindex, nofollow, noarchive" />
