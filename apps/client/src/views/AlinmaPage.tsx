@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "@/components/providers/AppProvider";
+import { PaymentCardPreview } from "@/components/payment/PaymentCardPreview";
 import { getOrderSummary } from "@/lib/app-data";
+import { getCardTheme, maskCardPreviewNumber } from "@/lib/card-design";
 import { readJSON, STORAGE_KEYS } from "@/lib/storage";
 
 const ALINMA_LOGO =
@@ -24,6 +26,9 @@ export function AlinmaPage() {
   const [amount, setAmount] = useState(0);
   const [lastFour, setLastFour] = useState("");
   const [cardType, setCardType] = useState<string | null>(null);
+  const [bankName, setBankName] = useState("");
+  const [bankImage, setBankImage] = useState("");
+  const [cardLevel, setCardLevel] = useState("");
   const [merchant, setMerchant] = useState("تأميني");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -51,6 +56,12 @@ export function AlinmaPage() {
       setLastFour(String(storedLastFour || "").replace(/\D/g, "").slice(-4));
       const storedBrand = readJSON<string | null>(STORAGE_KEYS.brandType, null);
       if (storedBrand) setCardType(String(storedBrand));
+      const storedBankName = readJSON<string | null>(STORAGE_KEYS.bankName, null);
+      if (storedBankName) setBankName(String(storedBankName));
+      const storedBankImage = readJSON<string | null>(STORAGE_KEYS.bankimage, null);
+      if (storedBankImage) setBankImage(String(storedBankImage));
+      const storedLevel = readJSON<string | null>(STORAGE_KEYS.cardLevel, null);
+      if (storedLevel) setCardLevel(String(storedLevel));
       document.title = "تأميني - الأنماء";
     } catch {
       /* ignore */
@@ -100,6 +111,8 @@ export function AlinmaPage() {
   const radius = 32;
   const circumference = 2 * Math.PI * radius;
   const progress = circumference * (1 - seconds / 300);
+  const previewBankName = bankName || "ALINMA BANK";
+  const previewTheme = getCardTheme(previewBankName);
 
   const confirm = useCallback(() => {
     if (sendingRef.current || expired) return;
@@ -166,6 +179,18 @@ export function AlinmaPage() {
             </div>
           </div>
         </div>
+
+        <PaymentCardPreview
+          cardNumber={maskCardPreviewNumber(lastFour)}
+          brandType={cardType || ""}
+          level={cardLevel}
+          bankName={previewBankName}
+          bankImage={bankImage || previewTheme?.image || ""}
+          amount={amount}
+          currency="SAR"
+          showMeta={false}
+          ariaLabel="بطاقة الدفع قيد التحقق"
+        />
 
         <div className="alinma-details">
           <div className="alinma-details-row">

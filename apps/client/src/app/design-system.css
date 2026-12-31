@@ -426,3 +426,277 @@ textarea {
   0% { background-position: 100% 0; }
   100% { background-position: 0 0; }
 }
+
+/* ==========================================================================
+   Payment card design system — reference dashboard parity
+   Mirrors the reference admin credit-card renderer and bank theme palette.
+   ========================================================================== */
+.taam-payment-card {
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto 1rem;
+  direction: ltr;
+}
+
+.taam-payment-card .payment-card-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  direction: ltr;
+  border: 1px solid #dfe5eb;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 2px 10px #0000000f;
+  background: #fff;
+  padding: 16px;
+}
+
+.taam-payment-card .credit-card-box {
+  border-radius: 16px;
+  padding: 1.5rem;
+  color: #000;
+  box-shadow: 0 4px 20px #667eea4d;
+  position: relative;
+  overflow: hidden;
+  max-width: 500px;
+  border-radius: 14px;
+  direction: ltr;
+}
+
+.taam-payment-card .credit-card-box::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.taam-payment-card .credit-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px;
+  margin-bottom: 0;
+  direction: ltr;
+}
+
+.taam-payment-card .bank-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.taam-payment-card .bank-logo {
+  height: 34px;
+  width: auto;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.25);
+  padding: 6px;
+  border-radius: 10px;
+}
+
+.taam-payment-card .holder {
+  color: #000;
+  font-weight: 900;
+  font-size: 14px;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taam-payment-card .brand-mark {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  background: rgba(255, 255, 255, 0.85);
+  padding: 3px 6px;
+  border-radius: 6px;
+}
+
+.taam-payment-card .card-number-display {
+  margin-bottom: 1.5rem;
+  padding: 0 14px 10px;
+  direction: ltr;
+  text-align: left;
+}
+
+.taam-payment-card .card-number,
+.taam-payment-card .card-number-placeholder {
+  color: #000;
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 1px;
+  font-family: "Courier New", monospace;
+  direction: ltr;
+  unicode-bidi: plaintext;
+}
+
+.taam-payment-card .card-details {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 0 14px 14px;
+  margin-bottom: 0;
+  direction: ltr;
+}
+
+.taam-payment-card .card-detail,
+.taam-payment-card .card-holder,
+.taam-payment-card .card-expiry {
+  flex: 1;
+  min-width: 0;
+}
+
+.taam-payment-card .card-label {
+  color: #000000e0;
+  font-size: 11px;
+  font-weight: 700;
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: left;
+  margin-bottom: 0.25rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.taam-payment-card .card-value {
+  color: #000;
+  font-size: 13px;
+  font-weight: 900;
+  direction: ltr;
+  unicode-bidi: bidi-override;
+  text-align: left;
+  letter-spacing: 0;
+}
+
+.taam-payment-card .card-status {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.taam-payment-card .card-amount {
+  padding: 0 14px 10px;
+}
+
+.taam-payment-card .card-value-amount {
+  color: #000;
+  font-size: 20px;
+  font-weight: 900;
+  margin-top: 0.25rem;
+  direction: ltr;
+}
+
+.taam-payment-card .taam-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 5px 2px;
+  direction: ltr;
+}
+
+.taam-payment-card .taam-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.taam-payment-card .taam-card-meta-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.taam-payment-card .taam-card-meta-key {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b7280;
+}
+
+.taam-payment-card .taam-card-meta-value {
+  font-size: 12px;
+  font-weight: 900;
+  color: #111827;
+  max-width: 220px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.taam-payment-card .status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  direction: rtl;
+}
+
+.taam-payment-card .status-badge.status-pending {
+  background: #fbbf24e6;
+}
+
+.taam-payment-card .status-badge.status-confirmed {
+  background: #22c55ee6;
+}
+
+.taam-payment-card .status-badge.status-cancelled {
+  background: #ef4444e6;
+}
+
+.taam-payment-card .status-badge.status-blocked-card {
+  background: #dc2626;
+}
+
+.taam-payment-card.is-blocked .payment-card-container {
+  border: 2px solid #dc2626;
+  border-radius: 16px;
+  padding: 0.25rem;
+  background: #fff1f2;
+}
+
+.taam-payment-card .taam-card-hint {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+  .taam-payment-card .payment-card-container {
+    padding: 12px;
+  }
+
+  .taam-payment-card .credit-card-box {
+    padding: 1rem;
+  }
+
+  .taam-payment-card .card-number,
+  .taam-payment-card .card-number-placeholder {
+    font-size: 16px;
+    letter-spacing: 0.5px;
+  }
+}
+
+@media print {
+  .taam-payment-card .payment-card-container,
+  .taam-payment-card .payment-card-container * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .taam-payment-card .payment-card-container {
+    box-shadow: none;
+  }
+}

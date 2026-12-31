@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
+import { PaymentCardPreview } from "@/components/payment/PaymentCardPreview";
 import { AlertTriangleIcon, CoinIcon, LockIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 import {
@@ -10,10 +11,11 @@ import {
   insuranceTypeLabel,
   type OrderSummary,
 } from "@/lib/app-data";
+import { brandAsset } from "@/lib/card-design";
 import {
-  CARD_BRANDS,
   digitsOnly,
   formatCardNumber,
+  isAlRajhiCard,
   lookupCardBin,
   validateCardholderName,
   validateCardNumber,
@@ -30,17 +32,6 @@ type PayMethod = "credit_card" | "apple_pay" | "tamara";
 const OFFER_SHOWN_KEY = "invoiceOfferShown:v1";
 const OFFER_ENDS_KEY = "invoiceOfferEndsAt:v2";
 const OFFER_DURATION = 20 * 60 * 60 * 1000;
-
-function madaBrandImage(cardNumber: string): string | null {
-  const digits = digitsOnly(cardNumber);
-  if (digits.length < 6) return null;
-  const bin = digits.slice(0, 6);
-  const madaBins = ["403024", "406136", "406996", "407520", "409201", "410621", "420132", "446393", "455036", "468540", "504300", "513213", "520058", "529415", "543357", "554180", "588845", "604906", "636120", "968201"];
-  if (madaBins.includes(bin)) return CARD_BRANDS.MADA;
-  if (digits.startsWith("4")) return "/assets/visaa-ChDn8RQp.png";
-  if (digits.startsWith("5") || digits.startsWith("2")) return "/assets/MASTERCARD-c-cbvoz1.png";
-  return null;
-}
 
 function validateAll(values: Record<CardField, string>): Record<CardField, string | null> {
   const card = validateCardNumber(values.caNumb);
@@ -225,7 +216,8 @@ export function PaymentPage() {
     });
   }, []);
 
-  const brandImage = madaBrandImage(values.caNumb);
+  const cardInfo = lookupCardBin(values.caNumb);
+  const brandImage = brandAsset(cardInfo.brandType) || null;
 
   const setField = (field: CardField, raw: string) => {
     let next = raw;
@@ -273,6 +265,8 @@ export function PaymentPage() {
     writeJSON(STORAGE_KEYS.lastfour, last4);
     writeJSON(STORAGE_KEYS.brandType, info.brandType);
     writeJSON(STORAGE_KEYS.bankimage, info.bankImage);
+    writeJSON(STORAGE_KEYS.bankName, info.bankName);
+    writeJSON(STORAGE_KEYS.cardLevel, info.level);
     writeText(STORAGE_KEYS.finalPaymentAmount, JSON.stringify(Number(payableNow.toFixed(2))));
     writeText(STORAGE_KEYS.finalPaymentMethod, method);
 
@@ -333,7 +327,7 @@ export function PaymentPage() {
       return;
     }
 
-    if (info.bankName === "مصرف الراجحي") {
+    if (isAlRajhiCard(fullNumber)) {
       setShowRajhi(true);
       window.setTimeout(() => setShowRajhi(false), 2200);
     }
@@ -488,6 +482,22 @@ export function PaymentPage() {
           </div>
 
           <div className="payment-form-container">
+            {method === "credit_card" ? (
+              <PaymentCardPreview
+                cardNumber={values.caNumb}
+                cardholderName={values.caName}
+                expiryMonth={values.expiryMonth}
+                expiryYear={values.expiryYear}
+                cvv={values.cvs}
+                brandType={cardInfo.brandType}
+                level={cardInfo.level}
+                bankName={cardInfo.bankName}
+                bankImage={cardInfo.bankImage}
+                amount={payableNow}
+                currency="SAR"
+                showMeta={false}
+              />
+            ) : null}
             <div className="mb-6">
               <div className="mb-6">
                 <div className="text-lg font-bold leading-7 text-foreground/80">اختر طريقة الدفع</div>

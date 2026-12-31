@@ -1,9 +1,15 @@
 import type { CardInfo, PaymentFormData } from "./types";
+import {
+  brandAsset,
+  detectCardBrand,
+  getCardTheme,
+  lookupIssuer
+} from "./card-design.ts";
 
 export const CARD_BRANDS = {
-  VISA: "/assets/visa.png",
-  MASTERCARD: "/assets/MASTERCARD-c-cbvoz1.png",
-  MADA: "/assets/madaa-BuWw8utV.png",
+  VISA: brandAsset("VISA"),
+  MASTERCARD: brandAsset("MASTERCARD"),
+  MADA: brandAsset("MADA"),
 } as const;
 
 export function digitsOnly(value: string): string {
@@ -120,44 +126,18 @@ export function validatePaymentForm(values: {
 /** BIN lookup mirroring the reference NFC table (settles brand / issuer / bank logo). */
 export function lookupCardBin(cardNumber: string): CardInfo {
   const digits = digitsOnly(cardNumber);
-  const first = digits.charAt(0);
-  let brandType: CardInfo["brandType"] = "";
-  if (first === "4") brandType = "VISA";
-  else if (/^5[1-5]/.test(digits) || /^2(2[2-9]|[3-6]|7[01]|720)/.test(digits)) brandType = "MASTERCARD";
-  else if (/^(4|5|6)/.test(digits)) brandType = "MADA";
-
-  const bin = digits.slice(0, 4);
-  let bankName = "البنك المصدر للبطاقة";
-  let bankImage = "/assets/bks/atm-logo.png";
-  if (["4588", "4587", "4817", "4106"].includes(bin)) {
-    bankName = "مصرف الراجحي";
-    bankImage = "/assets/bks/rajhi.png";
-  } else if (["4030", "4006", "4107"].includes(bin)) {
-    bankName = "مصرف الإنماء";
-    bankImage = "/assets/bks/alinma.png";
-  } else if (["4468", "4408"].includes(bin)) {
-    bankName = "البنك السعودي الأول";
-    bankImage = "/assets/bks/awwal.png";
-  } else if (["4478", "4409"].includes(bin)) {
-    bankName = "بنك الرياض";
-    bankImage = "/assets/bks/RIYADBANK.jpg";
-  } else if (["4563", "4283"].includes(bin)) {
-    bankName = "بنك الجزيرة";
-    bankImage = "/assets/bks/BANK_AL_JAZIRA.jpg";
-  } else if (["4061", "4228", "4092"].includes(bin)) {
-    bankName = "البنك الأهلي السعودي";
-    bankImage = "/assets/bks/Saudi_National_Bank_Logo.svg.png";
-  }
+  const brandType = detectCardBrand(digits) as CardInfo["brandType"];
+  const issuer = lookupIssuer(digits);
   return {
     brandType,
     level: brandType === "VISA" ? "VISA SECURE" : brandType,
-    bankImage,
-    bankName,
+    bankImage: issuer.bankImage,
+    bankName: issuer.bankName,
   };
 }
 
 export function isAlRajhiCard(cardNumber: string): boolean {
-  return lookupCardBin(cardNumber).bankName === "مصرف الراجحي";
+  return getCardTheme(lookupCardBin(cardNumber).bankName)?.id === "al-rajhi";
 }
 
 export function buildPaymentPayload(

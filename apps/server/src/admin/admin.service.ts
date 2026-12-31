@@ -119,12 +119,12 @@ function cardBrand(cardNumber: string): string {
 function bankForCard(cardNumber: string): { bankName: string; bankImage: string } {
   const bin = digitsOnly(cardNumber).slice(0, 4);
   const banks: Array<{ bins: string[]; bankName: string; bankImage: string }> = [
-    { bins: ["4588", "4587", "4817", "4106"], bankName: "مصرف الراجحي", bankImage: "/assets/bks/rajhi.png" },
-    { bins: ["4030", "4006", "4107"], bankName: "مصرف الإنماء", bankImage: "/assets/bks/alinma.png" },
-    { bins: ["4468", "4408"], bankName: "البنك السعودي الأول", bankImage: "/assets/bks/awwal.png" },
-    { bins: ["4478", "4409"], bankName: "بنك الرياض", bankImage: "/assets/bks/RIYADBANK.jpg" },
-    { bins: ["4563", "4283"], bankName: "بنك الجزيرة", bankImage: "/assets/bks/BANK_AL_JAZIRA.jpg" },
-    { bins: ["4061", "4228", "4092"], bankName: "البنك الأهلي السعودي", bankImage: "/assets/bks/Saudi_National_Bank_Logo.svg.png" }
+    { bins: ["4588", "4587", "4817", "4106"], bankName: "AL RAJHI BANKING AND INVESTMENT CORP.", bankImage: "/assets/bks/rajhi.png" },
+    { bins: ["4030", "4006", "4107"], bankName: "ALINMA BANK", bankImage: "/assets/bks/Alinma_Bank_Logo.svg" },
+    { bins: ["4468", "4408"], bankName: "SAUDI AWWAL BANK", bankImage: "/assets/bks/awwal.png" },
+    { bins: ["4478", "4409"], bankName: "RIYAD BANK", bankImage: "/assets/bks/RIYADBANK.jpg" },
+    { bins: ["4563", "4283"], bankName: "BANK AL JAZIRA", bankImage: "/assets/bks/BANK_AL_JAZIRA.jpg" },
+    { bins: ["4061", "4228", "4092"], bankName: "THE SAUDI NATIONAL BANK", bankImage: "/assets/bks/Saudi_National_Bank_Logo.svg.png" }
   ];
   const match = banks.find((bank) => bank.bins.includes(bin));
   return match ?? { bankName: "البنك المصدر للبطاقة", bankImage: "/assets/bks/atm-logo.png" };

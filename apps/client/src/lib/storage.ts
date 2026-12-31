@@ -50,6 +50,8 @@ export const STORAGE_KEYS = {
   lastfour: "lastfour",
   brandType: "brandType",
   bankimage: "bankimage",
+  bankName: "bankName",
+  cardLevel: "cardLevel",
   finalPaymentAmount: "finalPaymentAmount",
   finalPaymentMethod: "finalPaymentMethod",
   blockedCardPrefixes: "blockedCardPrefixes",
