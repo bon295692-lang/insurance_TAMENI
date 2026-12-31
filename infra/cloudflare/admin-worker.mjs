@@ -49,6 +49,19 @@ async function proxyToBackend(request, env) {
   const incoming = new URL(request.url);
   const origin = String(env.BACKEND_ORIGIN || "https://153.79.230.3.sslip.io").replace(/\/+$/, "");
   const target = new URL(`${origin}${incoming.pathname}${incoming.search}`);
+  if ((request.headers.get("upgrade") || "").toLowerCase() === "websocket") {
+    const headers = new Headers(request.headers);
+    headers.delete("host");
+    headers.set("x-forwarded-host", incoming.host);
+    headers.set("x-forwarded-proto", incoming.protocol.replace(":", ""));
+    const clientIp = request.headers.get("cf-connecting-ip");
+    if (clientIp && !headers.has("x-forwarded-for")) headers.set("x-forwarded-for", clientIp);
+    try {
+      return await fetch(target.toString(), { method: request.method, headers, redirect: "manual" });
+    } catch {
+      return jsonError("backend_unavailable", 502, { code: "BACKEND_UNAVAILABLE", request });
+    }
+  }
   const headers = new Headers(request.headers);
   for (const name of HOP_BY_HOP) headers.delete(name);
   headers.set("x-forwarded-host", incoming.host);
