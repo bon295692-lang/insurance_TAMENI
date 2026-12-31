@@ -76,6 +76,21 @@ export function ChatPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    let timer: number | undefined;
+    const onSocketEvent = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== "chat:message" && name !== "chat:history") return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(), 400);
+    };
+    window.addEventListener("admin:socket:event", onSocketEvent);
+    return () => {
+      window.removeEventListener("admin:socket:event", onSocketEvent);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [load]);
+
+  useEffect(() => {
     if (!canReadQuickReplies) {
       const cached = readChatPremadeMessages();
       setQuickReplies(cached.length > 0 ? cached : DEFAULT_QUICK_REPLIES);

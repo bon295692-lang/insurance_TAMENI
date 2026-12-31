@@ -34,6 +34,7 @@ export class MemorySessionStore implements SessionStore {
 export class RedisSessionStore implements SessionStore {
   private readonly client: Redis;
   private connected = false;
+  private connecting: Promise<void> | null = null;
 
   constructor(url: string) {
     this.client = new Redis(url, {
@@ -44,10 +45,18 @@ export class RedisSessionStore implements SessionStore {
   }
 
   private async ensureConnected(): Promise<void> {
-    if (!this.connected) {
-      await this.client.connect();
-      this.connected = true;
+    if (this.connected) return;
+    if (!this.connecting) {
+      this.connecting = this.client
+        .connect()
+        .then(() => {
+          this.connected = true;
+        })
+        .finally(() => {
+          this.connecting = null;
+        });
     }
+    await this.connecting;
   }
 
   async get(token: string): Promise<SessionRecord | null> {

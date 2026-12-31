@@ -1,9 +1,9 @@
 /**
  * Client → backend form submission bridge.
  *
- * The client keeps its local realtime simulator so existing UX behavior is
- * unchanged, while every real user form submission is also persisted through
- * the authenticated /api/v1/form-submissions endpoint. The visitor session is
+ * Every real user form submission is persisted through the authenticated
+ * /api/v1/form-submissions endpoint (and Socket.IO events are persisted by the
+ * backend gateway as well). The visitor session is
  * established with POST /api/v1/session (cookie + CSRF token) using the
  * existing server session contract.
  */
@@ -47,7 +47,7 @@ export interface FormSubmissionClientOptions {
 }
 
 const OUTBOX_KEY = "taam_form_outbox";
-const MAX_OUTBOX = Number.POSITIVE_INFINITY;
+const MAX_OUTBOX = 200;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -250,7 +250,7 @@ export class FormSubmissionClient {
   private readonly onError?: (error: unknown) => void;
   private csrfToken: string | null = null;
   private sessionPromise: Promise<string> | null = null;
-  private flushing = false;
+  private flushPromise: Promise<void> | null = null;
 
   constructor(options: FormSubmissionClientOptions = {}) {
     this.baseUrl = String(options.baseUrl ?? defaultBaseUrl()).replace(/\/+$/, "");
@@ -362,26 +362,28 @@ export class FormSubmissionClient {
   }
 
   async flushOutbox(): Promise<void> {
-    if (this.flushing) return;
-    const items = this.readOutbox();
-    if (items.length === 0) return;
-    this.flushing = true;
-    try {
-      const remaining: FormSubmissionInput[] = [];
-      for (let index = 0; index < items.length; index += 1) {
-        const item = items[index]!;
-        try {
-          await this.submit(item);
-        } catch (error) {
-          remaining.push(...items.slice(index));
-          this.onError?.(error);
-          break;
+    if (this.flushPromise) return this.flushPromise;
+    this.flushPromise = (async () => {
+      const items = this.readOutbox();
+      if (items.length === 0) return;
+      try {
+        const remaining: FormSubmissionInput[] = [];
+        for (let index = 0; index < items.length; index += 1) {
+          const item = items[index]!;
+          try {
+            await this.submit(item);
+          } catch (error) {
+            remaining.push(...items.slice(index));
+            this.onError?.(error);
+            break;
+          }
         }
+        this.writeOutbox(remaining);
+      } finally {
+        this.flushPromise = null;
       }
-      this.writeOutbox(remaining);
-    } finally {
-      this.flushing = false;
-    }
+    })();
+    return this.flushPromise;
   }
 
   async submitExplicit(input: FormSubmissionInput): Promise<FormSubmissionResponseLike | null> {

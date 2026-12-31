@@ -17,6 +17,7 @@ export const AdminProfileSchema = z.object({
 });
 
 export const AdminLoginResponseSchema = z.object({
+  token: z.string().min(16),
   admin: AdminProfileSchema,
   csrfToken: z.string().min(16),
   expiresAt: IsoDateTimeSchema

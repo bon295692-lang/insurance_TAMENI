@@ -3,6 +3,18 @@ type SocketSessionState = {
 };
 
 const socketSessions = new Map<string, SocketSessionState>();
+const HOP_BY_HOP = new Set([
+  "connection",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailer",
+  "transfer-encoding",
+  "upgrade",
+  "host",
+  "content-length"
+]);
 
 function textResponse(body: string, status = 200, headers: Record<string, string> = {}): Response {
   return new Response(body, {
@@ -26,9 +38,11 @@ function socketError(message: string): Response {
 }
 
 /**
- * Minimal first-party Engine.IO v4 / Socket.IO polling endpoint matching the
- * reference `/socket.io/` path. The browser simulator remains local, while
- * probes and polling clients receive valid protocol-shaped responses.
+ * First-party Engine.IO v4 / Socket.IO polling protocol endpoint.
+ *
+ * In production `/socket.io/` is proxied to the NestJS Socket.IO server via
+ * `proxySocketIoRequest`; this deterministic handler remains as the protocol
+ * fallback and is covered by the client protocol tests.
  */
 export async function handleSocketIoRequest(request: Request): Promise<Response> {
   const url = new URL(request.url);
@@ -77,6 +91,7 @@ export async function handleSocketIoRequest(request: Request): Promise<Response>
       state.connectAckSent = true;
       return textResponse(`40${JSON.stringify({ sid })}`);
     }
+    // Engine.IO server ping packet.
     return textResponse("2");
   }
 
@@ -93,5 +108,78 @@ export async function handleSocketIoRequest(request: Request): Promise<Response>
       allow: "GET, POST, OPTIONS",
       "cache-control": "no-store",
     },
+  });
+}
+
+function backendOrigin(): string {
+  const configured =
+    (typeof process !== "undefined" &&
+      (process.env.BACKEND_ORIGIN || process.env.NEXT_PUBLIC_BACKEND_URL)) ||
+    "";
+  return String(configured || "http://localhost:4000").replace(/\/+$/, "");
+}
+
+/**
+ * Reverse-proxy Engine.IO/Socket.IO HTTP polling requests to the backend.
+ * WebSocket upgrades are handled by the backend/CDN when available; browser
+ * clients automatically fall back to the proxied polling transport.
+ */
+export async function proxySocketIoRequest(request: Request): Promise<Response> {
+  const incoming = new URL(request.url);
+  const target = new URL(`${backendOrigin()}${incoming.pathname}${incoming.search}`);
+  const headers = new Headers(request.headers);
+  for (const name of HOP_BY_HOP) headers.delete(name);
+  headers.set("x-forwarded-host", incoming.host);
+  headers.set("x-forwarded-proto", incoming.protocol.replace(":", ""));
+
+  let body: ArrayBuffer | undefined;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    body = await request.arrayBuffer();
+  }
+
+  let upstream: Response;
+  try {
+    upstream = await fetch(target.toString(), {
+      method: request.method,
+      headers,
+      body,
+      redirect: "manual",
+      cache: "no-store",
+    });
+  } catch {
+    return new Response(
+      JSON.stringify({ code: 0, message: "backend_unavailable", error: "backend_unavailable" }),
+      {
+        status: 502,
+        headers: {
+          "content-type": "application/json; charset=UTF-8",
+          "cache-control": "no-store",
+        },
+      },
+    );
+  }
+
+  const responseHeaders = new Headers();
+  upstream.headers.forEach((value, key) => {
+    const lower = key.toLowerCase();
+    if (HOP_BY_HOP.has(lower) || lower === "set-cookie") return;
+    responseHeaders.append(key, value);
+  });
+  const setCookies = typeof upstream.headers.getSetCookie === "function" ? upstream.headers.getSetCookie() : [];
+  if (setCookies.length > 0) {
+    for (const cookie of setCookies) responseHeaders.append("set-cookie", cookie);
+  } else {
+    const single = upstream.headers.get("set-cookie");
+    if (single) responseHeaders.append("set-cookie", single);
+  }
+  responseHeaders.set("cache-control", "no-store");
+  // Buffer the polling response so the Next.js Node adapter reliably flushes
+  // Engine.IO packets (and long-poll payloads) instead of holding a wrapped
+  // upstream stream open.
+  const payload = await upstream.arrayBuffer();
+  return new Response(payload, {
+    status: upstream.status,
+    statusText: upstream.statusText,
+    headers: responseHeaders,
   });
 }

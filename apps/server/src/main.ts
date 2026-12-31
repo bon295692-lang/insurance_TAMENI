@@ -11,6 +11,7 @@ import { AppModule } from "./app.module";
 import { AdminService } from "./admin/admin.service";
 import { PrismaService } from "./prisma/prisma.service";
 import { attachSocketGateway } from "./realtime/socket.gateway";
+import { SessionService } from "./session/session.service";
 
 async function bootstrap(): Promise<void> {
   const adapter = new FastifyAdapter({
@@ -68,7 +69,8 @@ async function bootstrap(): Promise<void> {
   attachSocketGateway(
     fastifyInstance.server,
     app.get(AdminService),
-    app.get(PrismaService)
+    app.get(PrismaService),
+    app.get(SessionService)
   );
 
   await app.listen({ port: env.API_PORT, host: "0.0.0.0" });

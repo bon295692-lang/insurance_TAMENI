@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { QuoteRequestInputSchema, type QuoteRequestInput } from "@insurance/contracts";
 import { Prisma, QuoteRequestStatus } from "@prisma/client";
@@ -22,7 +22,7 @@ export class QuoteController {
   ) {
     const visitorId = request.visitorSession?.visitorId;
     if (!visitorId) {
-      throw new Error("Visitor session was not attached by CsrfGuard");
+      throw new UnauthorizedException({ code: "SESSION_REQUIRED", message: "جلسة الزائر مطلوبة" });
     }
 
     const quoteRequest = await this.prisma.quoteRequest.create({

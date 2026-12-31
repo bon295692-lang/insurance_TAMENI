@@ -19,7 +19,6 @@ import {
   isCorsNotAllowedError,
   isGeoNotAllowedError,
   normalizeChatFlag,
-  type BreinitSuccess,
   type CaptchaResponse,
   type ChatEnabledResponse,
   type HealthResponse,

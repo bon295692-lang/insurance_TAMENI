@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
+import { BadRequestException, Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, Res, UseGuards } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import {
   AdminLeadUpdateSchema,
@@ -11,7 +11,6 @@ import {
   type AdminOfferCreateInput,
   type FeatureFlagUpdateInput
 } from "@insurance/contracts";
-import { BadRequestException } from "@nestjs/common";
 import { env } from "../config/env";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
 import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession, sha256 } from "./admin.auth.guard";
@@ -328,6 +327,9 @@ export class AdminController {
     @Body() body: { value?: unknown },
     @Req() request: AdminCookieRequest
   ) {
+    if (!body || !Object.prototype.hasOwnProperty.call(body, "value")) {
+      throw new BadRequestException({ code: "VALIDATION_ERROR", message: "value مطلوب" });
+    }
     return this.admins.setSiteSetting(key, body?.value, request.adminUser!.id);
   }
 
@@ -405,9 +407,14 @@ export class AdminController {
   @UseGuards(AdminAuthGuard, AdminCsrfGuard)
   @RequirePermission("settings:write")
   importTable(
-    @Body() body: { table?: string; csv?: string },
+    @Body() body: { table?: string; csv?: string; replaceAll?: boolean },
     @Req() request: AdminCookieRequest
   ) {
-    return this.admins.importTable(String(body?.table ?? ""), String(body?.csv ?? ""), request.adminUser!.id);
+    return this.admins.importTable(
+      String(body?.table ?? ""),
+      String(body?.csv ?? ""),
+      request.adminUser!.id,
+      body?.replaceAll === true
+    );
   }
 }

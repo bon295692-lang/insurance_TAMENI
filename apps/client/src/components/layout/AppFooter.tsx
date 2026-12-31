@@ -1,7 +1,6 @@
 "use client";
 
 import { useApp } from "@/components/providers/AppProvider";
-import { ROUTE_PATHS } from "@/lib/routes";
 
 export function AppFooter() {
   const { navigate, t } = useApp();

@@ -55,6 +55,21 @@ export function ArchivePage() {
   }, [load, submittedQuery]);
 
   useEffect(() => {
+    let timer: number | undefined;
+    const onSocketEvent = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== "admin:userArchived" && name !== "admin:userUnarchived" && name !== "user:statusUpdate") return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(submittedQuery), 600);
+    };
+    window.addEventListener("admin:socket:event", onSocketEvent);
+    return () => {
+      window.removeEventListener("admin:socket:event", onSocketEvent);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [load, submittedQuery]);
+
+  useEffect(() => {
     const close = (event: MouseEvent) => {
       const target = event.target as Element | null;
       if (!target?.closest?.("[data-archive-menu]")) setMenuId(null);

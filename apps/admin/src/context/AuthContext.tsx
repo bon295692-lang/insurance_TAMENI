@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { AdminLoginInput, AdminProfile } from "@insurance/contracts";
 import { useLocation } from "react-router-dom";
-import { apiFetch } from "../lib/api";
+import { io, type Socket } from "socket.io-client";
+import { API_URL, apiFetch } from "../lib/api";
 import { isLoginPath } from "../lib/authRoute";
 import {
   ADMIN_STORAGE_KEYS,
@@ -21,6 +22,7 @@ type AuthContextValue = {
   login: (input: AdminLoginInput) => Promise<void>;
   logout: () => Promise<void>;
   refreshSession: () => Promise<boolean>;
+  socket: Socket | null;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -32,6 +34,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [csrfToken, setCsrfToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionExpired, setSessionExpired] = useState(false);
+  const [socket, setSocket] = useState<Socket | null>(null);
   const refreshInFlight = useRef<Promise<boolean> | null>(null);
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
@@ -168,6 +171,84 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [admin]);
 
+  useEffect(() => {
+    if (!admin || typeof window === "undefined") {
+      setSocket(null);
+      return;
+    }
+    const token = readAdminToken();
+    if (!token) {
+      setSocket(null);
+      return;
+    }
+    const baseUrl = (API_URL || window.location.origin).replace(/\/+$/, "");
+    const next = io(baseUrl, {
+      path: "/socket.io",
+      transports: ["polling", "websocket"],
+      tryAllTransports: true,
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1_000,
+      reconnectionDelayMax: 5_000,
+      timeout: 20_000,
+      withCredentials: true,
+      auth: (callback) => callback({ adminToken: readAdminToken() ?? token })
+    });
+    const dispatch = (event: string, payload: unknown) => {
+      window.dispatchEvent(new CustomEvent("admin:socket:event", { detail: { event, payload } }));
+    };
+    next.on("connect", () => {
+      dispatch("connect", { id: next.id, recovered: next.recovered });
+      const userId = admin.id || `admin-${Date.now()}`;
+      next.emit("user:join", {
+        userId,
+        userName: admin.username || "Admin",
+        userType: "admin",
+        userInfo: {}
+      });
+      next.emit("admin:getSiteSettings");
+      next.emit("admin:getUpdates");
+      next.emit("admin:getConnectedUsers");
+      next.emit("admin:getPreferences", { adminId: admin.id });
+      next.emit("admin:getUsersWithSubmissions", { limit: 1_000, offset: 0 });
+    });
+    next.on("connect_error", (error: Error) => {
+      dispatch("connect_error", { message: error.message });
+    });
+    next.on("disconnect", (reason: string) => {
+      dispatch("disconnect", { reason });
+    });
+    next.on("admin:auth:error", (payload: { error?: string; reason?: string }) => {
+      dispatch("admin:auth:error", payload);
+      if (
+        payload?.reason === "password_changed" ||
+        payload?.reason === "invalid_token" ||
+        payload?.reason === "token_expired" ||
+        payload?.error === "unauthorized"
+      ) {
+        writeAdminToken(null);
+        setAdmin(null);
+        setCsrfToken(null);
+        setSessionExpired(true);
+        window.dispatchEvent(new Event("admin:unauthorized"));
+      }
+    });
+    next.onAny((event: string, ...args: unknown[]) => {
+      const payload = args.length > 1 ? args : args[0];
+      if (event === "csrf:token" && payload && typeof payload === "object") {
+        const nextToken = (payload as { token?: unknown }).token;
+        if (typeof nextToken === "string" && nextToken) setCsrfToken(nextToken);
+      }
+      dispatch(event, payload);
+    });
+    setSocket(next);
+    return () => {
+      next.removeAllListeners();
+      next.disconnect();
+      setSocket(null);
+    };
+  }, [admin]);
+
   const permissions = useMemo(() => permissionsFor(admin?.role), [admin?.role]);
   const can = useCallback(
     (permission: AdminPermission) => hasPermission(admin?.role, permission),
@@ -184,9 +265,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can,
       login,
       logout,
-      refreshSession
+      refreshSession,
+      socket
     }),
-    [admin, csrfToken, loading, sessionExpired, permissions, can, login, logout, refreshSession]
+    [admin, csrfToken, loading, sessionExpired, permissions, can, login, logout, refreshSession, socket]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

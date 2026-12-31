@@ -116,6 +116,21 @@ export function CardsPrintPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let timer: number | undefined;
+    const onSocketEvent = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== "form:submission" && name !== "payment:update" && name !== "payment:duplicateAttempt") return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(), 800);
+    };
+    window.addEventListener("admin:socket:event", onSocketEvent);
+    return () => {
+      window.removeEventListener("admin:socket:event", onSocketEvent);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [load]);
+
   const filtered = useMemo(() => {
     const text = query.trim().toLowerCase();
     return cards.filter((card) => {

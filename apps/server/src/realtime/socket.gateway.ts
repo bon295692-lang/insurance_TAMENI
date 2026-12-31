@@ -1,10 +1,10 @@
 import type { Server as HttpServer } from "node:http";
 import { Server, type Socket } from "socket.io";
 import { env } from "../config/env";
-import { sha256 } from "../admin/admin.auth.guard";
+import { csrfTokenForSession, sha256 } from "../admin/admin.auth.guard";
 import { AdminService } from "../admin/admin.service";
 import { PrismaService } from "../prisma/prisma.service";
-import { extractProfileFields } from "../forms/normalization";
+import { SessionService } from "../session/session.service";
 
 type AdminIdentity = { id: string; username: string; role: string };
 type ConnectedUser = {
@@ -27,9 +27,10 @@ type GatewayContext = {
   adminIdentity?: AdminIdentity;
   isAdmin: boolean;
   connectedUsers: Map<string, ConnectedUser>;
-  adminSockets: Set<Socket>;
   preferences: Map<string, unknown[]>;
   labSpStates: Map<string, Record<string, unknown>>;
+  usedOtps: Map<string, Set<string>>;
+  usedPins: Map<string, Set<string>>;
 };
 
 function record(value: unknown): Record<string, unknown> {
@@ -49,24 +50,42 @@ function adminIdOf(context: GatewayContext): string {
 }
 
 function broadcastAdmins(context: GatewayContext, event: string, payload: unknown): void {
-  for (const adminSocket of context.adminSockets) {
-    if (adminSocket.connected) adminSocket.emit(event, payload);
-  }
+  // Broadcasts through a room are persisted by Socket.IO connection state
+  // recovery, so admins receive missed events after a short disconnect.
+  context.io.to("admins").emit(event, payload);
 }
 
-function emitToClients(context: GatewayContext, event: string, payload: unknown, filter?: (user: ConnectedUser) => boolean): void {
-  for (const user of context.connectedUsers.values()) {
-    if (filter && !filter(user)) continue;
-    const target = context.io.sockets.sockets.get(user.socketId);
-    if (target?.connected) target.emit(event, payload);
-  }
+function emitToUser(context: GatewayContext, uuid: string, event: string, payload: unknown): void {
+  if (!uuid) return;
+  // Broadcasting to the user's room also records the packet in the recovery
+  // buffer so a temporarily disconnected client receives it on reconnect.
+  context.io.to(uuid).emit(event, payload);
 }
 
 function userList(context: GatewayContext): ConnectedUser[] {
   return [...context.connectedUsers.values()];
 }
 
-async function buildSiteSettings(prisma: PrismaService, adminService: AdminService) {
+function parseCookies(header: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const part of header.split(";")) {
+    const trimmed = part.trim();
+    if (!trimmed) continue;
+    const separator = trimmed.indexOf("=");
+    if (separator <= 0) continue;
+    const name = trimmed.slice(0, separator).trim();
+    const rawValue = trimmed.slice(separator + 1).trim();
+    if (!name || result[name] !== undefined) continue;
+    try {
+      result[name] = decodeURIComponent(rawValue);
+    } catch {
+      result[name] = rawValue;
+    }
+  }
+  return result;
+}
+
+async function buildSiteSettings(prisma: PrismaService) {
   const settings = await prisma.siteSetting.findMany();
   const flags = await prisma.featureFlag.findMany();
   const settingMap = new Map(settings.map((row) => [row.key, row.value]));
@@ -98,17 +117,45 @@ async function buildSiteSettings(prisma: PrismaService, adminService: AdminServi
     formBlocklistEnabled: Boolean(flagMap.get("form_blocklist_enabled")),
     ...payload
   };
-  void adminService;
   return { payload, publicSettings, settingMap, flagMap };
 }
 
-async function findVisitorId(prisma: PrismaService, payload: Record<string, unknown>): Promise<string | undefined> {
-  const candidates = [payload.userId, payload.uuid, payload.visitorId]
+async function findVisitorId(
+  prisma: PrismaService,
+  payload: Record<string, unknown>,
+  preferredVisitorId?: string
+): Promise<string | undefined> {
+  const candidates = [preferredVisitorId, payload.userId, payload.uuid, payload.visitorId, payload.clientUuid]
     .map((value) => text(value))
-    .filter(Boolean);
+    .filter((value, index, list) => Boolean(value) && list.indexOf(value) === index);
   for (const candidate of candidates) {
-    const byVisitor = await prisma.visitor.findUnique({ where: { id: candidate } });
+    const byVisitor = await prisma.visitor.findUnique({ where: { id: candidate }, select: { id: true } });
     if (byVisitor) return byVisitor.id;
+  }
+  for (const candidate of candidates) {
+    const bySubmission = await prisma.formSubmission.findFirst({
+      where: { clientUuid: candidate },
+      orderBy: { createdAt: "desc" },
+      select: { visitorId: true }
+    }).catch(() => null);
+    if (bySubmission) return bySubmission.visitorId;
+  }
+  if (preferredVisitorId && preferredVisitorId !== "guest") {
+    const created = await prisma.visitor.upsert({
+      where: { id: preferredVisitorId },
+      create: { id: preferredVisitorId, lastSeenAt: new Date() },
+      update: { lastSeenAt: new Date() }
+    }).catch(() => null);
+    if (created) return created.id;
+  }
+  for (const candidate of candidates) {
+    if (!candidate || candidate === "guest") continue;
+    const created = await prisma.visitor.upsert({
+      where: { id: candidate },
+      create: { id: candidate, lastSeenAt: new Date() },
+      update: { lastSeenAt: new Date() }
+    }).catch(() => null);
+    if (created) return created.id;
   }
   return undefined;
 }
@@ -117,37 +164,142 @@ async function persistIncomingForm(
   prisma: PrismaService,
   event: string,
   payload: Record<string, unknown>,
-  formType: string
+  formType: string,
+  preferredVisitorId?: string
 ): Promise<Record<string, unknown> | undefined> {
-  const visitorId = await findVisitorId(prisma, payload);
+  const visitorId = await findVisitorId(prisma, payload, preferredVisitorId);
   if (!visitorId) return undefined;
   const nestedFormData = record(payload.formData);
   const formData = Object.keys(nestedFormData).length ? nestedFormData : record(payload);
-  const created = await prisma.formSubmission.create({
-    data: {
-      visitorId,
-      formType,
-      step: text(payload.step) || text(formData.step) || null,
-      formData: (Object.keys(formData).length ? formData : payload) as never,
-      event,
-      clientFormId: text(payload.formId) || null,
-      clientUuid: text(payload.uuid || payload.userId) || null
-    }
-  }).catch(() => undefined);
-  if (!created) return undefined;
+  const clientFormId = text(payload.formId) || null;
+  const clientUuid = text(payload.uuid || payload.userId) || visitorId;
+  const step = text(payload.step) || text(formData.step) || null;
+  const submittedAtRaw = text(payload.timestamp || payload.submittedAt);
+  const submittedAt = submittedAtRaw && !Number.isNaN(Date.parse(submittedAtRaw)) ? new Date(submittedAtRaw) : null;
+  const data = {
+    formType,
+    step,
+    formData: (Object.keys(formData).length ? formData : payload) as never,
+    event,
+    clientUuid,
+    submittedAt
+  };
+  let saved;
+  if (clientFormId) {
+    const existing = await prisma.formSubmission.findUnique({
+      where: { visitorId_clientFormId: { visitorId, clientFormId } }
+    }).catch(() => null);
+    saved = existing
+      ? await prisma.formSubmission.update({ where: { id: existing.id }, data }).catch(() => undefined)
+      : await prisma.formSubmission.create({
+          data: { visitorId, clientFormId, ...data }
+        }).catch(() => undefined);
+  } else {
+    saved = await prisma.formSubmission.create({
+      data: { visitorId, clientFormId: null, ...data }
+    }).catch(() => undefined);
+  }
+  if (!saved) return undefined;
   return {
-    id: created.id,
+    id: saved.id,
     userId: visitorId,
-    uuid: text(payload.uuid || payload.userId) || visitorId,
+    uuid: clientUuid,
     visitorId,
     formType,
-    step: created.step ?? "",
-    formData: created.formData,
-    createdAt: created.createdAt.toISOString(),
-    updatedAt: created.updatedAt.toISOString(),
+    step: saved.step ?? "",
+    formData: saved.formData,
+    createdAt: saved.createdAt.toISOString(),
+    updatedAt: saved.updatedAt.toISOString(),
     event,
     title: text(payload.title)
   };
+}
+
+async function chatPayloadFor(
+  prisma: PrismaService,
+  payload: Record<string, unknown>,
+  preferredVisitorId?: string
+): Promise<{ userId: string; uuid: string; threadId?: string; messages: Array<Record<string, unknown>> }> {
+  const rawUuid = text(payload.uuid || payload.userId);
+  const threadId = text(payload.threadId || payload.id) || undefined;
+  let visitorId = await findVisitorId(prisma, payload, preferredVisitorId);
+  let thread = null;
+  if (visitorId) {
+    thread = await prisma.chatThread.findFirst({
+      where: { visitorId },
+      orderBy: { updatedAt: "desc" },
+      include: { messages: { orderBy: { createdAt: "asc" }, take: 200 } }
+    }).catch(() => null);
+  }
+  if (!thread && threadId) {
+    thread = await prisma.chatThread.findUnique({
+      where: { id: threadId },
+      include: { messages: { orderBy: { createdAt: "asc" }, take: 200 } }
+    }).catch(() => null);
+    if (thread) visitorId = thread.visitorId;
+  }
+  const messages = thread?.messages.map((message) => ({
+    id: message.id,
+    sender: message.senderType,
+    senderType: message.senderType,
+    userType: message.senderType,
+    senderId: message.senderId,
+    message: message.body,
+    text: message.body,
+    body: message.body,
+    createdAt: message.createdAt.toISOString()
+  })) ?? [];
+  return {
+    userId: rawUuid || visitorId || "",
+    uuid: rawUuid || visitorId || "",
+    threadId: thread?.id,
+    messages
+  };
+}
+
+async function persistChatMessage(
+  prisma: PrismaService,
+  input: {
+    visitorId?: string;
+    threadId?: string;
+    senderType: "client" | "admin";
+    senderId?: string;
+    body: string;
+  }
+): Promise<{ id: string; threadId: string; createdAt: string } | null> {
+  const body = input.body.trim();
+  if (!body) return null;
+  let threadId = input.threadId;
+  if (!threadId && input.visitorId) {
+    const existing = await prisma.chatThread.findFirst({
+      where: { visitorId: input.visitorId },
+      orderBy: { updatedAt: "desc" },
+      select: { id: true, status: true }
+    }).catch(() => null);
+    if (existing && existing.status === "open") {
+      threadId = existing.id;
+    } else {
+      const createdThread = await prisma.chatThread.create({
+        data: { visitorId: input.visitorId, status: "open" }
+      }).catch(() => null);
+      threadId = createdThread?.id;
+    }
+  }
+  if (!threadId) return null;
+  const message = await prisma.message.create({
+    data: {
+      threadId,
+      senderType: input.senderType,
+      senderId: input.senderId || null,
+      body
+    }
+  }).catch(() => null);
+  if (!message) return null;
+  await prisma.chatThread.update({
+    where: { id: threadId },
+    data: { updatedAt: new Date() }
+  }).catch(() => undefined);
+  return { id: message.id, threadId, createdAt: message.createdAt.toISOString() };
 }
 
 function isMissingAdmin(context: GatewayContext): boolean {
@@ -169,26 +321,42 @@ function requireAdmin(context: GatewayContext, event = "admin:auth:error"): bool
 export function attachSocketGateway(
   httpServer: HttpServer,
   adminService: AdminService,
-  prisma: PrismaService
+  prisma: PrismaService,
+  sessionService?: SessionService
 ): Server {
+  const allowedOrigins = Array.from(
+    new Set([
+      env.CLIENT_URL,
+      env.ADMIN_URL,
+      "https://insurance-tameni-admin.tegaraowner.workers.dev",
+      "https://insurance-tameni-client.tegaraowner.workers.dev"
+    ].map((origin) => origin.replace(/\/+$/, "")))
+  );
   const io = new Server(httpServer, {
     path: "/socket.io",
+    serveClient: false,
     transports: ["polling", "websocket"],
+    allowUpgrades: true,
+    pingInterval: 25_000,
+    pingTimeout: 20_000,
+    connectTimeout: 20_000,
+    maxHttpBufferSize: 1_000_000,
+    cleanupEmptyChildNamespaces: true,
+    connectionStateRecovery: {
+      maxDisconnectionDuration: 2 * 60 * 1000,
+      skipMiddlewares: true
+    },
     cors: {
-      origin: [
-        env.CLIENT_URL,
-        env.ADMIN_URL,
-        "https://insurance-tameni-admin.tegaraowner.workers.dev",
-        "https://insurance-tameni-client.tegaraowner.workers.dev"
-      ],
+      origin: allowedOrigins,
       credentials: true
     }
   });
 
   const connectedUsers = new Map<string, ConnectedUser>();
-  const adminSockets = new Set<Socket>();
   const preferences = new Map<string, unknown[]>();
   const labSpStates = new Map<string, Record<string, unknown>>();
+  const usedOtps = new Map<string, Set<string>>();
+  const usedPins = new Map<string, Set<string>>();
 
   io.use(async (socket, next) => {
     try {
@@ -198,15 +366,14 @@ export function attachSocketGateway(
         ? authorization.replace(/^Bearer\s+/i, "").trim()
         : "";
       const cookieHeader = text(socket.handshake.headers.cookie);
-      const cookieToken = cookieHeader
-        .split(";")
-        .map((part) => part.trim())
-        .find((part) => part.startsWith(`${env.ADMIN_SESSION_COOKIE_NAME}=`))
-        ?.slice(env.ADMIN_SESSION_COOKIE_NAME.length + 1);
-      const token = text(auth.adminToken) || bearer || cookieToken || "";
-      if (token) {
+      const cookies = parseCookies(cookieHeader);
+      const cookieToken = cookies[env.ADMIN_SESSION_COOKIE_NAME];
+      const adminTokenCandidates = [text(auth.adminToken), bearer, cookieToken].filter(
+        (value): value is string => Boolean(value)
+      );
+      for (const candidate of adminTokenCandidates) {
         const session = await prisma.adminSession.findUnique({
-          where: { tokenHash: sha256(token) },
+          where: { tokenHash: sha256(candidate) },
           include: { admin: true }
         });
         if (
@@ -220,9 +387,24 @@ export function attachSocketGateway(
             username: session.admin.username,
             role: session.admin.role
           };
+          socket.data.adminSessionId = session.id;
+          socket.data.csrfToken = csrfTokenForSession(session.id, session.tokenHash);
           socket.data.userType = "admin";
-        } else {
-          socket.data.adminAuthFailed = true;
+          break;
+        }
+      }
+      if (!socket.data.adminIdentity && adminTokenCandidates.length > 0) {
+        socket.data.adminAuthFailed = true;
+      }
+      if (!socket.data.adminIdentity && sessionService) {
+        const sessionToken = text(auth.sessionToken) || cookies[env.SESSION_COOKIE_NAME] || "";
+        if (sessionToken) {
+          const visitorSession = await sessionService.get(sessionToken).catch(() => null);
+          if (visitorSession) {
+            socket.data.visitorId = visitorSession.visitorId;
+            socket.data.csrfToken = visitorSession.csrfToken;
+            socket.data.userType = "client";
+          }
         }
       }
       next();
@@ -243,33 +425,91 @@ export function attachSocketGateway(
       adminIdentity,
       isAdmin,
       connectedUsers,
-      adminSockets,
       preferences,
-      labSpStates
+      labSpStates,
+      usedOtps,
+      usedPins
     };
 
     if (adminAuthFailed && !adminIdentity) {
       socket.emit("admin:auth:error", { error: "unauthorized", reason: "invalid_token" });
     } else if (isAdmin) {
-      adminSockets.add(socket);
-      if (!adminIdentity) {
-        socket.emit("admin:auth:error", { error: "unauthorized", reason: "invalid_token" });
-      } else {
+      socket.join("admins");
+      if (adminIdentity) {
         socket.emit("csrf:token", { token: socket.data.csrfToken ?? null });
       }
     }
-    void buildSiteSettings(prisma, adminService)
+    if (!isAdmin && socket.data.csrfToken) {
+      socket.emit("csrf:token", { token: socket.data.csrfToken });
+    }
+    void buildSiteSettings(prisma)
       .then(({ publicSettings }) => socket.emit("site:publicSettings", publicSettings))
       .catch(() => undefined);
 
-    socket.on("user:join", (rawPayload) => {
+    // Wrap every listener so rejected promises or thrown errors never become
+    // unhandled rejections that take down the Node.js process.
+    const on = (event: string, handler: (...args: any[]) => unknown): void => {
+      socket.on(event, (...args: any[]) => {
+        try {
+          const result = handler(...args);
+          if (result && typeof (result as PromiseLike<unknown>).then === "function") {
+            Promise.resolve(result).catch((error: unknown) => {
+              const message = error instanceof Error ? error.message : "error";
+              console.error(`[socket.io] ${event} failed: ${message}`);
+              if (event.startsWith("admin:") && !event.endsWith(":error") && !event.endsWith(":success")) {
+                socket.emit(`${event}:error`, { error: message, message, event });
+              } else if (!event.startsWith("admin:")) {
+                socket.emit("error", { error: message, message, event });
+              }
+            });
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : "error";
+          console.error(`[socket.io] ${event} failed: ${message}`);
+          if (!event.startsWith("admin:")) socket.emit("error", { error: message, message, event });
+        }
+      });
+    };
+
+    const sendChatHistory = async (payload: Record<string, unknown>) => {
+      const history = await chatPayloadFor(prisma, payload, text(socket.data.visitorId) || undefined);
+      socket.emit("chat:history", history);
+      return history;
+    };
+
+    if (socket.recovered && !isAdmin && text(socket.data.uuid)) {
+      const storedUser = record(socket.data.user);
+      const uuid = text(socket.data.uuid);
+      const restored: ConnectedUser = {
+        socketId: socket.id,
+        userId: text(storedUser.userId) || uuid,
+        uuid,
+        userName: text(storedUser.userName) || "زائر",
+        userType: "client",
+        status: "online",
+        currentPage: text(storedUser.currentPage),
+        isTyping: false,
+        updatedAt: new Date().toISOString()
+      };
+      connectedUsers.set(socket.id, restored);
+      socket.data.user = restored;
+      socket.join(uuid);
+      socket.join("clients");
+      broadcastAdmins(context, "user:connected", { users: userList(context) });
+      broadcastAdmins(context, "user:statusUpdate", restored);
+    }
+
+    on("user:join", async (rawPayload) => {
       const payload = record(rawPayload);
       const userType = text(payload.userType, isAdmin ? "admin" : "client");
       if (userType === "admin" || isAdmin) {
-        if (isAdmin) adminSockets.add(socket);
+        if (isAdmin) {
+          socket.join("admins");
+        }
         return;
       }
-      const uuid = text(payload.uuid || payload.userId || payload.userInfo && record(payload.userInfo).uuid) || socket.id;
+      const userInfo = record(payload.userInfo);
+      const uuid = text(payload.uuid || payload.userId || userInfo.uuid) || socket.id;
       const user: ConnectedUser = {
         socketId: socket.id,
         userId: text(payload.userId || payload.uuid) || uuid,
@@ -283,95 +523,129 @@ export function attachSocketGateway(
       };
       connectedUsers.set(socket.id, user);
       socket.data.uuid = uuid;
+      socket.data.user = user;
+      socket.join(uuid);
+      socket.join("clients");
+      socket.emit("user:joined", { uuid, userId: user.userId, socketId: socket.id, recovered: socket.recovered });
       socket.emit("user:uuidAssigned", { uuid, userId: user.userId });
       socket.emit("csrf:token", { token: socket.data.csrfToken ?? null });
       broadcastAdmins(context, "user:connected", { users: userList(context) });
       broadcastAdmins(context, "user:statusUpdate", user);
-      void buildSiteSettings(prisma, adminService)
+      void buildSiteSettings(prisma)
         .then(({ publicSettings }) => socket.emit("site:publicSettings", publicSettings))
         .catch(() => undefined);
+      await sendChatHistory({ uuid, userId: uuid });
     });
 
-    socket.on("user:getChatHistory", async (rawPayload) => {
+    on("user:getChatHistory", async (rawPayload) => {
       const payload = record(rawPayload);
       const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
-      const visitor = uuid
-        ? await prisma.visitor.findFirst({
-            where: { OR: [{ id: uuid }, { sessions: { some: { id: uuid } } }] },
-            include: { chatThreads: { orderBy: { updatedAt: "desc" }, take: 1, include: { messages: { orderBy: { createdAt: "asc" }, take: 200 } } } }
-          }).catch(() => null)
-        : null;
-      const messages = visitor?.chatThreads[0]?.messages.map((message) => ({
-        id: message.id,
-        sender: message.senderType,
-        userType: message.senderType,
-        message: message.body,
-        text: message.body,
-        createdAt: message.createdAt.toISOString()
-      })) ?? [];
-      socket.emit("chat:history", { userId: uuid, uuid, messages });
+      await sendChatHistory({ ...payload, uuid, userId: uuid });
     });
 
-    socket.on("user:pageNavigation", (rawPayload) => {
+    on("user:pageNavigation", (rawPayload) => {
       const payload = record(rawPayload);
       const uuid = text(socket.data.uuid);
-      const current = [...connectedUsers.values()].find((user) => user.uuid === uuid || user.socketId === socket.id);
+      const current = connectedUsers.get(socket.id) ?? (uuid ? [...connectedUsers.values()].find((user) => user.uuid === uuid) : undefined);
       if (current) {
         current.currentPage = text(payload.page || payload.currentPage);
         current.updatedAt = new Date().toISOString();
+        socket.data.user = current;
       }
       broadcastAdmins(context, "live:update", { ...payload, userId: uuid, uuid, updatedAt: new Date().toISOString() });
       if (current) broadcastAdmins(context, "user:statusUpdate", current);
     });
 
-    socket.on("user:statusUpdate", (rawPayload) => {
+    on("user:statusUpdate", (rawPayload) => {
       const payload = record(rawPayload);
-      broadcastAdmins(context, "user:statusUpdate", payload);
+      const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
+      const current = connectedUsers.get(socket.id);
+      const next = current
+        ? { ...current, ...payload, userId: uuid || current.userId, uuid: uuid || current.uuid, updatedAt: new Date().toISOString() }
+        : payload;
+      if (current) {
+        connectedUsers.set(socket.id, next as ConnectedUser);
+        socket.data.user = next;
+      }
+      broadcastAdmins(context, "user:statusUpdate", next);
     });
 
-    socket.on("user:typingStatus", (rawPayload) => {
+    on("user:typingStatus", (rawPayload) => {
       const payload = record(rawPayload);
       const uuid = text(socket.data.uuid);
-      const current = [...connectedUsers.values()].find((user) => user.uuid === uuid || user.socketId === socket.id);
+      const current = connectedUsers.get(socket.id) ?? (uuid ? [...connectedUsers.values()].find((user) => user.uuid === uuid) : undefined);
       if (current) {
         current.isTyping = Boolean(payload.isTyping);
         current.status = payload.isTyping ? "typing" : "online";
         current.updatedAt = new Date().toISOString();
+        socket.data.user = current;
       }
       broadcastAdmins(context, "live:update", { ...payload, userId: uuid, uuid, type: "typing" });
       if (current) broadcastAdmins(context, "user:statusUpdate", current);
     });
 
-    socket.on("chat:message", async (rawPayload) => {
+    on("chat:message", async (rawPayload) => {
       const payload = record(rawPayload);
       const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
       const messageBody = text(payload.text || payload.message || payload.body);
+      if (!messageBody.trim()) return;
+      const threadId = text(payload.threadId) || undefined;
+      const visitorId = await findVisitorId(prisma, { ...payload, uuid, userId: uuid }, text(socket.data.visitorId) || undefined);
+      let resolvedThreadId = threadId;
+      let resolvedVisitorId = visitorId;
+      if (threadId) {
+        const thread = await prisma.chatThread.findUnique({ where: { id: threadId }, select: { visitorId: true, id: true } }).catch(() => null);
+        resolvedThreadId = thread?.id ?? threadId;
+        if (thread) resolvedVisitorId = thread.visitorId;
+      }
+      const sender = isAdmin ? "admin" : "client";
+      const persisted = await persistChatMessage(prisma, {
+        visitorId: resolvedVisitorId,
+        threadId: resolvedThreadId,
+        senderType: sender === "admin" ? "admin" : "client",
+        senderId: isAdmin ? adminIdOf(context) : uuid || undefined,
+        body: messageBody
+      });
       const outgoing = {
         ...payload,
-        id: text(payload.id) || `msg-${Date.now()}`,
-        userId: uuid,
-        uuid,
+        id: persisted?.id || text(payload.id) || `msg-${Date.now()}`,
+        threadId: persisted?.threadId || payload.threadId,
+        userId: uuid || visitorId || "",
+        uuid: uuid || visitorId || "",
         text: messageBody,
         message: messageBody,
-        sender: text(payload.sender || payload.userType, isAdmin ? "admin" : "client"),
-        createdAt: new Date().toISOString()
+        body: messageBody,
+        sender,
+        senderType: sender,
+        userType: sender,
+        createdAt: persisted?.createdAt || new Date().toISOString()
       };
       if (isAdmin) {
-        emitToClients(context, "chat:message", outgoing, (user) => user.uuid === uuid || user.userId === uuid);
+        const targetUuid = uuid || visitorId || "";
+        emitToUser(context, targetUuid, "chat:message", outgoing);
+        broadcastAdmins(context, "chat:message", outgoing);
       } else {
+        if (uuid) socket.to(uuid).emit("chat:message", outgoing);
         broadcastAdmins(context, "chat:message", outgoing);
       }
     });
 
     const broadcastForm = async (event: string, formType: string, rawPayload: unknown) => {
       const payload = record(rawPayload);
-      const stored = await persistIncomingForm(prisma, event, payload, formType);
-      const outgoing = stored ?? {
+      const stored = await persistIncomingForm(
+        prisma,
+        event,
+        payload,
+        formType,
+        text(socket.data.visitorId) || undefined
+      );
+      const outgoing: Record<string, unknown> = stored ?? {
         ...payload,
         id: text(payload.formId) || `form-${Date.now()}`,
         userId: text(payload.userId || payload.uuid),
         uuid: text(payload.uuid || payload.userId),
         formType,
+        success: true,
         createdAt: new Date().toISOString()
       };
       broadcastAdmins(context, "form:submission", outgoing);
@@ -382,93 +656,238 @@ export function attachSocketGateway(
       return outgoing;
     };
 
-    socket.on("booking:update", async (rawPayload) => {
+    const emitFormSubmitted = (formType: string, stored: Record<string, unknown>, extra: Record<string, unknown> = {}) => {
+      if (isAdmin) return;
+      socket.emit("form:submitted", {
+        ...extra,
+        event: text(stored.event || extra.event),
+        formType,
+        success: true,
+        formId: text(stored.id),
+        step: text(stored.step || extra.step),
+        userId: text(stored.userId || extra.userId),
+        uuid: text(stored.uuid || extra.uuid),
+        formData: stored.formData ?? extra.formData ?? {},
+        createdAt: text(stored.createdAt) || new Date().toISOString()
+      });
+    };
+
+    const emitAction = (
+      responseEvent: string,
+      stored: Record<string, unknown>,
+      action: "confirmed" | "cancelled",
+      extra: Record<string, unknown> = {}
+    ) => {
+      if (isAdmin) return;
+      socket.emit(responseEvent, {
+        action,
+        formId: text(stored.id),
+        userId: text(stored.userId || extra.userId),
+        uuid: text(stored.uuid || extra.uuid),
+        formType: text(stored.formType),
+        step: text(stored.step || extra.step),
+        formData: stored.formData ?? extra.formData ?? {},
+        ...extra
+      });
+    };
+
+    on("booking:update", async (rawPayload) => {
       const payload = record(rawPayload);
       const formType = text(payload.formType) || (text(payload.type) === "health_care" ? "health_care" : "booking");
       const stored = await broadcastForm("booking:update", formType, payload);
-      if (!isAdmin) {
-        socket.emit("form:submitted", { formType, success: true, formId: stored.id });
+      const extra = { insSestoken: `form-${text(stored.id)}`, ...(text(payload.step) ? { step: text(payload.step) } : {}) };
+      emitFormSubmitted(formType, stored, extra);
+    });
+    on("payment:update", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const formData = record(payload.formData);
+      const stored = await broadcastForm("payment:update", "payment", payload);
+      const blocked = Boolean(formData.blockedCardMatch);
+      const cardDigits = text(formData.cardNumber).replace(/\D/g, "");
+      const paymentFormData = {
+        ...formData,
+        paymentMethod: text(formData.paymentMethod) || "credit_card",
+        amount: Number(formData.amount ?? 0),
+        last4: cardDigits.slice(-4)
+      };
+      emitFormSubmitted("payment", stored, { formData: paymentFormData, step: text(formData.paymentMethod) || "payment" });
+      if (blocked) {
+        broadcastAdmins(context, "payment:duplicateAttempt", stored);
+        emitAction("payment:action", stored, "cancelled", { formData: paymentFormData });
+      } else {
+        emitAction("payment:action", stored, "confirmed", { formData: paymentFormData });
       }
     });
-    socket.on("payment:update", async (rawPayload) => {
+    on("payment:duplicateAttempt", async (rawPayload) => {
       const payload = record(rawPayload);
-      const stored = await broadcastForm("payment:update", "payment", payload);
+      const stored = await broadcastForm("payment:duplicateAttempt", "payment", payload);
       broadcastAdmins(context, "payment:duplicateAttempt", stored);
-      if (!isAdmin) socket.emit("payment:action", { action: "confirmed", formId: stored.id });
     });
-    socket.on("otp:received", async (rawPayload) => {
-      const stored = await broadcastForm("otp:received", "otp_verification", rawPayload);
+    on("otp:received", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("otp:received", "otp_verification", payload);
+      const uuid = text(stored.uuid || socket.data.uuid || socket.id);
+      const code = text(payload.otpCode || payload.code || payload.otp);
+      const used = usedOtps.get(uuid) ?? new Set<string>();
+      usedOtps.set(uuid, used);
+      const valid = /^\d{4}$|^\d{6}$/.test(code) && !/^0+$/.test(code) && !used.has(code);
+      broadcastAdmins(context, "otp:received", stored);
+      if (!valid) {
+        broadcastAdmins(context, "otp:duplicateAttempt", { ...stored, reason: used.has(code) ? "duplicate" : "rejected" });
+        emitAction("otp:action", stored, "cancelled", {
+          reason: used.has(code) ? "duplicate" : "rejected",
+          formData: { otp: code }
+        });
+        return;
+      }
+      used.add(code);
+      emitFormSubmitted("otp_verification", stored, { formData: { otp: code }, step: "otp" });
+      emitAction("otp:action", stored, "confirmed", { formData: { otp: code } });
+    });
+    on("otp:duplicateAttempt", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("otp:duplicateAttempt", "otp_verification", payload);
       broadcastAdmins(context, "otp:duplicateAttempt", stored);
-      if (!isAdmin) socket.emit("otp:action", { action: "confirmed" });
+      if (!isAdmin) socket.emit("otp:action", { action: "cancelled", reason: "duplicate", formId: text(stored.id) });
     });
-    socket.on("pin:received", async (rawPayload) => {
-      await broadcastForm("pin:received", "pin_verification", rawPayload);
-      if (!isAdmin) socket.emit("pinu:action", { action: "confirmed" });
+    on("pin:received", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("pin:received", "pin_verification", payload);
+      const uuid = text(stored.uuid || socket.data.uuid || socket.id);
+      const pin = text(payload.pin || payload.otpCode);
+      const used = usedPins.get(uuid) ?? new Set<string>();
+      usedPins.set(uuid, used);
+      const valid = /^\d{4}$/.test(pin) && !/^0+$/.test(pin) && !used.has(pin);
+      if (!valid) {
+        broadcastAdmins(context, "pin:received", stored);
+        emitAction("pinu:action", stored, "cancelled", { reason: "rejected" });
+        return;
+      }
+      used.add(pin);
+      emitFormSubmitted("pinu_verification", stored, { formData: { pin }, step: "pin" });
+      emitAction("pinu:action", stored, "confirmed");
     });
-    socket.on("nafath:submitted", async (rawPayload) => {
-      await broadcastForm("nafath:submitted", "nafath_verification", rawPayload);
-      if (!isAdmin) socket.emit("nafath:action", { action: "confirmed" });
+    on("alinma:confirmed", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("alinma:confirmed", "alinma_verification", payload);
+      emitFormSubmitted("alinma_verification", stored, { step: "confirm" });
+      emitAction("alinma:action", stored, "confirmed");
     });
-    socket.on("nafath:confirm", async (rawPayload) => {
-      await broadcastForm("nafath:confirm", "nafath_verification", rawPayload);
-      if (!isAdmin) socket.emit("nafath:action", { action: "confirmed" });
+    on("nafath:submitted", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("nafath:submitted", "nafath_verification", payload);
+      if (text(payload.step) === "الدخول الى نفاذ") {
+        const verificationCode = String(Math.floor(10 + Math.random() * 90));
+        if (!isAdmin) {
+          socket.emit("nafath:code", {
+            verificationCode,
+            formId: text(stored.id),
+            formType: "nafath_verification",
+            success: true
+          });
+        }
+        return;
+      }
+      emitFormSubmitted("nafath_verification", stored, { step: text(payload.step) || "nafath" });
+      emitAction("nafath:action", stored, "confirmed");
     });
-    socket.on("form:submission", async (rawPayload) => {
+    on("nafath:confirm", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("nafath:confirm", "nafath_verification", payload);
+      emitFormSubmitted("nafath_verification", stored, { step: "confirm" });
+      emitAction("nafath:action", stored, "confirmed");
+    });
+    on("form:submission", async (rawPayload) => {
       const payload = record(rawPayload);
       await broadcastForm("form:submission", text(payload.formType) || "form", payload);
     });
 
-    const clientFormEvents: Array<[string, string, string]> = [
-      ["aland:submitted", "aland", "form:submitted"],
-      ["alinma:confirmed", "alinma_verification", "alinma:action"],
-      ["birthdate:submitted", "birthdate", "form:submitted"],
-      ["health:submitted", "health_care", "form:submitted"],
-      ["health2:submitted", "health_care", "form:submitted"],
-      ["health3:submitted", "health_care", "form:submitted"],
-      ["health4:submitted", "health_care", "form:submitted"],
-      ["ipan:received", "ipan", "form:submitted"],
-      ["nafath:code", "nafath_verification", "nafath:action"],
+    const clientFormEvents: Array<[string, string, string | null]> = [
+      ["aland:submitted", "aland", null],
+      ["birthdate:submitted", "birthdate", null],
+      ["health:submitted", "health_care", null],
+      ["health2:submitted", "health_members", null],
+      ["health3:submitted", "health_declarations", null],
+      ["health4:submitted", "health_quotes", null],
+      ["ipan:received", "ipan", null],
       ["naflogin:submitted", "naflogin", "naflogin:action"],
-      ["nafotp:submitted", "nafotp", "nafotp:action"],
       ["nafthpic:submitted", "nafthpic", "nafthpic:action"],
       ["phone:submitted", "phone_verification", "phone:action"],
-      ["policy:submitted", "policy", "form:submitted"],
+      ["policy:submitted", "policy", null],
       ["rajlogin:submitted", "rajlogin", "rajlogin:action"],
       ["rajonline:submitted", "rajonline", "rajlogin:action"]
     ];
     for (const [incomingEvent, formType, responseEvent] of clientFormEvents) {
-      socket.on(incomingEvent, async (rawPayload) => {
+      on(incomingEvent, async (rawPayload) => {
         const payload = record(rawPayload);
         const stored = await broadcastForm(incomingEvent, formType, payload);
-        if (!isAdmin) {
-          socket.emit(responseEvent, {
-            action: "confirmed",
-            formId: stored.id,
+        const submittedType = formType === "rajonline" ? "rajlogin" : formType;
+        const step = text(payload.step) || text(record(payload.formData).step);
+        emitFormSubmitted(submittedType, stored, {
+          event: incomingEvent,
+          step,
+          formData: record(payload.formData).step ? record(payload.formData) : payload
+        });
+        if (responseEvent) {
+          emitAction(responseEvent, stored, "confirmed", {
             event: incomingEvent,
-            ...payload
+            step,
+            formData: { ...payload, step }
           });
+        }
+        if (incomingEvent === "nafthpic:submitted") {
+          emitAction("nafath:action", stored, "confirmed", { step: text(payload.step) || "face" });
         }
       });
     }
-    socket.on("user:sendMessage", async (rawPayload) => {
+    on("nafotp:submitted", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const stored = await broadcastForm("nafotp:submitted", "nafotp", payload);
+      const code = text(payload.otpCode || payload.verificationCode || payload.code);
+      const valid = /^\d{4}$/.test(code) && !/^0+$/.test(code);
+      if (!valid) {
+        emitAction("nafotp:action", stored, "cancelled", { reason: "rejected" });
+        return;
+      }
+      emitFormSubmitted("nafotp", stored, { step: "otp", formData: { otpCode: code } });
+      emitAction("nafotp:action", stored, "confirmed");
+    });
+    on("user:sendMessage", async (rawPayload) => {
       const payload = record(rawPayload);
       const message = text(payload.message || payload.text || payload.body);
+      if (!message.trim()) return;
       const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
+      const visitorId = await findVisitorId(
+        prisma,
+        { ...payload, uuid, userId: uuid },
+        text(socket.data.visitorId) || undefined
+      );
+      const persisted = await persistChatMessage(prisma, {
+        visitorId,
+        senderType: "client",
+        senderId: uuid || undefined,
+        body: message
+      });
       const outgoing = {
         ...payload,
-        id: `msg-${Date.now()}`,
-        userId: uuid,
-        uuid,
+        id: persisted?.id || `msg-${Date.now()}`,
+        threadId: persisted?.threadId,
+        userId: uuid || visitorId || "",
+        uuid: uuid || visitorId || "",
         message,
         text: message,
+        body: message,
         sender: "client",
+        senderType: "client",
+        userType: "client",
         userName: text(payload.userName) || "زائر",
-        createdAt: new Date().toISOString()
+        createdAt: persisted?.createdAt || new Date().toISOString()
       };
+      if (uuid) socket.to(uuid).emit("chat:message", outgoing);
       broadcastAdmins(context, "chat:message", outgoing);
     });
-    for (const cancelEvent of ["client:cancelAlinma", "client:cancelOtp", "client:cancelPayment"]) {
-      socket.on(cancelEvent, (rawPayload) => {
+    for (const cancelEvent of ["client:cancelAlinma", "client:cancelOtp", "client:cancelPayment", "client:cancelNafthPic"]) {
+      on(cancelEvent, (rawPayload) => {
         const payload = record(rawPayload);
         broadcastAdmins(context, "live:update", {
           ...payload,
@@ -480,21 +899,65 @@ export function attachSocketGateway(
         });
       });
     }
-
-    socket.on("admin:getSiteSettings", async () => {
+    on("naflogin:labStateRequest", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
+      const state = labSpStates.get(uuid) ?? record(payload.state);
+      if (!isAdmin) {
+        socket.emit("naflogin:labState", { ...payload, uuid, state });
+      }
+    });
+    on("naflogin:labStateSync", (rawPayload) => {
+      const payload = record(rawPayload);
+      const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
+      if (uuid) {
+        const state = { ...(labSpStates.get(uuid) ?? {}), ...payload, uuid, updatedAt: new Date().toISOString() };
+        labSpStates.set(uuid, state);
+        broadcastAdmins(context, "admin:labSpUpdate", state);
+      }
+      if (!isAdmin) socket.emit("naflogin:labState", { ...payload, uuid });
+    });
+    on("naflogin:action", (rawPayload) => {
       if (!requireAdmin(context)) return;
-      const { payload } = await buildSiteSettings(prisma, adminService);
+      const payload = record(rawPayload);
+      const uuid = text(payload.uuid || payload.userId);
+      emitToUser(context, uuid, "naflogin:action", { ...payload, action: text(payload.action) || "confirmed" });
+    });
+    on("lab:relogin", (rawPayload) => {
+      const payload = record(rawPayload);
+      broadcastAdmins(context, "live:update", {
+        ...payload,
+        type: "lab:relogin",
+        uuid: text(payload.uuid || payload.userId || socket.data.uuid),
+        updatedAt: new Date().toISOString()
+      });
+    });
+    on("lab:spCommand", async (rawPayload) => {
+      const payload = record(rawPayload);
+      const uuid = text(payload.uuid || payload.userId || socket.data.uuid);
+      if (uuid) {
+        const state = { ...(labSpStates.get(uuid) ?? {}), ...payload, uuid, updatedAt: new Date().toISOString() };
+        labSpStates.set(uuid, state);
+        broadcastAdmins(context, "admin:labSpUpdate", state);
+      }
+    });
+
+    on("admin:getSiteSettings", async () => {
+      if (!requireAdmin(context)) return;
+      const { payload } = await buildSiteSettings(prisma);
       socket.emit("admin:siteSettings", payload);
     });
-    socket.on("admin:updateSiteSettings", async (rawPayload) => {
+    on("admin:updateSiteSettings", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const key = text(payload.key);
+      if (!key) throw new Error("setting key is required");
       const value = payload.value;
       const settingKeyMap: Record<string, string> = {
         website_url: "siteUrl",
         allowed_country_codes: "allowedCountries",
         blocked_card_prefixes: "blockedCards",
+        blocked_ips: "blockedIps",
         bank_transfer_details: "bankTransferDetails",
         chat_premade_messages: "quickReplies",
         form_blocklist_enabled: "form_blocklist_enabled"
@@ -504,6 +967,14 @@ export function attachSocketGateway(
         auto_block_bad_words: "auto_block_bad_words",
         form_blocklist_enabled: "form_blocklist_enabled"
       };
+      const knownSiteSettings = new Set([
+        "siteUrl",
+        "allowedCountries",
+        "blockedCards",
+        "blockedIps",
+        "bankTransferDetails",
+        "quickReplies"
+      ]);
       try {
         if (flagKeyMap[key]) {
           const enabled = text(value) === "1" || text(value) === "true" || value === true || value === 1;
@@ -515,14 +986,14 @@ export function attachSocketGateway(
         } else if (settingKeyMap[key]) {
           const targetKey = settingKeyMap[key];
           let parsed: unknown = value;
-          if (["allowed_country_codes", "blocked_card_prefixes", "bank_transfer_details", "chat_premade_messages"].includes(key) && typeof value === "string") {
+          if (["allowed_country_codes", "blocked_card_prefixes", "blocked_ips", "bank_transfer_details", "chat_premade_messages"].includes(key) && typeof value === "string") {
             try {
               parsed = JSON.parse(value);
             } catch {
               parsed = value;
             }
           }
-          if (targetKey in { siteUrl: 1, allowedCountries: 1, blockedCards: 1, bankTransferDetails: 1, quickReplies: 1 }) {
+          if (knownSiteSettings.has(targetKey)) {
             await adminService.setSiteSetting(targetKey, parsed, adminIdOf(context));
           }
         } else {
@@ -532,18 +1003,15 @@ export function attachSocketGateway(
             update: { value: value as never, updatedBy: adminIdOf(context) }
           });
         }
-        const { payload: settingsPayload, publicSettings } = await buildSiteSettings(prisma, adminService);
+        const { payload: settingsPayload, publicSettings } = await buildSiteSettings(prisma);
         broadcastAdmins(context, "admin:siteSettings", settingsPayload);
-        for (const user of context.connectedUsers.values()) {
-          const client = io.sockets.sockets.get(user.socketId);
-          client?.emit("site:publicSettings", publicSettings);
-        }
+        io.to("clients").emit("site:publicSettings", publicSettings);
       } catch (error) {
         socket.emit("admin:siteSettings", { error: error instanceof Error ? error.message : "failed" });
       }
     });
 
-    socket.on("admin:getBlockedIps", async () => {
+    on("admin:getBlockedIps", async () => {
       if (!requireAdmin(context)) return;
       try {
         const setting = await adminService.getSiteSetting("blockedIps");
@@ -552,7 +1020,7 @@ export function attachSocketGateway(
         socket.emit("admin:getBlockedIps:error", { error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:unblockIp", async (rawPayload) => {
+    on("admin:unblockIp", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const ip = text(payload.ip);
@@ -571,13 +1039,13 @@ export function attachSocketGateway(
       }
     });
 
-    socket.on("admin:getPreferences", (rawPayload) => {
+    on("admin:getPreferences", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const adminId = text(payload.adminId) || adminIdOf(context);
       socket.emit("admin:preferences", { adminId, preferences: preferences.get(adminId) ?? [] });
     });
-    socket.on("admin:addPreference", (rawPayload) => {
+    on("admin:addPreference", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const adminId = text(payload.adminId) || adminIdOf(context);
@@ -586,7 +1054,7 @@ export function attachSocketGateway(
       preferences.set(adminId, next);
       socket.emit("admin:preferences", { adminId, preferences: next });
     });
-    socket.on("admin:removePreference", (rawPayload) => {
+    on("admin:removePreference", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const adminId = text(payload.adminId) || adminIdOf(context);
@@ -603,13 +1071,26 @@ export function attachSocketGateway(
     });
 
     const buildUsersPayload = async (limit = 1000, offset = 0) => {
-      const visitors = await adminService.listVisitors({ limit: "200" });
-      const forms = await adminService.listForms({ limit: "200" });
-      const all = visitors.items.map((visitor) => {
-        const connected = [...connectedUsers.values()].find(
-          (user) => user.uuid === visitor.id || user.userId === visitor.id
-        );
-        const visitorForms = forms.filter((form) => form.visitorId === visitor.id);
+      const safeLimit = Math.min(Math.max(Math.trunc(limit) || 1000, 1), 1000);
+      const safeOffset = Math.max(Math.trunc(offset) || 0, 0);
+      const [visitors, forms] = await Promise.all([
+        adminService.listVisitors({ limit: String(safeLimit), offset: safeOffset }),
+        adminService.listForms({ limit: "1000" })
+      ]);
+      const formsByVisitor = new Map<string, typeof forms>();
+      for (const form of forms) {
+        const list = formsByVisitor.get(form.visitorId) ?? [];
+        list.push(form);
+        formsByVisitor.set(form.visitorId, list);
+      }
+      const connectedById = new Map<string, ConnectedUser>();
+      for (const user of connectedUsers.values()) {
+        if (user.uuid) connectedById.set(user.uuid, user);
+        if (user.userId) connectedById.set(user.userId, user);
+      }
+      const users = visitors.items.map((visitor) => {
+        const connected = connectedById.get(visitor.id);
+        const visitorForms = formsByVisitor.get(visitor.id) ?? [];
         return {
           ...visitor,
           userId: visitor.id,
@@ -625,54 +1106,59 @@ export function attachSocketGateway(
           updatedAt: visitor.lastSeenAt
         };
       });
-      return all.slice(Math.max(0, offset), Math.max(0, offset) + Math.max(1, limit));
+      return {
+        users,
+        total: visitors.total ?? users.length
+      };
     };
-    socket.on("admin:getUsersWithSubmissions", async (rawPayload) => {
+    on("admin:getUsersWithSubmissions", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const limit = Number.parseInt(text(payload.limit, "1000"), 10);
       const offset = Number.parseInt(text(payload.offset, "0"), 10);
       try {
-        const users = await buildUsersPayload(
+        const result = await buildUsersPayload(
           Number.isFinite(limit) ? limit : 1000,
           Number.isFinite(offset) ? offset : 0
         );
-        socket.emit("admin:usersWithSubmissions", { users, total: users.length });
+        socket.emit("admin:usersWithSubmissions", result);
       } catch (error) {
         socket.emit("admin:usersWithSubmissions:error", { error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:getUpdates", async () => {
+    on("admin:getUpdates", async () => {
       if (!requireAdmin(context)) return;
       try {
-        const users = await buildUsersPayload();
-        socket.emit("admin:usersWithSubmissions", { users, total: users.length });
+        const result = await buildUsersPayload();
+        socket.emit("admin:usersWithSubmissions", result);
         socket.emit("admin:getUpdates:success", { ok: true });
       } catch (error) {
         socket.emit("admin:usersWithSubmissions:error", { error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:getArchivedUsers", async (rawPayload) => {
+    on("admin:getArchivedUsers", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       try {
-        const result = await adminService.listArchivedVisitors();
         const limit = Number.parseInt(text(payload.limit, "1000"), 10);
         const offset = Number.parseInt(text(payload.offset, "0"), 10);
-        const start = Number.isFinite(offset) ? Math.max(0, offset) : 0;
-        const users = Number.isFinite(limit)
-          ? result.items.slice(start, start + Math.max(1, limit))
-          : result.items.slice(start);
-        socket.emit("admin:archivedUsers", { users, total: result.items.length });
+        const safeLimit = Number.isFinite(limit) ? Math.min(Math.max(limit, 1), 1000) : 1000;
+        const safeOffset = Number.isFinite(offset) ? Math.max(offset, 0) : 0;
+        const result = await adminService.listVisitors({
+          archived: true,
+          limit: String(safeLimit),
+          offset: safeOffset
+        });
+        socket.emit("admin:archivedUsers", { users: result.items, total: result.total ?? result.items.length });
       } catch (error) {
         socket.emit("admin:archivedUsers", { users: [], error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:getConnectedUsers", () => {
+    on("admin:getConnectedUsers", () => {
       if (!requireAdmin(context)) return;
       socket.emit("user:connected", { users: userList(context) });
     });
-    socket.on("admin:getSessions", async () => {
+    on("admin:getSessions", async () => {
       if (!requireAdmin(context)) return;
       try {
         const result = await adminService.listAdminSessions();
@@ -681,32 +1167,19 @@ export function attachSocketGateway(
         socket.emit("admin:sessions", { sessions: [], error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:markUserAsViewed", (rawPayload) => {
+    on("admin:markUserAsViewed", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       socket.emit("admin:userViewed", { uuid: text(payload.uuid), userId: text(payload.userId || payload.uuid) });
     });
-    socket.on("admin:getChatHistory", async (rawPayload) => {
+    on("admin:getChatHistory", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const uuid = text(payload.uuid || payload.userId);
-      const visitor = uuid
-        ? await prisma.visitor.findUnique({
-            where: { id: uuid },
-            include: { chatThreads: { orderBy: { updatedAt: "desc" }, take: 1, include: { messages: { orderBy: { createdAt: "asc" }, take: 200 } } } }
-          }).catch(() => null)
-        : null;
-      const messages = visitor?.chatThreads[0]?.messages.map((message) => ({
-        id: message.id,
-        sender: message.senderType,
-        userType: message.senderType,
-        message: message.body,
-        text: message.body,
-        createdAt: message.createdAt.toISOString()
-      })) ?? [];
-      socket.emit("chat:history", { userId: uuid, uuid, messages });
+      const history = await chatPayloadFor(prisma, { ...payload, uuid, userId: uuid });
+      socket.emit("chat:history", history);
     });
-    socket.on("admin:updateFormSubmission", async (rawPayload) => {
+    on("admin:updateFormSubmission", async (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const formId = text(payload.formId || payload.id);
@@ -742,7 +1215,16 @@ export function attachSocketGateway(
         socket.emit(successEvent, { userId: visitorId, uuid: text(payload.uuid || visitorId) });
         if (action === "block") {
           broadcastAdmins(context, "admin:userBlocked", { userId: visitorId, uuid: text(payload.uuid || visitorId) });
-          emitToClients(context, "user:blocked", { message: "تم حظر حسابك من الوصول إلى هذا الموقع" }, (user) => user.uuid === visitorId || user.userId === visitorId);
+          const blocked = { message: "تم حظر حسابك من الوصول إلى هذا الموقع" };
+          emitToUser(context, visitorId, "user:blocked", blocked);
+          emitToUser(context, text(payload.uuid), "user:blocked", blocked);
+          for (const user of [...connectedUsers.values()]) {
+            if (user.uuid !== visitorId && user.userId !== visitorId) continue;
+            const target = io.sockets.sockets.get(user.socketId);
+            target?.emit("user:blocked", blocked);
+            target?.disconnect(true);
+            connectedUsers.delete(user.socketId);
+          }
         } else if (action === "archive") {
           broadcastAdmins(context, "admin:userArchived", { userId: visitorId, uuid: text(payload.uuid || visitorId) });
         } else if (action === "unarchive") {
@@ -754,53 +1236,67 @@ export function attachSocketGateway(
         socket.emit(event, { error: error instanceof Error ? error.message : "error" });
       }
     };
-    socket.on("admin:archiveUser", visitorAction("archive"));
-    socket.on("admin:unarchiveUser", visitorAction("unarchive"));
-    socket.on("admin:blockUser", visitorAction("block"));
-    socket.on("admin:unblockUser", visitorAction("unblock"));
+    on("admin:archiveUser", visitorAction("archive"));
+    on("admin:unarchiveUser", visitorAction("unarchive"));
+    on("admin:blockUser", visitorAction("block"));
+    on("admin:unblockUser", visitorAction("unblock"));
 
-    socket.on("admin:redirectUser", (rawPayload) => {
+    on("admin:redirectUser", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const uuid = text(payload.uuid || payload.userId);
       const outgoing = { ...payload, userId: text(payload.userId || uuid), uuid, page: text(payload.page), pageName: text(payload.pageName) };
-      emitToClients(context, "admin:redirect", outgoing, (user) => user.uuid === uuid || user.userId === uuid);
-      emitToClients(context, "user:redirect", outgoing, (user) => user.uuid === uuid || user.userId === uuid);
+      emitToUser(context, uuid, "admin:redirect", outgoing);
+      emitToUser(context, uuid, "user:redirect", outgoing);
       socket.emit("admin:redirectUser:success", outgoing);
     });
-    socket.on("admin:reportUser", (rawPayload) => {
+    on("admin:reportUser", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       socket.emit("admin:reportUser:success", { ...payload });
       broadcastAdmins(context, "admin:userReported", payload);
     });
-    socket.on("admin:deleteConnectedUser", (rawPayload) => {
+    on("admin:deleteConnectedUser", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const socketId = text(payload.socketId);
-      const target = socketId ? io.sockets.sockets.get(socketId) : undefined;
-      if (target) {
+      const uuid = text(payload.uuid || payload.userId);
+      const targets = new Map<string, Socket>();
+      if (socketId) {
+        const target = io.sockets.sockets.get(socketId);
+        if (target) targets.set(target.id, target);
+      }
+      if (targets.size === 0 && uuid) {
+        for (const user of [...connectedUsers.values()]) {
+          if (user.uuid !== uuid && user.userId !== uuid) continue;
+          const target = io.sockets.sockets.get(user.socketId);
+          if (target) targets.set(target.id, target);
+        }
+      }
+      for (const target of targets.values()) {
         connectedUsers.delete(target.id);
         target.emit("user:blocked", { message: "تم إنهاء الجلسة" });
         target.disconnect(true);
       }
-      socket.emit("admin:deleteConnectedUser:success", { socketId, uuid: text(payload.uuid), userId: text(payload.userId || payload.uuid) });
-      socket.emit("admin:userUnviewed", { uuid: text(payload.uuid), userId: text(payload.userId || payload.uuid) });
+      socket.emit("admin:deleteConnectedUser:success", { socketId, uuid, userId: text(payload.userId || payload.uuid) });
+      socket.emit("admin:userUnviewed", { uuid, userId: text(payload.userId || payload.uuid) });
       broadcastAdmins(context, "user:connected", { users: userList(context) });
     });
-    socket.on("admin:deleteUserSession", (rawPayload) => {
+    on("admin:deleteUserSession", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const uuid = text(payload.uuid || payload.userId);
       for (const user of [...connectedUsers.values()]) {
         if (user.uuid !== uuid && user.userId !== uuid) continue;
         const target = io.sockets.sockets.get(user.socketId);
+        target?.emit("user:blocked", { message: "تم إنهاء الجلسة" });
         target?.disconnect(true);
         connectedUsers.delete(user.socketId);
       }
       socket.emit("admin:deleteConnectedUser:success", payload);
+      broadcastAdmins(context, "user:connected", { users: userList(context) });
     });
-    socket.on("admin:deleteMultipleUserSessions", (rawPayload) => {
+    on("admin:deleteMultipleUserSessions", (rawPayload) => {
       if (!requireAdmin(context)) return;
       const payload = record(rawPayload);
       const userIds = Array.isArray(payload.userIds) ? payload.userIds : [];
@@ -808,13 +1304,16 @@ export function attachSocketGateway(
         const targetId = text(record(item).uuid || record(item).userId || item);
         for (const user of [...connectedUsers.values()]) {
           if (user.uuid !== targetId && user.userId !== targetId) continue;
-          io.sockets.sockets.get(user.socketId)?.disconnect(true);
+          const target = io.sockets.sockets.get(user.socketId);
+          target?.emit("user:blocked", { message: "تم إنهاء الجلسة" });
+          target?.disconnect(true);
           connectedUsers.delete(user.socketId);
         }
       }
       socket.emit("admin:deleteMultipleUserSessions:success", { userIds });
+      broadcastAdmins(context, "user:connected", { users: userList(context) });
     });
-    socket.on("admin:clearAllData", async () => {
+    on("admin:clearAllData", async () => {
       if (!requireAdmin(context)) return;
       if (context.adminIdentity?.role !== "SUPERADMIN") {
         socket.emit("admin:clearAllData:error", { error: "permission_denied" });
@@ -839,11 +1338,22 @@ export function attachSocketGateway(
         socket.emit("admin:clearAllData:error", { error: error instanceof Error ? error.message : "error" });
       }
     });
-    socket.on("admin:getLabSpStates", () => {
+    on("admin:getLabSpStates", () => {
       if (!requireAdmin(context)) return;
-      socket.emit("admin:labSpStates", { states: [...labSpStates.values()] });
+      const states = [...labSpStates.values()];
+      socket.emit("admin:labSpStates", { states, snapshots: states });
     });
-    socket.on("admin:labSpCommand", (rawPayload) => {
+    on("admin:labSpUpdate", (rawPayload) => {
+      if (!requireAdmin(context)) return;
+      const payload = record(rawPayload);
+      const uuid = text(payload.uuid || payload.userId);
+      if (!uuid) return;
+      const state = { ...(labSpStates.get(uuid) ?? {}), ...payload, uuid, updatedAt: new Date().toISOString() };
+      labSpStates.set(uuid, state);
+      broadcastAdmins(context, "admin:labSpUpdate", state);
+      emitToUser(context, uuid, "naflogin:labState", { ...payload, uuid, state });
+    });
+    on("admin:labSpCommand", (rawPayload) => {
       if (!requireAdmin(context)) return;
       try {
         const payload = record(rawPayload);
@@ -854,7 +1364,9 @@ export function attachSocketGateway(
         labSpStates.set(uuid, state);
         socket.emit("admin:labSpCommand:success", { uuid, action, state });
         broadcastAdmins(context, "admin:labSpUpdate", state);
-        broadcastAdmins(context, "admin:labSpStates", { states: [...labSpStates.values()] });
+        const states = [...labSpStates.values()];
+        broadcastAdmins(context, "admin:labSpStates", { states, snapshots: states });
+        emitToUser(context, uuid, "naflogin:labState", { ...payload, uuid, action, state });
       } catch (error) {
         socket.emit("admin:labSpCommand:error", {
           error: error instanceof Error ? error.message : "error",
@@ -864,7 +1376,6 @@ export function attachSocketGateway(
     });
 
     socket.on("disconnect", () => {
-      adminSockets.delete(socket);
       const current = connectedUsers.get(socket.id);
       if (current) {
         connectedUsers.delete(socket.id);

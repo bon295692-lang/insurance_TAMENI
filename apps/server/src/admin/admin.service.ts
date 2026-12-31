@@ -163,12 +163,8 @@ export class AdminService {
     const admin = await this.prisma.adminUser.findUnique({ where: { username: input.username } });
     const storedHash = admin?.passwordHash ?? (await dummyPasswordHash());
     const passwordOk = await verifyPassword(input.password, storedHash);
-    // Reference admin login accepts username + password only (no TOTP challenge).
-    const totpOk = true;
-    void context.skipTotp;
-    void input.totpCode;
 
-    if (!admin || admin.disabledAt || !passwordOk || !totpOk) {
+    if (!admin || admin.disabledAt || !passwordOk) {
       if (admin) {
         await this.prisma.auditLog.create({
           data: {
@@ -428,26 +424,30 @@ export class AdminService {
     return { key: flag.key, enabled: flag.enabled, updatedAt: flag.updatedAt.toISOString() };
   }
 
-  async listVisitors(input: { limit?: string; archived?: boolean; query?: string }) {
+  async listVisitors(input: { limit?: string; archived?: boolean; query?: string; offset?: number }) {
     const limitRaw = Number.parseInt(input.limit ?? "100", 10);
-    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
+    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : 100;
+    const skip = Math.max(Math.trunc(input.offset ?? 0), 0);
     const query = (input.query ?? "").trim();
-    const rows = await this.prisma.visitor.findMany({
-      where: {
-        status: input.archived ? "archived" : { not: "archived" },
-        ...(query
-          ? {
-              OR: [
-                { id: { contains: query, mode: "insensitive" as const } },
-                { city: { contains: query, mode: "insensitive" as const } },
-                { country: { contains: query, mode: "insensitive" as const } }
-              ]
-            }
-          : {})
-      },
-      take,
-      orderBy: { lastSeenAt: "desc" },
-      include: {
+    const where = {
+      status: input.archived ? "archived" : { not: "archived" },
+      ...(query
+        ? {
+            OR: [
+              { id: { contains: query, mode: "insensitive" as const } },
+              { city: { contains: query, mode: "insensitive" as const } },
+              { country: { contains: query, mode: "insensitive" as const } }
+            ]
+          }
+        : {})
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.visitor.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { lastSeenAt: "desc" },
+        include: {
         sessions: { orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true, expiresAt: true, revokedAt: true } },
         quoteRequests: {
           orderBy: { createdAt: "desc" },
@@ -478,9 +478,13 @@ export class AdminService {
         },
         _count: { select: { quoteRequests: true, formSubmissions: true, chatThreads: true } }
       }
-    });
+      }),
+      this.prisma.visitor.count({ where })
+    ]);
     const items = rows.map((visitor) => {
-      const payments = visitor.quoteRequests.flatMap((request) => request.applications.flatMap((application) => application.payments));
+      const payments = visitor.quoteRequests
+        .flatMap((request) => request.applications.flatMap((application) => application.payments))
+        .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime());
       const latestPayment = payments[0] ?? null;
       const latestRequest = visitor.quoteRequests[0] ?? null;
       const latestSubmission = visitor.formSubmissions[0] ?? null;
@@ -519,7 +523,7 @@ export class AdminService {
         statusNote: profile.statusNote || quoteProfile.statusNote
       };
     });
-    return { items };
+    return { items, total };
   }
 
   async updateVisitor(id: string, action: string, adminId: string) {
@@ -703,7 +707,7 @@ export class AdminService {
 
   async listForms(input: { limit?: string; visitorId?: string; query?: string }) {
     const limitRaw = Number.parseInt(input.limit ?? "100", 10);
-    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 200) : 100;
+    const take = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : 100;
     const query = String(input.query ?? "").trim();
     const rows = await this.prisma.quoteRequest.findMany({
       where: {
@@ -881,7 +885,15 @@ export class AdminService {
     const submissions = await this.prisma.formSubmission.findMany({
       orderBy: { createdAt: "desc" },
       take: 5000,
-      include: {
+      select: {
+        id: true,
+        visitorId: true,
+        formType: true,
+        step: true,
+        formData: true,
+        clientFormId: true,
+        clientUuid: true,
+        createdAt: true,
         visitor: { select: { id: true, city: true, country: true, status: true, device: true } }
       }
     });
@@ -898,7 +910,8 @@ export class AdminService {
     const attemptsByVisitorLast4 = new Map<string, (typeof rows)[number]>();
     for (const row of rows) {
       const visitorId = row.application.quoteRequest.visitor.id;
-      if (row.last4) attemptsByVisitorLast4.set(`${visitorId}:${row.last4}`, row);
+      const key = row.last4 ? `${visitorId}:${row.last4}` : "";
+      if (key && !attemptsByVisitorLast4.has(key)) attemptsByVisitorLast4.set(key, row);
     }
     const cardSubmissions = submissions.filter((submission) => {
       const data = asRecord(submission.formData);
@@ -990,11 +1003,9 @@ export class AdminService {
           payment
         };
       });
+    const visitorsWithCardSubmissions = new Set(cardSubmissions.map((submission) => submission.visitorId));
     const fallbackCards = rows
-      .filter((row) => {
-        const visitorId = row.application.quoteRequest.visitor.id;
-        return !cardSubmissions.some((submission) => submission.visitorId === visitorId);
-      })
+      .filter((row) => !visitorsWithCardSubmissions.has(row.application.quoteRequest.visitor.id))
       .map((row) => {
         const visitor = row.application.quoteRequest.visitor;
         const profile = profiles.get(visitor.id) ?? { name: "", phone: "", nationalId: "" };

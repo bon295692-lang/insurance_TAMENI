@@ -43,6 +43,14 @@ function readCookie(request: Request, name: string): string | null {
   return null;
 }
 
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function isProduction(): boolean {
   return process.env.NODE_ENV === "production";
 }
@@ -164,8 +172,8 @@ function buildUser(
       ip,
       country: country === "SA" ? "Saudi Arabia" : country,
       countryCode: country === "SA" ? "SA" : country,
-      city: decodeURIComponent(city),
-      region: decodeURIComponent(region),
+      city: safeDecode(city),
+      region: safeDecode(region),
       blocked,
       isBlocked: blocked,
       isChatEnabled,

@@ -69,14 +69,6 @@ function formatTimer(total: number): string {
   return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
-function LogoMark() {
-  return (
-    <span className="nf-logo" style={{ margin: 0, fontSize: "2rem" }}>
-      نفاذ
-    </span>
-  );
-}
-
 function NafathEmblem() {
   return (
     <svg height="30" width="100" viewBox="150 0 400 250" xmlns="http://www.w3.org/2000/svg" aria-label="نفاذ">
@@ -112,7 +104,7 @@ export function LoginFlowPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
   const [pin, setPin] = useState("1234");
-  const [numberOptions, setNumberOptions] = useState<string[]>(["3", "7"]);
+  const [numberOptions] = useState<string[]>(["3", "7"]);
   const [selectedNumber, setSelectedNumber] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");

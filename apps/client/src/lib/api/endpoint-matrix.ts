@@ -174,7 +174,7 @@ export const ENDPOINT_INTEGRATION_MATRIX: readonly EndpointIntegrationEntry[] = 
     responseConfidence: "inferred",
     liveResponseConfidence: "unverified",
     confidenceDetail:
-      "Medium confidence transport/payloads from prior decompiled client; local app uses deterministic RealtimeClient simulator; only payload schemas are contracted, no live Socket.IO handshake.",
+      "Socket.IO v4 event contracts from the decompiled reference; the customer app connects with socket.io-client through the first-party `/socket.io/` proxy, with reconnection, room broadcasts and connection state recovery.",
     implementation: [
       "apps/client/src/lib/api/contracts.ts",
       "apps/client/src/lib/socket.ts",

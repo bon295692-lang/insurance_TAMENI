@@ -8,7 +8,7 @@ import { STORAGE_KEYS, readJSON } from "@/lib/storage";
 export function OtpErrorPage() {
   const { navigate, sendPageNavigation, hydrated } = useApp();
   const [lastFour, setLastFour] = useState("");
-  const [amount, setAmount] = useState(0);
+  const [, setAmount] = useState(0);
   const [brandType, setBrandType] = useState<string | null>(null);
   const [bankImage, setBankImage] = useState<string | null>(null);
 

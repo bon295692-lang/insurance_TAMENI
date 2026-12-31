@@ -486,8 +486,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [socket, userInfo]);
 
   useEffect(() => {
+    socket.connect();
     return () => {
-      socket.dispose();
+      socket.disconnect();
     };
   }, [socket]);
 

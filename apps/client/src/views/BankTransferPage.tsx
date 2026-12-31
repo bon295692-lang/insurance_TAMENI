@@ -9,7 +9,7 @@ import {
 } from "@/lib/app-data";
 import { BANK_TRANSFER_DETAILS } from "@/lib/mock-data";
 import { STORAGE_KEYS, readJSON, writeJSON, writeText } from "@/lib/storage";
-import { AlertTriangleIcon, CheckIcon, CloseIcon, CopyIcon, UploadIcon } from "@/components/ui/Icons";
+import { AlertTriangleIcon, CheckIcon, CopyIcon, UploadIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
 
 interface UploadedReceipt {

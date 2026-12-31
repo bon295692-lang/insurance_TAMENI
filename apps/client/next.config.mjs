@@ -4,6 +4,7 @@ const nextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   compress: true,
+  skipTrailingSlashRedirect: true,
   images: {
     formats: ["image/avif", "image/webp"]
   },

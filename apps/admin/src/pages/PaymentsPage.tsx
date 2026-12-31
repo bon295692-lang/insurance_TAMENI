@@ -86,6 +86,21 @@ export function PaymentsPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let timer: number | undefined;
+    const onSocketEvent = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== "form:submission" && name !== "payment:update" && name !== "payment:duplicateAttempt") return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(), 700);
+    };
+    window.addEventListener("admin:socket:event", onSocketEvent);
+    return () => {
+      window.removeEventListener("admin:socket:event", onSocketEvent);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [load]);
+
   const saveBlocked = async (next: string[]) => {
     if (!csrfToken || !canWrite) return;
     setError("");

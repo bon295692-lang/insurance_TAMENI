@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { AlertTriangleIcon, CoinIcon, LockIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
@@ -76,7 +76,6 @@ export function PaymentPage() {
     socket,
     hydrated,
     paymentGuard,
-    showToast,
   } = useApp();
 
   const [order, setOrder] = useState<OrderSummary | null>(null);
@@ -358,8 +357,6 @@ export function PaymentPage() {
   const periodStart = order.insuranceStartDate;
   const periodEnd = order.insuranceEndDate;
   const membersCount = getHealthMembers().length;
-  const showExpiryError = Boolean(errors.expiryMonth || errors.expiryYear) && (showErrors || touched.expiryMonth || touched.expiryYear);
-
   return (
     <div className="invoice-page">
       <section>

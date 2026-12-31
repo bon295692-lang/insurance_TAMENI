@@ -62,6 +62,21 @@ export function FormsPage() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    let timer: number | undefined;
+    const onSocketEvent = (event: Event) => {
+      const name = (event as CustomEvent<{ event?: string }>).detail?.event;
+      if (name !== "form:submission") return;
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => load(), 600);
+    };
+    window.addEventListener("admin:socket:event", onSocketEvent);
+    return () => {
+      window.removeEventListener("admin:socket:event", onSocketEvent);
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [load]);
+
   const visitorIds = useMemo(
     () => Array.from(new Set(items.map((item) => item.visitorId).filter((id): id is string => Boolean(id)))),
     [items]

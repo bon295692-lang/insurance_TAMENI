@@ -804,7 +804,7 @@ function NafathFaceCapture() {
   const streamRef = useRef<MediaStream | null>(null);
   const mountedRef = useRef(true);
   const [modelLoading, setModelLoading] = useState(true);
-  const [modelError, setModelError] = useState("");
+  const [modelError] = useState("");
   const attemptsRef = useRef(0);
   const uploadRef = useRef<HTMLInputElement | null>(null);
   const [uploadError, setUploadError] = useState("");

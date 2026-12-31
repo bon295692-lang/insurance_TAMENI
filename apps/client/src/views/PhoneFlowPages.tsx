@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useApp } from "@/components/providers/AppProvider";
 import { NATIONALITIES } from "@/lib/mock-data";
 import { STORAGE_KEYS, readText, writeText } from "@/lib/storage";

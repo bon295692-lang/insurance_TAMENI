@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from "@nestjs/common";
+import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { FormSubmissionInputSchema, type FormSubmissionInput } from "@insurance/contracts";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
@@ -21,7 +21,7 @@ export class FormsController {
   ) {
     const visitorId = request.visitorSession?.visitorId;
     if (!visitorId) {
-      throw new Error("Visitor session was not attached by CsrfGuard");
+      throw new UnauthorizedException({ code: "SESSION_REQUIRED", message: "جلسة الزائر مطلوبة" });
     }
     return this.forms.create(input, visitorId);
   }
