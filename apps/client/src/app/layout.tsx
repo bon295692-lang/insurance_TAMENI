@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppChrome } from "@/components/AppChrome";
 import { AppProvider } from "@/components/providers/AppProvider";
-import { recaptchaScriptUrl, recaptchaSiteKey } from "../lib/recaptcha-config";
 import "./globals.css";
 import "./fonts.css";
 import "./design-system.css";
@@ -42,12 +41,10 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  const siteKey = recaptchaSiteKey();
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <meta httpEquiv="Content-Type" content="text/html; charset=UTF-8" />
-        <script src={recaptchaScriptUrl(siteKey)} async defer />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="googlebot" content="noindex, nofollow, noarchive" />
         <meta name="bingbot" content="noindex, nofollow, noarchive" />

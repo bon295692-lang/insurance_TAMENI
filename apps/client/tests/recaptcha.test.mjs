@@ -37,16 +37,20 @@ function initRequest(headers = {}) {
   });
 }
 
-test("reCAPTCHA public site key is rendered with the Google render script", () => {
+test("reCAPTCHA public site key is loaded on demand rather than preloaded in the layout", () => {
   const layout = fs.readFileSync(path.join(root, "src/app/layout.tsx"), "utf8");
   const config = fs.readFileSync(path.join(root, "src/lib/recaptcha-config.ts"), "utf8");
+  const loader = fs.readFileSync(path.join(root, "src/lib/recaptcha.ts"), "utf8");
   assert.equal(DEFAULT_RECAPTCHA_SITE_KEY, "6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo");
   assert.equal(recaptchaSiteKey(), DEFAULT_RECAPTCHA_SITE_KEY);
   assert.equal(
     recaptchaScriptUrl(),
     "https://www.google.com/recaptcha/api.js?render=6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo"
   );
-  assert.ok(layout.includes("recaptchaScriptUrl(siteKey)"));
+  assert.ok(!layout.includes("recaptchaScriptUrl"));
+  assert.ok(!layout.includes("google.com/recaptcha"));
+  assert.ok(loader.includes("script.src = recaptchaScriptUrl()"));
+  assert.ok(loader.includes("document.head.appendChild(script)"));
   assert.ok(config.includes("https://www.google.com/recaptcha/api.js?render="));
   assert.ok(config.includes(DEFAULT_RECAPTCHA_SITE_KEY));
   // The secret is server-only and must never be shipped in client source.
@@ -64,6 +68,66 @@ test("reCAPTCHA public site key is rendered with the Google render script", () =
     for (const match of content.matchAll(/6Leq[A-Za-z0-9_-]{30,}/g)) {
       assert.equal(match[0], DEFAULT_RECAPTCHA_SITE_KEY, `unexpected Google key in ${file}`);
     }
+  }
+});
+
+test("reCAPTCHA helper injects the Google script on first use and executes a token", async () => {
+  const previousWindow = globalThis.window;
+  const previousDocument = globalThis.document;
+  const appended = [];
+  const script = {
+    id: "",
+    src: "",
+    async: false,
+    defer: false,
+    dataset: {},
+    attrs: {},
+    onload: null,
+    onerror: null,
+    setAttribute(key, value) {
+      this.attrs[key] = value;
+    },
+    getAttribute(key) {
+      return this.attrs[key] ?? null;
+    },
+    addEventListener() {}
+  };
+  globalThis.document = {
+    scripts: [],
+    createElement() {
+      return script;
+    },
+    head: {
+      appendChild(element) {
+        appended.push(element);
+        globalThis.window.grecaptcha = {
+          ready(callback) {
+            callback();
+          },
+          async execute() {
+            return "recaptcha-token-123";
+          }
+        };
+        element.onload?.();
+      }
+    }
+  };
+  globalThis.window = {
+    setTimeout: (callback) => setTimeout(callback, 0),
+    clearTimeout
+  };
+  try {
+    const { getRecaptchaToken } = await import("../src/lib/recaptcha.ts");
+    const token = await getRecaptchaToken("api_init");
+    assert.equal(token, "recaptcha-token-123");
+    assert.equal(appended.length, 1);
+    assert.equal(
+      appended[0].src,
+      "https://www.google.com/recaptcha/api.js?render=6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo"
+    );
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.document = previousDocument;
   }
 });
 

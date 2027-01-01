@@ -41,7 +41,8 @@ Repository: `insurance_TAMENI`
 - All endpoints resolve to same-origin / own-domain handlers; no reference backend
   domains, keys or API bases are present in application code.
 - Google reCAPTCHA v3 is integrated end-to-end:
-  - Public site key rendered in the client layout.
+  - Public site key loaded on demand by the client reCAPTCHA helper, not
+    preloaded in the initial HTML head (matching the reference dynamic loader).
   - `X-Recaptcha-Token` sent for `api_init` and `iam_request` actions.
   - Server-side SiteVerify verification is active when `RECAPTCHA_SECRET_KEY` is
     configured as an encrypted Cloudflare Worker secret; the secret is not in source or
