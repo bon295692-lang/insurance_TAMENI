@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { env } from "../config/env";
 import { CsrfGuard } from "./csrf.guard";
 import { SessionController } from "./session.controller";
+import { VisitorSessionGuard } from "./session.guard";
 import { SessionService, SESSION_STORE } from "./session.service";
 import { MemorySessionStore, RedisSessionStore, type SessionStore } from "./session.store";
 
@@ -14,8 +15,9 @@ import { MemorySessionStore, RedisSessionStore, type SessionStore } from "./sess
         env.SESSION_STORE === "redis" ? new RedisSessionStore(env.REDIS_URL) : new MemorySessionStore()
     },
     SessionService,
-    CsrfGuard
+    CsrfGuard,
+    VisitorSessionGuard
   ],
-  exports: [SessionService, CsrfGuard]
+  exports: [SessionService, CsrfGuard, VisitorSessionGuard]
 })
 export class SessionModule {}

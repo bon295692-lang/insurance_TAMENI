@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, Req, UnauthorizedException, UseGuards } from "@nestjs/common";
 import type { FastifyRequest } from "fastify";
 import { FormSubmissionInputSchema, type FormSubmissionInput } from "@insurance/contracts";
 import { ZodValidationPipe } from "../common/zod-validation.pipe";
@@ -9,6 +9,7 @@ import {
   type HeaderBag
 } from "../common/visitor-profile";
 import { CsrfGuard } from "../session/csrf.guard";
+import { VisitorSessionGuard } from "../session/session.guard";
 import { FormsService } from "./forms.service";
 
 type VisitorRequest = FastifyRequest & {
@@ -18,6 +19,19 @@ type VisitorRequest = FastifyRequest & {
 @Controller("form-submissions")
 export class FormsController {
   constructor(private readonly forms: FormsService) {}
+
+  @Get()
+  @UseGuards(VisitorSessionGuard)
+  async list(
+    @Req() request: VisitorRequest,
+    @Query("limit") limit?: string
+  ) {
+    const visitorId = request.visitorSession?.visitorId;
+    if (!visitorId) {
+      throw new UnauthorizedException({ code: "SESSION_REQUIRED", message: "جلسة الزائر مطلوبة" });
+    }
+    return this.forms.listForVisitor(visitorId, limit);
+  }
 
   @Post()
   @UseGuards(CsrfGuard)

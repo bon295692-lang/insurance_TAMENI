@@ -24,7 +24,9 @@ run_wrangler deploy \
   --var "SETTINGS_URL:${BACKEND_URL}/api/v1/public/settings"
 
 echo "Building admin dashboard for direct apex API/Socket access..."
-(cd "${ROOT_DIR}" && VITE_API_URL="${BACKEND_URL}" pnpm --filter @insurance/admin build)
+# Build same-origin so the HttpOnly admin_session cookie remains first-party;
+# the admin Worker proxies /api/* and /socket.io/* to the apex backend.
+(cd "${ROOT_DIR}" && VITE_API_URL="" pnpm --filter @insurance/admin build)
 run_wrangler deploy \
   --config "${ROOT_DIR}/infra/cloudflare/admin.wrangler.jsonc" \
   --var "BACKEND_URL:${BACKEND_URL}"

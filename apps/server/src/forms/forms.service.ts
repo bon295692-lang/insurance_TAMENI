@@ -10,6 +10,30 @@ const MAX_FORM_DATA_BYTES = 8 * 1024 * 1024;
 export class FormsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async listForVisitor(visitorId: string, limitRaw?: string) {
+    const parsed = Number.parseInt(String(limitRaw ?? "100"), 10);
+    const take = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 1), 200) : 100;
+    const rows = await this.prisma.formSubmission.findMany({
+      where: { visitorId },
+      orderBy: { createdAt: "desc" },
+      take
+    });
+    return {
+      submissions: rows.map((row) => ({
+        id: row.id,
+        visitorId: row.visitorId,
+        formType: row.formType,
+        step: row.step,
+        formData: row.formData,
+        event: row.event,
+        clientFormId: row.clientFormId,
+        clientUuid: row.clientUuid,
+        createdAt: row.createdAt.toISOString(),
+        submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null
+      }))
+    };
+  }
+
   async create(input: FormSubmissionInput, visitorId: string, metadata: VisitorProfileMetadata = {}) {
     const serialized = JSON.stringify(input.formData);
     if (Buffer.byteLength(serialized, "utf8") > MAX_FORM_DATA_BYTES) {
