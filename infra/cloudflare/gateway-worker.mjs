@@ -49,7 +49,9 @@ const CORS_RESPONSE_HEADERS = new Set([
 const DEFAULT_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 const DEFAULT_ADMIN_ORIGINS = [
-  "https://insurance-tameni-admin.tegaraowner.workers.dev"
+  "https://insurance-tameni-admin.tegaraowner.workers.dev",
+  "https://bonsar.cc",
+  "https://www.bonsar.cc"
 ];
 
 export function parseList(value, { uppercase = false } = {}) {
@@ -87,7 +89,9 @@ export function resolveAllowedOrigins(env = {}) {
   const defaults = [
     "https://bondata.cc",
     "https://insurance-tameni-client.tegaraowner.workers.dev",
-    "https://insurance-tameni-admin.tegaraowner.workers.dev"
+    "https://insurance-tameni-admin.tegaraowner.workers.dev",
+    "https://bonsar.cc",
+    "https://www.bonsar.cc"
   ];
   return [...new Set([...configured, ...defaults])];
 }

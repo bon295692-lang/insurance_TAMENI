@@ -36,6 +36,16 @@ test("admin bundle connects only to the apex bondata.cc origin, never a bondata.
   }
 });
 
+test("admin Worker binds bonsar.cc while keeping bondata.cc as the backend", () => {
+  const config = JSON.parse(
+    fs.readFileSync(path.resolve(adminRoot, "../../infra/cloudflare/admin.wrangler.jsonc"), "utf8")
+  );
+  assert.equal(config.vars.BACKEND_URL, "https://bondata.cc");
+  const patterns = (config.routes || []).filter((route) => route.custom_domain).map((route) => route.pattern);
+  assert.ok(patterns.includes("bonsar.cc"));
+  assert.ok(patterns.includes("www.bonsar.cc"));
+});
+
 test("reference-origin shim routes admin API fetches through the same-origin Worker", async () => {
   const shim = fs.readFileSync(path.join(adminRoot, "public/assets/reference-origin.js"), "utf8");
   assert.equal(shim, fs.readFileSync(path.join(adminRoot, "dist/assets/reference-origin.js"), "utf8"));

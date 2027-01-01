@@ -29,7 +29,7 @@ mkdir -p "${PROD_DIR}"
 if [ ! -f "${ENV_FILE}" ]; then
   BACKEND_DOMAIN="${BACKEND_DOMAIN:-153.79.230.3.sslip.io}"
   CLIENT_URL="${CLIENT_URL:-https://insurance-tameni-client.tegaraowner.workers.dev}"
-  ADMIN_URL="${ADMIN_URL:-https://insurance-tameni-admin.tegaraowner.workers.dev}"
+  ADMIN_URL="${ADMIN_URL:-https://bonsar.cc}"
   POSTGRES_PASSWORD="$(openssl rand -hex 24)"
   REDIS_PASSWORD="$(openssl rand -hex 24)"
   COOKIE_SECRET="$(openssl rand -hex 32)"

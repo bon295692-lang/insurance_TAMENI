@@ -24,8 +24,11 @@ export function configuredOrigins(): string[] {
     env.CLIENT_URL,
     env.ADMIN_URL,
     env.APP_URL ?? "",
+    "https://bondata.cc",
     "https://insurance-tameni-client.tegaraowner.workers.dev",
-    "https://insurance-tameni-admin.tegaraowner.workers.dev"
+    "https://insurance-tameni-admin.tegaraowner.workers.dev",
+    "https://bonsar.cc",
+    "https://www.bonsar.cc"
   ];
   for (const part of String(env.ALLOWED_ORIGINS ?? "").split(",")) {
     values.push(part);

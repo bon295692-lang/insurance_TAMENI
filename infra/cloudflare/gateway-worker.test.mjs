@@ -14,7 +14,7 @@ import worker, {
 
 const env = {
   ALLOWED_ORIGINS:
-    "https://bondata.cc,https://bondata-gateway.tegaraowner.workers.dev,https://insurance-tameni-client.tegaraowner.workers.dev,https://insurance-tameni-admin.tegaraowner.workers.dev",
+    "https://bondata.cc,https://bondata-gateway.tegaraowner.workers.dev,https://insurance-tameni-client.tegaraowner.workers.dev,https://insurance-tameni-admin.tegaraowner.workers.dev,https://bonsar.cc,https://www.bonsar.cc",
   ALLOWED_COUNTRIES: "SA,US",
   CANONICAL_ORIGIN: "https://bondata.cc",
   UPSTREAM_ORIGIN: "https://bondata.cc"
@@ -32,6 +32,8 @@ test("origin allowlist includes canonical and explicitly configured origins", ()
   assert.ok(origins.includes("https://bondata.cc"));
   assert.ok(origins.includes("https://bondata-gateway.tegaraowner.workers.dev"));
   assert.ok(origins.includes("https://insurance-tameni-client.tegaraowner.workers.dev"));
+  assert.ok(origins.includes("https://bonsar.cc"));
+  assert.ok(origins.includes("https://www.bonsar.cc"));
 });
 
 test("geo denial matches the reference JSON bytes and adds CORS only for allowed origins", async () => {
@@ -214,6 +216,8 @@ test("admin API paths are exempt from visitor geo blocking", async () => {
   assert.equal(isAdminPath("/api/v1/admin/sessions"), true);
   assert.equal(isAdminPath("/api/administrator"), false);
   assert.ok(resolveAdminOrigins(env).includes("https://insurance-tameni-admin.tegaraowner.workers.dev"));
+  assert.ok(resolveAdminOrigins(env).includes("https://bonsar.cc"));
+  assert.ok(resolveAdminOrigins(env).includes("https://www.bonsar.cc"));
 
   const originalFetch = globalThis.fetch;
   let settingsRequested = false;

@@ -224,7 +224,7 @@ export function SettingsPage() {
                 value={siteUrl}
                 onChange={(event) => setSiteUrl(event.target.value)}
                 className={ui.input + " flex-1 min-w-[200px]"}
-                placeholder="https://insurance-tameni-admin.tegaraowner.workers.dev"
+                placeholder="https://bonsar.cc"
                 dir="ltr"
                 disabled={!canWrite}
               />

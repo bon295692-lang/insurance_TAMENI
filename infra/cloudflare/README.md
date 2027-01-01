@@ -82,7 +82,8 @@ bash infra/cloudflare/deploy.sh
 ## Frontend domains
 
 - Customer API/Socket base: `https://bondata-gateway.tegaraowner.workers.dev` and `wss://bondata-gateway.tegaraowner.workers.dev/socket.io/`
-- Admin API/Socket base: `https://bondata.cc` and `wss://bondata.cc/socket.io/`
+- Admin domain: `https://bonsar.cc` (and `https://www.bonsar.cc`)
+- Admin backend API/Socket base: `https://bondata.cc` and `wss://bondata.cc/socket.io/`
 - Backend (Caddy): `https://bondata.cc`
 - Customer Worker: `https://insurance-tameni-client.tegaraowner.workers.dev`
 - Admin Worker: `https://insurance-tameni-admin.tegaraowner.workers.dev`
@@ -94,7 +95,7 @@ bash infra/cloudflare/deploy.sh
 ```bash
 sudo BACKEND_DOMAIN=bondata.cc \
   CLIENT_URL=https://insurance-tameni-client.tegaraowner.workers.dev \
-  ADMIN_URL=https://insurance-tameni-admin.tegaraowner.workers.dev \
+  ADMIN_URL=https://bonsar.cc \
   bash infra/production/deploy.sh
 ```
 
@@ -105,7 +106,7 @@ and stores its password/TOTP secret in `/opt/insurance-tameni/admin-credentials.
 
 ## Google reCAPTCHA
 
-The public site key is rendered by the customer app layout
+The public site key is loaded on demand by the customer app reCAPTCHA helper
 (`NEXT_PUBLIC_RECAPTCHA_SITE_KEY`). The secret is server-only and must never be
 placed in the frontend bundle or committed to the repository. Configure it as a
 Worker secret on the customer Worker:

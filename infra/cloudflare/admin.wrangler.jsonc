@@ -11,6 +11,10 @@
   "vars": {
     "BACKEND_URL": "https://bondata.cc"
   },
+  "routes": [
+    { "pattern": "bonsar.cc", "custom_domain": true },
+    { "pattern": "www.bonsar.cc", "custom_domain": true }
+  ],
   "workers_dev": true,
   "observability": {
     "enabled": true

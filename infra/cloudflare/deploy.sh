@@ -23,7 +23,7 @@ run_wrangler deploy \
   --var "CANONICAL_ORIGIN:${BACKEND_URL}" \
   --var "SETTINGS_URL:${BACKEND_URL}/api/v1/public/settings"
 
-echo "Building admin dashboard for direct apex API/Socket access..."
+echo "Building admin dashboard for same-origin bonsar.cc API/Socket proxy..."
 # Build same-origin so the HttpOnly admin_session cookie remains first-party;
 # the admin Worker proxies /api/* and /socket.io/* to the apex backend.
 (cd "${ROOT_DIR}" && VITE_API_URL="" pnpm --filter @insurance/admin build)
@@ -45,7 +45,7 @@ echo "Building customer app with OpenNext for Workers..."
   --var "NEXT_PUBLIC_SOCKET_URL:${PUBLIC_API_URL}" \
   --var "NEXT_PUBLIC_BACKEND_URL:${PUBLIC_API_URL}")
 
-echo "Admin Worker:  https://insurance-tameni-admin.tegaraowner.workers.dev"
+echo "Admin Worker:  https://bonsar.cc (workers.dev fallback: https://insurance-tameni-admin.tegaraowner.workers.dev)"
 echo "Client Worker: https://insurance-tameni-client.tegaraowner.workers.dev"
 echo "Backend Proxy Worker: ${PUBLIC_API_URL}"
 echo "Backend URL: ${BACKEND_URL}"
