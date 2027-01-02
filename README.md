@@ -2,8 +2,8 @@
 
 New insurance platform with three independently deployable surfaces:
 
-- `apps/client` — customer website (Next.js, RTL Arabic)
-- `apps/admin` — admin dashboard (Vite + React)
+- `apps/client` — customer website (reference static Vite SPA bundle, RTL Arabic)
+- `apps/admin` — admin dashboard (reference bundle served by the admin Worker with same-origin API proxy)
 - `apps/server` — API, WebSocket, webhooks and workers (NestJS + Fastify)
 
 The backend owns PostgreSQL, Redis, object storage and provider integrations. The customer site and admin dashboard never connect to the database or providers directly.

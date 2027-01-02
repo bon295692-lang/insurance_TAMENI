@@ -3,22 +3,24 @@
 Production topology (no subdomains of `bondata.cc` are created or routed):
 
 ```
-Customer browser                    Admin browser
-      │ HTTPS + WSS                      │ HTTPS + WSS (direct)
-      ▼                                  ▼
-https://bondata-gateway.tegaraowner.workers.dev      https://bondata.cc
-(bondata-gateway Backend Proxy Worker)               (Caddy → NestJS)
-      │ HTTPS + WSS                      ▲
-      └──────────────────────────────────┘
-                 https://bondata.cc
+Customer browser                         Admin browser
+      │ HTTPS + WSS                           │ HTTPS + WSS (same-origin)
+      ▼                                       ▼
+https://bondata-gateway.tegaraowner.workers.dev    https://bonsar.cc / www.bonsar.cc
+(bondata-gateway Backend Proxy Worker)             (insurance-tameni-admin Worker)
+      │ HTTPS + WSS                           │  ├─ static assets from apps/admin/dist
+      ▼                                       │  └─ /api/* and /socket.io/* proxy
+https://bondata.cc  ◄──────────────────────────┘
+(Caddy → NestJS)
 ```
 
 - The backend proxy Worker is published **only** on its `*.workers.dev` hostname
   (`https://bondata-gateway.tegaraowner.workers.dev`). It has no custom domain,
   no route, and no `bondata.cc` subdomain binding.
 - Customer app API and Socket.IO calls go exclusively through the proxy Worker.
-- Admin dashboard API and Socket.IO calls go directly to the apex
-  `https://bondata.cc` / `wss://bondata.cc`.
+- Admin dashboard API and Socket.IO calls go to the same admin origin
+  (`https://bonsar.cc` / `wss://bonsar.cc`); `admin-worker.mjs` proxies
+  `/api/*` and `/socket.io/*` to `BACKEND_URL` (`https://bondata.cc`).
 - All non-apex DNS records and Worker custom domains in the `bondata.cc` zone
   have been deleted; only the apex `bondata.cc` record remains.
 
@@ -83,12 +85,54 @@ bash infra/cloudflare/deploy.sh
 
 - Customer API/Socket base: `https://bondata-gateway.tegaraowner.workers.dev` and `wss://bondata-gateway.tegaraowner.workers.dev/socket.io/`
 - Admin domain: `https://bonsar.cc` (and `https://www.bonsar.cc`)
-- Admin backend API/Socket base: `https://bondata.cc` and `wss://bondata.cc/socket.io/`
+- Admin browser API/Socket base: same-origin `https://bonsar.cc` and `wss://bonsar.cc/socket.io/`
+- Admin Worker upstream: `https://bondata.cc` (`BACKEND_URL`)
 - Backend (Caddy): `https://bondata.cc`
 - Customer Worker: `https://insurance-tameni-client.tegaraowner.workers.dev`
 - Admin Worker: `https://insurance-tameni-admin.tegaraowner.workers.dev`
 - No `nxmo-adapt.cc`, `nxmo-apidat.cc`, or reference Worker domain is present
   in browser code or build output.
+
+## Built entry files and deployment verification
+
+Both frontends preserve the reference Vite content-hashed entry filenames.
+There are **no** `/index.js` or `/index.css` entry files in either reference
+site; the reference `index.html` files reference the hashed files below, so
+renaming them would break 1:1 HTML/asset parity.
+
+| Surface | HTML entry | JavaScript entry | CSS entry |
+| --- | --- | --- | --- |
+| Customer | `/index.html` | `/assets/index-B6ijBjLX.js` | `/assets/index-22_yRkXo.css` |
+| Admin | `/index.html` | `/assets/index-B4oqRzqd.js` | `/assets/index-BnZPYbDX.css` |
+
+Expected build hashes:
+
+- Customer: `index.html` `b3578afd...`, JS `a8c14d08...` (reference JS with
+  API origin + reCAPTCHA site key substitutions only), CSS `e8c40cf2...`.
+- Admin: `index.html` `1a9f7a8b...`, JS `cf76c331...` (reference JS with
+  `https://nxmo-apidat.cc` replaced by the same-origin base only), CSS
+  `0d9ed8d3...`.
+
+Deployment mapping:
+
+- Customer build: `apps/client/dist` (115 files; 112 files under `assets/`:
+  the two reference entries plus 110 original reference assets). Static
+  Worker config: `apps/client/wrangler.jsonc`.
+- Admin build: `apps/admin/dist` (18 files: exact `index.html` plus 17
+  reference assets). Worker config: `infra/cloudflare/admin.wrangler.jsonc`
+  (`ASSETS` binding plus `/api/*` and `/socket.io/*` same-origin proxy).
+- `infra/cloudflare/deploy.sh` builds both surfaces and deploys them with
+  `wrangler deploy`; it fails before upload if any expected entry file or hash
+  is missing.
+- Local dry-run verification:
+
+  ```bash
+  pnpm --filter @insurance/admin build
+  pnpm --filter @insurance/client build
+  wrangler deploy --dry-run --config infra/cloudflare/admin.wrangler.jsonc \
+    --var BACKEND_URL:https://bondata.cc
+  wrangler deploy --dry-run --config apps/client/wrangler.jsonc
+  ```
 
 ## Backend deployment
 
@@ -101,20 +145,24 @@ sudo BACKEND_DOMAIN=bondata.cc \
 
 The backend script installs Docker CE, starts PostgreSQL, Redis, the NestJS API and
 Caddy with HTTPS, applies Prisma migrations, creates a SUPERADMIN account,
-and stores its password/TOTP secret in `/opt/insurance-tameni/admin-credentials.txt`
+and stores its password in `/opt/insurance-tameni/admin-credentials.txt`
 (mode `600`).
 
 ## Google reCAPTCHA
 
-The public site key is loaded on demand by the customer app reCAPTCHA helper
-(`NEXT_PUBLIC_RECAPTCHA_SITE_KEY`). The secret is server-only and must never be
-placed in the frontend bundle or committed to the repository. Configure it as a
-Worker secret on the customer Worker:
+The customer reference bundle uses the public site key at build time
+(`PUBLIC_RECAPTCHA_SITE_KEY`, default
+`6LeqTFUuAAAAADzhRqSpdEi_umGtPP8XQyZxM3qo`). The secret is server-only and must
+never be placed in the frontend bundle or committed to the repository. Configure
+it on the NestJS server in `/opt/insurance-tameni/.env.production` (passed to the
+server container by `infra/production/docker-compose.yml`):
 
 ```bash
-printf '%s' "$RECAPTCHA_SECRET_KEY" | \
-  wrangler secret put RECAPTCHA_SECRET_KEY --config apps/client/wrangler.jsonc
+RECAPTCHA_SECRET_KEY=...
 ```
+
+The customer Worker is static-assets-only and has no Worker script or secret
+bindings; do not run `wrangler secret put` against `apps/client/wrangler.jsonc`.
 
 ## Proxy Worker tests
 
