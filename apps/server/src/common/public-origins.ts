@@ -60,7 +60,9 @@ export function sessionCookiePolicy(headers: HeaderBag): {
   secure: boolean;
 } {
   const domain = rootCookieDomain();
-  const proxiedHost = headerFirst(headers, "x-origin-forwarded-host");
+  const proxiedHost =
+    headerFirst(headers, "x-origin-forwarded-host") ||
+    headerFirst(headers, "x-origin-host");
   const hosts = [headerFirst(headers, "x-forwarded-host"), headerFirst(headers, "host")]
     .map(hostOnly)
     .filter(Boolean);

@@ -535,6 +535,16 @@ export function attachSocketGateway(
   const labSpStates = new Map<string, Record<string, unknown>>();
   const usedOtps = new Map<string, Set<string>>();
   const usedPins = new Map<string, Set<string>>();
+  const liveUpdateHistory: Record<string, unknown>[] = [];
+  const LIVE_UPDATE_HISTORY_LIMIT = 200;
+
+  const pushLiveUpdate = (context: GatewayContext, payload: Record<string, unknown>): void => {
+    liveUpdateHistory.push(payload);
+    if (liveUpdateHistory.length > LIVE_UPDATE_HISTORY_LIMIT) {
+      liveUpdateHistory.splice(0, liveUpdateHistory.length - LIVE_UPDATE_HISTORY_LIMIT);
+    }
+    broadcastAdmins(context, "live:update", payload);
+  };
 
   io.use(async (socket, next) => {
     try {
@@ -691,6 +701,7 @@ export function attachSocketGateway(
       socket.emit("admin:auth:error", { error: "unauthorized", reason: "invalid_token" });
     } else if (isAdmin) {
       socket.join("admins");
+      socket.emit("live:updatesHistory", [...liveUpdateHistory]);
       if (adminIdentity) {
         socket.emit("csrf:token", { token: socket.data.csrfToken ?? null });
       }
@@ -884,7 +895,7 @@ export function attachSocketGateway(
       if (uuid && page) {
         void persistVisitorProfile(prisma, { uuid, userId: uuid }, { currentPage: page, lastPage: page });
       }
-      broadcastAdmins(context, "live:update", { ...payload, userId: uuid, uuid, updatedAt: new Date().toISOString() });
+      pushLiveUpdate(context, { ...payload, userId: uuid, uuid, updatedAt: new Date().toISOString() });
       if (current) broadcastAdmins(context, "user:statusUpdate", current);
     });
 
@@ -912,7 +923,7 @@ export function attachSocketGateway(
         current.updatedAt = new Date().toISOString();
         socket.data.user = current;
       }
-      broadcastAdmins(context, "live:update", { ...payload, userId: uuid, uuid, type: "typing" });
+      pushLiveUpdate(context, { ...payload, userId: uuid, uuid, type: "typing" });
       if (current) broadcastAdmins(context, "user:statusUpdate", current);
     });
 
@@ -1258,7 +1269,7 @@ export function attachSocketGateway(
     for (const cancelEvent of ["client:cancelAlinma", "client:cancelOtp", "client:cancelPayment", "client:cancelNafthPic"]) {
       on(cancelEvent, (rawPayload) => {
         const payload = record(rawPayload);
-        broadcastAdmins(context, "live:update", {
+        pushLiveUpdate(context, {
           ...payload,
           type: "cancel",
           event: cancelEvent,
@@ -1294,7 +1305,7 @@ export function attachSocketGateway(
     });
     on("lab:relogin", (rawPayload) => {
       const payload = record(rawPayload);
-      broadcastAdmins(context, "live:update", {
+      pushLiveUpdate(context, {
         ...payload,
         type: "lab:relogin",
         uuid: text(payload.uuid || payload.userId || socket.data.uuid),
@@ -1596,6 +1607,7 @@ export function attachSocketGateway(
       if (!requireAdmin(context)) return;
       try {
         const result = await buildUsersPayload();
+        socket.emit("live:updatesHistory", [...liveUpdateHistory]);
         socket.emit("admin:usersWithSubmissions", result);
         socket.emit("admin:getUpdates:success", { ok: true });
       } catch (error) {
@@ -1854,7 +1866,7 @@ export function attachSocketGateway(
         connectedUsers.delete(socket.id);
         broadcastAdmins(context, "user:connected", userList(context));
         broadcastAdmins(context, "user:statusUpdate", { ...current, status: "offline" });
-        broadcastAdmins(context, "live:update", { type: "disconnect", userId: current.userId, uuid: current.uuid });
+        pushLiveUpdate(context, { type: "disconnect", userId: current.userId, uuid: current.uuid });
       }
     });
   });

@@ -8,7 +8,8 @@
  *    (/api/v1/public/settings) or optional Workers KV cache.
  *  - Full HTTP/REST reverse proxy and WebSocket relay to the configured upstream.
  *  - Canonical upstream headers (Origin/Referer/User-Agent/CF-Connecting-IP,
- *    forwarding metadata) without attempting to bypass Cloudflare security.
+ *    forwarding metadata including X-Origin-Forwarded-Host for host-only
+ *    session cookies) without attempting to bypass Cloudflare security.
  *
  * Active production upstream: https://bondata.cc (the self-hosted API surface
  * that implements the reference central-server contract). The upstream is
@@ -353,6 +354,7 @@ export function buildUpstreamHeaders(request, incomingUrl, env = {}, { websocket
 
   headers.set("X-Forwarded-Host", incomingUrl.host);
   headers.set("X-Origin-Host", incomingUrl.host);
+  headers.set("X-Origin-Forwarded-Host", incomingUrl.host);
   headers.set("X-Forwarded-Proto", incomingUrl.protocol.replace(":", ""));
   if (!headers.has("x-request-id")) {
     try {

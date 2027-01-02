@@ -123,13 +123,17 @@ type SessionServiceMock = {
 
 async function startGateway(
   saved: SavedForm[],
-  options: { adminRole?: string; sessionService?: SessionServiceMock } = {}
+  options: {
+    adminRole?: string;
+    sessionService?: SessionServiceMock;
+    adminService?: Record<string, unknown>;
+  } = {}
 ) {
   const server = http.createServer();
   const prisma = createPrismaMock(saved, options.adminRole);
   const io = attachSocketGateway(
     server,
-    {} as never,
+    (options.adminService ?? {}) as never,
     prisma as never,
     options.sessionService as never
   );
@@ -521,6 +525,79 @@ describe("Socket.IO health submission contract", () => {
     expect(parseSocketIOEvent(deniedMessage)?.payload.error).toBe("Invalid CSRF token");
 
     ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  it("replays live:updatesHistory to admins on connect and when admin:getUpdates is requested", async () => {
+    const saved: SavedForm[] = [];
+    const gateway = await startGateway(saved, {
+      adminService: {
+        listVisitors: async () => ({ items: [], total: 0 }),
+        listForms: async () => [],
+      },
+    });
+    closeServer = gateway.close;
+
+    const visitor = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const visitorInbox = new MessageInbox();
+    visitor.addEventListener("message", (event) => visitorInbox.push(String(event.data)));
+    await waitForOpen(visitor);
+    await visitorInbox.waitFor((message) => message.startsWith("0"), 4000);
+    visitor.send("40");
+    await visitorInbox.waitFor((message) => message.startsWith("40"), 4000);
+    visitor.send(
+      `42${JSON.stringify([
+        "user:join",
+        {
+          userId: "client-uuid-health-1",
+          uuid: "client-uuid-health-1",
+          userName: "Guest",
+          userType: "client",
+          userInfo: { uuid: "client-uuid-health-1" },
+        },
+      ])}`
+    );
+    await visitorInbox.waitFor((message) => message.includes("user:joined"), 4000);
+    visitor.send(`42${JSON.stringify(["user:pageNavigation", { page: "/quote/motor" }])}`);
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    const admin = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const adminInbox = new MessageInbox();
+    admin.addEventListener("message", (event) => adminInbox.push(String(event.data)));
+    await waitForOpen(admin);
+    await adminInbox.waitFor((message) => message.startsWith("0"), 4000);
+    admin.send(`40${JSON.stringify({ adminToken: "admin-token" })}`);
+    await adminInbox.waitFor((message) => message.startsWith("40"), 4000);
+
+    const historyMessage = await adminInbox.waitFor((message) => {
+      if (!message.startsWith("42")) return false;
+      const [name] = JSON.parse(message.slice(2)) as [string];
+      return name === "live:updatesHistory";
+    });
+    const [, history] = JSON.parse(historyMessage.slice(2)) as [string, Array<Record<string, unknown>>];
+    expect(Array.isArray(history)).toBe(true);
+    expect(history.some((entry) => entry.page === "/quote/motor" && entry.uuid === "client-uuid-health-1")).toBe(true);
+
+    adminInbox.clear();
+    admin.send(`42${JSON.stringify(["admin:getUpdates", {}])}`);
+    const requestedHistoryMessage = await adminInbox.waitFor((message) => {
+      if (!message.startsWith("42")) return false;
+      const [name] = JSON.parse(message.slice(2)) as [string];
+      return name === "live:updatesHistory";
+    });
+    const [, requestedHistory] = JSON.parse(requestedHistoryMessage.slice(2)) as [
+      string,
+      Array<Record<string, unknown>>,
+    ];
+    expect(requestedHistory.some((entry) => entry.page === "/quote/motor")).toBe(true);
+    await adminInbox.waitFor((message) => {
+      if (!message.startsWith("42")) return false;
+      const [name] = JSON.parse(message.slice(2)) as [string];
+      return name === "admin:getUpdates:success";
+    });
+
+    visitor.close();
+    admin.close();
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
 });

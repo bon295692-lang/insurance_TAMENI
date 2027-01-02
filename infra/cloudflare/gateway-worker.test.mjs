@@ -116,6 +116,7 @@ test("upstream headers canonicalise Origin/Referer and forward client metadata",
   assert.equal(headers.get("x-forwarded-for"), "203.0.113.9");
   assert.equal(headers.get("cf-ipcountry"), "SA");
   assert.equal(headers.get("x-forwarded-host"), "bondata-gateway.tegaraowner.workers.dev");
+  assert.equal(headers.get("x-origin-forwarded-host"), "bondata-gateway.tegaraowner.workers.dev");
   assert.equal(headers.get("x-forwarded-proto"), "https");
   assert.equal(headers.get("authorization"), "Bearer test-token");
   assert.equal(headers.get("cookie"), "client_session=abc");
