@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import worker from "../../../infra/cloudflare/admin-worker.mjs";
 
 const WORKER_ORIGIN = "https://insurance-tameni-admin.tegaraowner.workers.dev";
+const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ENV = {
   BACKEND_ORIGIN: "https://backend.example",
   ASSETS: { fetch: async () => new Response("asset") }
@@ -179,4 +183,9 @@ test("admin Worker proxies backend 500 responses without masking the backend con
       assert.match(response.headers.get("content-type") || "", /text\/html/);
     }
   );
+});
+
+test("admin static assets ship a browser cache policy for hashed bundles", () => {
+  const headers = fs.readFileSync(path.join(adminRoot, "public", "_headers"), "utf8");
+  assert.match(headers, /\/assets\/\*[\s\S]*Cache-Control:\s*public, max-age=86400/);
 });

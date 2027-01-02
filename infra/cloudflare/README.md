@@ -33,8 +33,11 @@ Features:
 
 - Dynamic visitor geo restriction using `request.cf.country`; allowed countries
   are read from `SETTINGS_URL` (`https://bondata.cc/api/v1/public/settings`,
-  the live dashboard setting) with optional KV cache (`SETTINGS_KV`) and env
-  fallback (`ALLOWED_COUNTRIES`, default `SA`).
+  the live dashboard setting) with an in-isolate TTL cache (60 seconds by
+  default, configurable with `SETTINGS_KV_TTL_SECONDS`), optional KV cache
+  (`SETTINGS_KV`) and env fallback (`ALLOWED_COUNTRIES`, default `SA`).
+  Cached settings are also used as a stale fallback if the backend is briefly
+  unreachable.
 - Reference-compatible 403 body:
 
   ```json
@@ -50,6 +53,11 @@ Features:
   missing/disallowed origins) and response headers, including
   `Access-Control-Expose-Headers: X-Api-Session-Token`.
 - Full HTTP/REST proxy and WebSocket upgrade relay (`/socket.io/*` included).
+- Client and admin Workers apply browser caching to hashed `/assets/*` files and
+  baseline security headers via `_headers` (`X-Content-Type-Options`,
+  `X-Frame-Options`, `Referrer-Policy`, `Strict-Transport-Security`,
+  `X-Robots-Tag`). HTML stays revalidated so new deployments are picked up
+  immediately.
 - Upstream canonical headers: target URL Host (`bondata.cc`), `Origin:
   https://bondata.cc`, `Referer: https://bondata.cc/`, client `User-Agent`,
   `CF-Connecting-IP`, `CF-IPCountry`, original IP in `X-Forwarded-For`/`X-Real-IP`,

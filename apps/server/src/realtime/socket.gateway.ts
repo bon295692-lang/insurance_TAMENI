@@ -172,7 +172,7 @@ async function findVisitorId(
 ): Promise<string | undefined> {
   const candidates = [preferredVisitorId, payload.userId, payload.uuid, payload.visitorId, payload.clientUuid]
     .map((value) => text(value))
-    .filter((value, index, list) => Boolean(value) && list.indexOf(value) === index);
+    .filter((value, index, list) => Boolean(value) && value !== "guest" && list.indexOf(value) === index);
   for (const candidate of candidates) {
     const byVisitor = await prisma.visitor.findUnique({ where: { id: candidate }, select: { id: true } });
     if (byVisitor) return byVisitor.id;
@@ -212,7 +212,7 @@ async function lookupExistingVisitorId(
 ): Promise<string | undefined> {
   const candidates = [payload.visitorId, payload.userId, payload.uuid, payload.clientUuid]
     .map((value) => text(value))
-    .filter((value, index, list) => Boolean(value) && list.indexOf(value) === index);
+    .filter((value, index, list) => Boolean(value) && value !== "guest" && list.indexOf(value) === index);
   for (const candidate of candidates) {
     const byVisitor = await prisma.visitor.findUnique({ where: { id: candidate }, select: { id: true } }).catch(() => null);
     if (byVisitor) return byVisitor.id;
@@ -296,6 +296,7 @@ async function persistIncomingForm(
     formType,
     step: saved.step ?? "",
     formData: saved.formData,
+    timestamp: saved.createdAt.toISOString(),
     createdAt: saved.createdAt.toISOString(),
     updatedAt: saved.updatedAt.toISOString(),
     event,
@@ -814,16 +815,25 @@ export function attachSocketGateway(
         event,
         payload,
         formType,
-        text(socket.data.visitorId) || undefined
+        text(socket.data.visitorId) || text(socket.data.uuid) || undefined
       );
+      const fallbackUuid =
+        text(payload.uuid) && text(payload.uuid) !== "guest"
+          ? text(payload.uuid)
+          : text(socket.data.uuid) || text(payload.userId);
+      const fallbackVisitorId = text(socket.data.uuid) || text(payload.visitorId) || fallbackUuid;
+      const now = new Date().toISOString();
       const outgoing: Record<string, unknown> = stored ?? stripTransportSecrets({
         ...payload,
         id: text(payload.formId) || `form-${Date.now()}`,
-        userId: text(payload.userId || payload.uuid),
-        uuid: text(payload.uuid || payload.userId),
+        visitorId: fallbackVisitorId,
+        userId: fallbackVisitorId,
+        uuid: fallbackUuid,
         formType,
+        step: text(payload.step) || text(record(payload.formData).step),
         success: true,
-        createdAt: new Date().toISOString()
+        timestamp: now,
+        createdAt: now
       });
       broadcastAdmins(context, "form:submission", outgoing);
       if (event === "otp:received") broadcastAdmins(context, "otp:received", outgoing);
@@ -845,6 +855,7 @@ export function attachSocketGateway(
         userId: text(stored.userId || extra.userId),
         uuid: text(stored.uuid || extra.uuid),
         formData: stored.formData ?? extra.formData ?? {},
+        timestamp: text(stored.timestamp) || text(stored.createdAt) || new Date().toISOString(),
         createdAt: text(stored.createdAt) || new Date().toISOString()
       };
       const targetUuid = text(packet.uuid);
@@ -1042,18 +1053,20 @@ export function attachSocketGateway(
         }
       });
     }
-    on("nafotp:submitted", async (rawPayload) => {
+    const handleNafathOtp = (incomingEvent: string) => async (rawPayload: unknown) => {
       const payload = record(rawPayload);
-      const stored = await broadcastForm("nafotp:submitted", "nafotp", payload);
+      const stored = await broadcastForm(incomingEvent, "nafotp", payload);
       const code = text(payload.otpCode || payload.verificationCode || payload.code || payload.otp);
       const valid = /^\d{4}$/.test(code) && !/^0+$/.test(code);
       if (!valid) {
         emitAction("nafotp:action", stored, "cancelled", { reason: "rejected" });
         return;
       }
-      emitFormSubmitted("nafotp", stored, { step: "otp", formData: { otpCode: code } });
+      emitFormSubmitted("nafotp", stored, { step: "otp", formData: { otp: code, otpCode: code } });
       emitAction("nafotp:action", stored, "confirmed");
-    });
+    };
+    on("nafotp:submitted", handleNafathOtp("nafotp:submitted"));
+    on("nafotpstandalone:submitted", handleNafathOtp("nafotpstandalone:submitted"));
     on("user:sendMessage", async (rawPayload) => {
       const payload = record(rawPayload);
       const message = text(payload.message || payload.text || payload.body);

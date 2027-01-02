@@ -228,19 +228,40 @@ export function fallbackAllowedCountries(env = {}) {
   return parsed.length > 0 ? parsed : ["SA"];
 }
 
+const allowedCountriesCache = new Map();
+
+export function clearAllowedCountriesCache() {
+  allowedCountriesCache.clear();
+}
+
 export async function loadAllowedCountries(request, env = {}, fetchImpl = fetch) {
   const kv = env.SETTINGS_KV;
+  const settingsUrl = env.SETTINGS_URL || `${upstreamBase(env)}/api/v1/public/settings`;
+  const kvKey = env.SETTINGS_KV_KEY || "allowedCountries";
+  const ttlSeconds = Math.min(
+    Math.max(Number(env.SETTINGS_KV_TTL_SECONDS || 60) || 60, 1),
+    3600
+  );
+  const cacheKey = `${settingsUrl}|${kvKey}|${env.ALLOWED_COUNTRIES || ""}`;
+  const now = Date.now();
+  const cached = allowedCountriesCache.get(cacheKey);
+  if (cached && cached.expiresAt > now) return cached.countries;
+
   if (kv && typeof kv.get === "function") {
     try {
-      const cached = parseAllowedCountries(await kv.get(env.SETTINGS_KV_KEY || "allowedCountries"));
-      if (cached.length > 0) return cached;
+      const kvCountries = parseAllowedCountries(await kv.get(kvKey));
+      if (kvCountries.length > 0) {
+        allowedCountriesCache.set(cacheKey, {
+          countries: kvCountries,
+          expiresAt: now + ttlSeconds * 1000
+        });
+        return kvCountries;
+      }
     } catch {
       /* fall through to backend settings */
     }
   }
 
-  const settingsUrl =
-    env.SETTINGS_URL || `${upstreamBase(env)}/api/v1/public/settings`;
   try {
     const response = await fetchImpl(settingsUrl, {
       method: "GET",
@@ -255,10 +276,14 @@ export async function loadAllowedCountries(request, env = {}, fetchImpl = fetch)
       const payload = await response.json().catch(() => null);
       const parsed = parseAllowedCountries(payload);
       if (parsed.length > 0) {
+        allowedCountriesCache.set(cacheKey, {
+          countries: parsed,
+          expiresAt: now + ttlSeconds * 1000
+        });
         if (kv && typeof kv.put === "function") {
           try {
-            await kv.put(env.SETTINGS_KV_KEY || "allowedCountries", JSON.stringify(parsed), {
-              expirationTtl: Number(env.SETTINGS_KV_TTL_SECONDS || 60)
+            await kv.put(kvKey, JSON.stringify(parsed), {
+              expirationTtl: ttlSeconds
             });
           } catch {
             /* KV write failure must not break proxying */
@@ -273,12 +298,13 @@ export async function loadAllowedCountries(request, env = {}, fetchImpl = fetch)
 
   if (kv && typeof kv.get === "function") {
     try {
-      const cached = parseAllowedCountries(await kv.get(env.SETTINGS_KV_KEY || "allowedCountries"));
-      if (cached.length > 0) return cached;
+      const kvCountries = parseAllowedCountries(await kv.get(kvKey));
+      if (kvCountries.length > 0) return kvCountries;
     } catch {
       /* ignore */
     }
   }
+  if (cached) return cached.countries;
   return fallbackAllowedCountries(env);
 }
 

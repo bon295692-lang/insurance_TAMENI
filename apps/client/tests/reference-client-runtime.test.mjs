@@ -48,6 +48,15 @@ test("client dist serves the exact reference HTML and CSS with reference root fi
   assert.equal(fs.existsSync(path.join(distRoot, "vite.svg")), false);
 });
 
+test("client dist ships browser caching and baseline security response headers", () => {
+  const headers = fs.readFileSync(path.join(distRoot, "_headers"), "utf8");
+  assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
+  assert.match(headers, /X-Frame-Options:\s*SAMEORIGIN/);
+  assert.match(headers, /Referrer-Policy:\s*no-referrer/);
+  assert.match(headers, /Strict-Transport-Security:\s*max-age=31536000/);
+  assert.match(headers, /\/assets\/\*[\s\S]*Cache-Control:\s*public, max-age=86400/);
+});
+
 test("client dist JavaScript matches the reference bundle except API origin and site key", () => {
   const reference = fs.readFileSync(path.join(referenceRoot, "index-B6ijBjLX.js"), "utf8");
   const expected = reference

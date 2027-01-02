@@ -89,6 +89,11 @@ if (sha256(robotsPath) !== EXPECTED_ROBOTS_SHA) {
 }
 fs.copyFileSync(faviconPath, path.join(distRoot, "favicon.svg"));
 fs.copyFileSync(robotsPath, path.join(distRoot, "robots.txt"));
+const headersPath = path.join(publicRoot, "_headers");
+if (!fs.existsSync(headersPath)) {
+  throw new Error("public _headers file missing");
+}
+fs.copyFileSync(headersPath, path.join(distRoot, "_headers"));
 
 let copiedAssets = 0;
 function copyPublicAssets(sourceDir, relativeBase = "") {

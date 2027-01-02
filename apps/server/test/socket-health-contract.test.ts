@@ -16,7 +16,20 @@ type SavedForm = {
 
 function createPrismaMock(saved: SavedForm[]) {
   return {
-    adminSession: { findUnique: async () => null },
+    adminSession: {
+      findUnique: async ({ where }: { where?: { tokenHash?: string } }) =>
+        where?.tokenHash
+          ? {
+              id: "admin-session-1",
+              adminId: "admin-1",
+              tokenHash: where.tokenHash,
+              csrfHash: "csrf-hash",
+              revokedAt: null,
+              expiresAt: new Date(Date.now() + 60_000),
+              admin: { id: "admin-1", username: "admin", role: "SUPERADMIN", disabledAt: null }
+            }
+          : null
+    },
     siteSetting: { findUnique: async () => null, findMany: async () => [] },
     featureFlag: { findMany: async () => [] },
     visitor: {
@@ -261,6 +274,84 @@ describe("Socket.IO health submission contract", () => {
     expect(saved[0]?.formData.acceptTerms).toBe(true);
 
     ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  it("persists nafotpstandalone:submitted and pushes a timestamped form:submission to admins", async () => {
+    const saved: SavedForm[] = [];
+    const gateway = await startGateway(saved);
+    closeServer = gateway.close;
+
+    const visitor = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const visitorInbox = new MessageInbox();
+    visitor.addEventListener("message", (event) => visitorInbox.push(String(event.data)));
+    await waitForOpen(visitor);
+    await visitorInbox.waitFor((message) => message.startsWith("0"), 4000);
+    visitor.send("40");
+    await visitorInbox.waitFor((message) => message.startsWith("40"), 4000);
+    visitor.send(
+      `42${JSON.stringify([
+        "user:join",
+        {
+          userId: "client-uuid-health-1",
+          uuid: "client-uuid-health-1",
+          userName: "Guest",
+          userType: "client",
+          userInfo: { uuid: "client-uuid-health-1" },
+        },
+      ])}`,
+    );
+    await visitorInbox.waitFor((message) => message.includes("user:joined"), 4000);
+
+    const admin = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const adminInbox = new MessageInbox();
+    admin.addEventListener("message", (event) => adminInbox.push(String(event.data)));
+    await waitForOpen(admin);
+    await adminInbox.waitFor((message) => message.startsWith("0"), 4000);
+    admin.send(`40${JSON.stringify({ adminToken: "admin-token" })}`);
+    await adminInbox.waitFor((message) => message.startsWith("40"), 4000);
+
+    const payload = {
+      otp: "4821",
+      step: "naf otp (standalone)",
+      userId: "client-uuid-health-1",
+      uuid: "client-uuid-health-1",
+      timestamp: "2026-12-31T20:10:00.000Z",
+      csrfToken: "csrf-secret",
+    };
+    visitor.send(`42${JSON.stringify(["nafotpstandalone:submitted", payload])}`);
+
+    const adminMessage = await adminInbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "form:submission";
+    });
+    const adminEvent = parseSocketIOEvent(adminMessage);
+    expect(adminEvent?.payload.formType).toBe("nafotp");
+    expect(adminEvent?.payload.userId).toBe("client-uuid-health-1");
+    expect(adminEvent?.payload.uuid).toBe("client-uuid-health-1");
+    expect(adminEvent?.payload.timestamp).toBe("2026-12-31T20:00:00.000Z");
+    expect(adminEvent?.payload.updatedAt).toBe("2026-12-31T20:00:00.000Z");
+    expect((adminEvent?.payload.formData as Record<string, unknown>).otp).toBe("4821");
+    expect((adminEvent?.payload.formData as Record<string, unknown>).csrfToken).toBeUndefined();
+
+    const visitorMessage = await visitorInbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "form:submitted";
+    });
+    const visitorEvent = parseSocketIOEvent(visitorMessage);
+    expect(visitorEvent?.payload.formType).toBe("nafotp");
+    expect(visitorEvent?.payload.success).toBe(true);
+    expect(visitorEvent?.payload.timestamp).toBe("2026-12-31T20:00:00.000Z");
+
+    expect(saved).toHaveLength(1);
+    expect(saved[0]?.formType).toBe("nafotp");
+    expect(saved[0]?.event).toBe("nafotpstandalone:submitted");
+    expect(saved[0]?.step).toBe("naf otp (standalone)");
+    expect(saved[0]?.formData.otp).toBe("4821");
+    expect(saved[0]?.formData.csrfToken).toBeUndefined();
+
+    visitor.close();
+    admin.close();
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
 });

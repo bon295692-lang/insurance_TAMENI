@@ -60,6 +60,12 @@ function requestToken(request: CompatRequest): string | undefined {
 }
 
 function mapSubmission(row: Awaited<ReturnType<AdminService["listForms"]>>[number]) {
+  const createdAt =
+    typeof row.createdAt === "string" ? row.createdAt : new Date(row.createdAt).toISOString();
+  const updatedAtRaw = "updatedAt" in row ? row.updatedAt : undefined;
+  const updatedAt = typeof updatedAtRaw === "string" && updatedAtRaw ? updatedAtRaw : createdAt;
+  const timestampRaw = "timestamp" in row ? row.timestamp : undefined;
+  const timestamp = typeof timestampRaw === "string" && timestampRaw ? timestampRaw : createdAt;
   return {
     id: row.id,
     visitorId: row.visitorId,
@@ -73,9 +79,12 @@ function mapSubmission(row: Awaited<ReturnType<AdminService["listForms"]>>[numbe
     source: row.source,
     event: row.event,
     clientFormId: row.clientFormId,
+    clientUuid: row.clientUuid,
     clientCuid: row.clientUuid,
-    createdAt: row.createdAt,
-    updatedAt: row.createdAt
+    createdAt,
+    updatedAt,
+    timestamp,
+    submittedAt: row.submittedAt ?? null
   };
 }
 
@@ -161,7 +170,12 @@ export class AdminCompatController {
     const rows = await this.admins.listForms({ limit: String(take), query: filter });
     const wanted = new Set([userId, uuid].filter(Boolean).map(String));
     const filtered = wanted.size
-      ? rows.filter((row) => wanted.has(row.visitorId) || (row.clientUuid ? wanted.has(row.clientUuid) : false))
+      ? rows.filter(
+          (row) =>
+            wanted.has(row.visitorId) ||
+            wanted.has(row.uuid) ||
+            (row.clientUuid ? wanted.has(row.clientUuid) : false)
+        )
       : rows;
     return { submissions: filtered.map(mapSubmission) };
   }

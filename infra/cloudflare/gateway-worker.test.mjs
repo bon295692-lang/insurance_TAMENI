@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker, {
   buildUpstreamHeaders,
+  clearAllowedCountriesCache,
   corsPreflightResponse,
   geoDeniedResponse,
   isAdminPath,
   isAdminSocketRequest,
+  loadAllowedCountries,
   parseAllowedCountries,
   proxyRequest,
   resolveAdminOrigins,
@@ -180,6 +182,7 @@ test("WebSocket upgrade is relayed with canonical Origin/Referer and Upgrade hea
 });
 
 test("worker default fetch blocks SG using dynamic settings before proxying", async () => {
+  clearAllowedCountriesCache();
   const originalFetch = globalThis.fetch;
   let settingsRequested = false;
   globalThis.fetch = async (url) => {
@@ -251,6 +254,7 @@ test("admin API paths are exempt from visitor geo blocking", async () => {
 });
 
 test("admin Socket.IO from the admin origin bypasses geo while visitor sockets stay restricted", async () => {
+  clearAllowedCountriesCache();
   const originalFetch = globalThis.fetch;
   let captured = null;
   globalThis.fetch = async (url, init) => {
@@ -298,4 +302,24 @@ test("admin Socket.IO from the admin origin bypasses geo while visitor sockets s
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("allowed-country settings are cached per isolate between requests", async () => {
+  clearAllowedCountriesCache();
+  let settingsRequests = 0;
+  const fetchImpl = async (url) => {
+    settingsRequests += 1;
+    assert.equal(String(url), "https://bondata.cc/api/v1/public/settings");
+    return new Response(JSON.stringify({ allowedCountries: ["SA"] }), {
+      status: 200,
+      headers: { "content-type": "application/json" }
+    });
+  };
+  const cachedEnv = { ...env, SETTINGS_KV_TTL_SECONDS: "60" };
+  const first = await loadAllowedCountries(new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit"), cachedEnv, fetchImpl);
+  const second = await loadAllowedCountries(new Request("https://bondata-gateway.tegaraowner.workers.dev/breinit"), cachedEnv, fetchImpl);
+  assert.deepEqual(first, ["SA"]);
+  assert.deepEqual(second, ["SA"]);
+  assert.equal(settingsRequests, 1);
+  clearAllowedCountriesCache();
 });

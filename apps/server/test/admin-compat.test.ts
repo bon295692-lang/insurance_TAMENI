@@ -107,7 +107,9 @@ describe("admin login throttle and compatibility API", () => {
       step: "details",
       productType: "motor",
       status: "submitted",
-      createdAt: new Date().toISOString(),
+      createdAt: "2026-12-31T20:00:00.000Z",
+      updatedAt: "2026-12-31T20:05:00.000Z",
+      timestamp: "2026-12-31T20:00:00.000Z",
       formData: { name: "أحمد" },
       visitor: { id: "visitor-1", city: "الرياض", country: "SA", device: "iOS", status: "active" },
       offersCount: 0,
@@ -168,7 +170,14 @@ describe("admin login throttle and compatibility API", () => {
     const controller = new AdminCompatController(admins as never);
     const submissions = await controller.formSubmissions("visitor-1", "visitor-1", "50");
     expect(submissions.submissions).toHaveLength(1);
-    expect(submissions.submissions[0]).toMatchObject({ userId: "visitor-1", uuid: "visitor-1", formType: "motor" });
+    expect(submissions.submissions[0]).toMatchObject({
+      userId: "visitor-1",
+      uuid: "visitor-1",
+      formType: "motor",
+      clientUuid: "visitor-1",
+      timestamp: "2026-12-31T20:00:00.000Z",
+      updatedAt: "2026-12-31T20:05:00.000Z"
+    });
     const search = await controller.searchForms("أحمد", "10");
     expect(search.results).toHaveLength(1);
     const exported = await controller.exportCards();
