@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  geoCountryFromHeaders,
   isAdminGeoExemptPath,
+  isLoopbackAddress,
   isSocketIoPath,
-  isVisitorGeoExemptPath
+  isVisitorGeoExemptPath,
+  resolveGeoCountry
 } from "../src/common/geo-policy";
 
 describe("visitor geo policy", () => {
@@ -29,6 +32,20 @@ describe("visitor geo policy", () => {
     expect(isVisitorGeoExemptPath("/api/user/init")).toBe(false);
     expect(isVisitorGeoExemptPath("/api/vicinfomain/createRequest")).toBe(false);
     expect(isVisitorGeoExemptPath("/api/health")).toBe(false);
+    expect(isVisitorGeoExemptPath("/api/v1/health")).toBe(true);
     expect(isVisitorGeoExemptPath("/api/v1/public/settings")).toBe(true);
+  });
+
+  it("fails closed when a CDN country header is missing on non-loopback traffic", () => {
+    expect(geoCountryFromHeaders({})).toBeNull();
+    expect(geoCountryFromHeaders({ "cf-ipcountry": "us" })).toBe("US");
+    expect(resolveGeoCountry({}, "172.18.0.5")).toBeNull();
+    expect(resolveGeoCountry({}, "::ffff:192.0.2.10")).toBeNull();
+    expect(resolveGeoCountry({}, "127.0.0.1")).toBe("SA");
+    expect(resolveGeoCountry({}, "::ffff:127.0.0.1")).toBe("SA");
+    expect(resolveGeoCountry({}, "::1")).toBe("SA");
+    expect(resolveGeoCountry({ "x-geo-country": "jo" }, "172.18.0.5")).toBe("JO");
+    expect(isLoopbackAddress("127.0.0.1")).toBe(true);
+    expect(isLoopbackAddress("172.18.0.5")).toBe(false);
   });
 });

@@ -31,6 +31,16 @@ export class SessionService {
     return this.store.get(token);
   }
 
+  async register(token: string, visitorId: string, csrfToken: string): Promise<SessionRecord> {
+    const record: SessionRecord = {
+      visitorId,
+      csrfToken,
+      expiresAt: new Date(Date.now() + env.SESSION_TTL_SECONDS * 1000).toISOString()
+    };
+    await this.store.set(token, record, env.SESSION_TTL_SECONDS);
+    return record;
+  }
+
   async revoke(token: string): Promise<void> {
     await this.store.delete(token);
   }

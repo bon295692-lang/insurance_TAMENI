@@ -1,6 +1,10 @@
-import { Controller, Get, Post, Req, Res } from "@nestjs/common";
+import { Controller, Get, Optional, Post, Req, Res } from "@nestjs/common";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { sessionCookiePolicy } from "../common/public-origins";
+import { env } from "../config/env";
 import { PrismaService } from "../prisma/prisma.service";
+import { SessionService } from "../session/session.service";
+import { API_HEADERS } from "./protocol";
 import {
   handleBreinit,
   handleCaptchaGet,
@@ -36,7 +40,10 @@ function normalizeCountries(value: unknown): string[] {
 
 @Controller()
 export class CompatApiController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly sessions?: SessionService
+  ) {}
 
   private async allowedCountries(): Promise<string[]> {
     try {
@@ -71,7 +78,11 @@ export class CompatApiController {
     return new Request(url, { method, headers, body });
   }
 
-  private async send(reply: FastifyReply, response: Response): Promise<FastifyReply> {
+  private async send(
+    reply: FastifyReply,
+    response: Response,
+    extraCookies: string[] = []
+  ): Promise<FastifyReply> {
     reply.code(response.status);
     response.headers.forEach((value, key) => {
       const lower = key.toLowerCase();
@@ -80,9 +91,46 @@ export class CompatApiController {
     });
     const setCookies =
       typeof response.headers.getSetCookie === "function" ? response.headers.getSetCookie() : [];
-    if (setCookies.length > 0) reply.header("set-cookie", setCookies);
+    const allCookies = [...setCookies, ...extraCookies];
+    if (allCookies.length > 0) reply.header("set-cookie", allCookies);
     const buffer = Buffer.from(await response.arrayBuffer());
     return reply.send(buffer);
+  }
+
+  private async registerVisitorSession(
+    request: FastifyRequest,
+    response: Response
+  ): Promise<string[]> {
+    if (!this.sessions || !response.ok) return [];
+    const token = response.headers.get(API_HEADERS.sessionToken)?.trim() ?? "";
+    if (!token) return [];
+    try {
+      const payload = (await response.clone().json()) as {
+        userInfo?: { uuid?: unknown };
+        session?: { csrfToken?: unknown };
+      };
+      const visitorId =
+        typeof payload.userInfo?.uuid === "string" ? payload.userInfo.uuid.trim() : "";
+      const csrfToken =
+        typeof payload.session?.csrfToken === "string" ? payload.session.csrfToken.trim() : "";
+      if (!visitorId || !csrfToken) return [];
+      await this.sessions.register(token, visitorId, csrfToken);
+      const policy = sessionCookiePolicy(
+        (request.headers ?? {}) as Record<string, string | string[] | undefined>
+      );
+      const parts = [
+        `${env.SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`,
+        "Path=/",
+        `Max-Age=${env.SESSION_TTL_SECONDS}`,
+        "HttpOnly",
+        `SameSite=${policy.sameSite === "none" ? "None" : "Lax"}`
+      ];
+      if (policy.secure) parts.push("Secure");
+      if (policy.domain) parts.push(`Domain=${policy.domain}`);
+      return [parts.join("; ")];
+    } catch {
+      return [];
+    }
   }
 
   @Get("breinit")
@@ -96,14 +144,16 @@ export class CompatApiController {
   async userInitGet(@Req() request: FastifyRequest, @Res() reply: FastifyReply) {
     const webRequest = await this.toWebRequest(request);
     const response = handleUserInitGet(webRequest, await this.allowedCountries());
-    return this.send(reply, response);
+    const extraCookies = await this.registerVisitorSession(request, response);
+    return this.send(reply, response, extraCookies);
   }
 
   @Post("api/user/init")
   async userInitPost(@Req() request: FastifyRequest, @Res() reply: FastifyReply) {
     const webRequest = await this.toWebRequest(request);
     const response = await handleUserInitPost(webRequest, await this.allowedCountries());
-    return this.send(reply, response);
+    const extraCookies = await this.registerVisitorSession(request, response);
+    return this.send(reply, response, extraCookies);
   }
 
   @Get("api/health")

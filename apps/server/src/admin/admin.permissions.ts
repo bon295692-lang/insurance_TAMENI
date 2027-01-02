@@ -53,3 +53,8 @@ export const PERMISSIONS: Record<AdminRole, AdminPermission[]> = {
 
 export const PERMISSION_KEY = "admin_permission";
 export const RequirePermission = (permission: AdminPermission) => SetMetadata(PERMISSION_KEY, permission);
+
+export function hasAdminPermission(role: string, permission: AdminPermission): boolean {
+  const permissions = PERMISSIONS[role as AdminRole];
+  return Array.isArray(permissions) && permissions.includes(permission);
+}

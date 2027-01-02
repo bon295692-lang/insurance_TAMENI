@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { UnauthorizedException } from "@nestjs/common";
 import { AdminAuthGuard, AdminCsrfGuard, csrfTokenForSession, sha256 } from "../src/admin/admin.auth.guard";
+import { hasAdminPermission } from "../src/admin/admin.permissions";
 import { AdminController } from "../src/admin/admin.controller";
 import { encodeBase32, hotp, verifyTotp } from "../src/admin/totp";
 import { hashPassword, verifyPassword } from "../src/admin/password";
@@ -16,6 +17,19 @@ function httpContext(request: Record<string, unknown>) {
 }
 
 describe("admin security primitives", () => {
+  it("enforces the role permission matrix consistently", () => {
+    expect(hasAdminPermission("SUPERADMIN", "settings:write")).toBe(true);
+    expect(hasAdminPermission("OPS_MANAGER", "settings:write")).toBe(true);
+    expect(hasAdminPermission("OPS_MANAGER", "admins:manage")).toBe(false);
+    expect(hasAdminPermission("SUPPORT", "leads:write")).toBe(true);
+    expect(hasAdminPermission("SUPPORT", "settings:write")).toBe(false);
+    expect(hasAdminPermission("AUDITOR", "settings:read")).toBe(true);
+    expect(hasAdminPermission("AUDITOR", "settings:write")).toBe(false);
+    expect(hasAdminPermission("VIEWER", "leads:read")).toBe(true);
+    expect(hasAdminPermission("VIEWER", "leads:write")).toBe(false);
+    expect(hasAdminPermission("UNKNOWN_ROLE", "dashboard:read")).toBe(false);
+  });
+
   it("hashes and verifies admin passwords", async () => {
     const hash = await hashPassword("a-long-admin-password");
     expect(hash.startsWith("scrypt$")).toBe(true);

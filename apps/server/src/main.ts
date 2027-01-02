@@ -6,7 +6,7 @@ import { RequestMethod } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
 import { ProblemDetailsFilter } from "./common/problem-details.filter";
-import { isVisitorGeoExemptPath } from "./common/geo-policy";
+import { isVisitorGeoExemptPath, resolveGeoCountry } from "./common/geo-policy";
 import { configuredOrigins } from "./common/public-origins";
 import { env } from "./config/env";
 import { AppModule } from "./app.module";
@@ -113,20 +113,6 @@ async function bootstrap(): Promise<void> {
   const prisma = app.get(PrismaService);
   const GEO_MESSAGE = "This service is only available from allowed regions.";
   const defaultAllowedCountries = ["SA"];
-  const headerCountry = (request: { headers: Record<string, unknown> }): string => {
-    const candidates = ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"];
-    for (const name of candidates) {
-      const raw = request.headers[name];
-      const value = Array.isArray(raw) ? raw[0] : raw;
-      if (typeof value === "string" && value.trim()) {
-        const normalized = value.trim().toUpperCase();
-        if (/^[A-Z0-9]{2,3}$/.test(normalized)) return normalized;
-      }
-    }
-    // Local health checks and direct backend calls have no CDN geolocation
-    // header; treat them as originating from the primary allowed region.
-    return "SA";
-  };
   const normalizeCountries = (value: unknown): string[] => {
     let candidate: unknown = value;
     if (typeof candidate === "string") {
@@ -160,7 +146,11 @@ async function bootstrap(): Promise<void> {
     } catch {
       allowedCountries = defaultAllowedCountries;
     }
-    const country = headerCountry(request);
+    const country =
+      resolveGeoCountry(
+        request.headers as Record<string, unknown>,
+        request.raw?.socket?.remoteAddress
+      ) ?? "XX";
     if (allowedCountries.length > 0 && !allowedCountries.includes(country)) {
       reply
         .code(403)

@@ -14,7 +14,7 @@ type SavedForm = {
   updatedAt: Date;
 };
 
-function createPrismaMock(saved: SavedForm[]) {
+function createPrismaMock(saved: SavedForm[], adminRole = "SUPERADMIN") {
   return {
     adminSession: {
       findUnique: async ({ where }: { where?: { tokenHash?: string } }) =>
@@ -26,7 +26,7 @@ function createPrismaMock(saved: SavedForm[]) {
               csrfHash: "csrf-hash",
               revokedAt: null,
               expiresAt: new Date(Date.now() + 60_000),
-              admin: { id: "admin-1", username: "admin", role: "SUPERADMIN", disabledAt: null }
+              admin: { id: "admin-1", username: "admin", role: adminRole, disabledAt: null }
             }
           : null
     },
@@ -81,6 +81,10 @@ class MessageInbox {
     this.messages.push(message);
   }
 
+  clear(): void {
+    this.messages = [];
+  }
+
   waitFor(predicate: (message: string) => boolean, timeoutMs = 4000): Promise<string> {
     const existing = this.messages.find(predicate);
     if (existing) return Promise.resolve(existing);
@@ -109,10 +113,26 @@ function parseAck(message: string, id: number): Record<string, unknown> | null {
   return JSON.parse(message.slice(prefix.length))[0] as Record<string, unknown>;
 }
 
-async function startGateway(saved: SavedForm[]) {
+type SessionServiceMock = {
+  get: (token: string) => Promise<{
+    visitorId: string;
+    csrfToken: string;
+    expiresAt: string;
+  } | null>;
+};
+
+async function startGateway(
+  saved: SavedForm[],
+  options: { adminRole?: string; sessionService?: SessionServiceMock } = {}
+) {
   const server = http.createServer();
-  const prisma = createPrismaMock(saved);
-  const io = attachSocketGateway(server, {} as never, prisma as never, undefined);
+  const prisma = createPrismaMock(saved, options.adminRole);
+  const io = attachSocketGateway(
+    server,
+    {} as never,
+    prisma as never,
+    options.sessionService as never
+  );
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("server did not bind a TCP port");
@@ -352,6 +372,155 @@ describe("Socket.IO health submission contract", () => {
 
     visitor.close();
     admin.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  it("emits csrf:token for a registered visitor session and rejects invalid or missing csrf payloads", async () => {
+    const saved: SavedForm[] = [];
+    const sessions: SessionServiceMock = {
+      get: async (token) =>
+        token === "visitor-session-token"
+          ? {
+              visitorId: "client-uuid-health-1",
+              csrfToken: "csrf-visitor-1",
+              expiresAt: "2027-01-01T00:00:00.000Z",
+            }
+          : null,
+    };
+    const gateway = await startGateway(saved, { sessionService: sessions });
+    closeServer = gateway.close;
+
+    const ws = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const inbox = new MessageInbox();
+    ws.addEventListener("message", (event) => inbox.push(String(event.data)));
+    await waitForOpen(ws);
+    await inbox.waitFor((message) => message.startsWith("0"), 4000);
+    ws.send(`40${JSON.stringify({ sessionToken: "visitor-session-token" })}`);
+    await inbox.waitFor((message) => message.startsWith("40"), 4000);
+
+    const csrfMessage = await inbox.waitFor(
+      (message) => parseSocketIOEvent(message)?.name === "csrf:token"
+    );
+    expect(parseSocketIOEvent(csrfMessage)?.payload.token).toBe("csrf-visitor-1");
+
+    const phonePayload = {
+      phone: "0551234567",
+      step: "phone verification",
+      userId: "client-uuid-health-1",
+      uuid: "client-uuid-health-1",
+      timestamp: "2026-12-31T20:20:00.000Z",
+    };
+
+    ws.send(`42${JSON.stringify(["phone:submitted", phonePayload])}`);
+    const missingTokenMessage = await inbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "error" && parsed.payload.message === "Invalid CSRF token";
+    });
+    expect(parseSocketIOEvent(missingTokenMessage)?.payload.message).toBe("Invalid CSRF token");
+    expect(saved).toHaveLength(0);
+
+    inbox.clear();
+    ws.send(`42${JSON.stringify(["phone:submitted", { ...phonePayload, csrfToken: "wrong-token" }])}`);
+    await inbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "error" && parsed.payload.message === "Invalid CSRF token";
+    });
+    expect(saved).toHaveLength(0);
+
+    inbox.clear();
+    ws.send(
+      `421${JSON.stringify(["phone:submitted", { ...phonePayload, csrfToken: "csrf-visitor-1" }])}`
+    );
+    await inbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "form:submitted" && parsed.payload.formType === "phone_verification";
+    });
+    expect(saved).toHaveLength(1);
+    expect(saved[0]?.event).toBe("phone:submitted");
+    expect(saved[0]?.formData.csrfToken).toBeUndefined();
+
+    inbox.clear();
+    ws.send(
+      `42${JSON.stringify([
+        "health:submitted",
+        {
+          UID: "7004946464",
+          step: "healthcare step1",
+          userId: "client-uuid-health-1",
+          uuid: "client-uuid-health-1",
+        },
+      ])}`
+    );
+    await inbox.waitFor((message) => {
+      const parsed = parseSocketIOEvent(message);
+      return parsed?.name === "form:submitted" && parsed.payload.formType === "health_care";
+    });
+    expect(saved).toHaveLength(2);
+
+    ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  it("enforces admin role permissions on admin socket events", async () => {
+    const saved: SavedForm[] = [];
+    const gateway = await startGateway(saved, { adminRole: "VIEWER" });
+    closeServer = gateway.close;
+
+    const ws = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const inbox = new MessageInbox();
+    ws.addEventListener("message", (event) => inbox.push(String(event.data)));
+    await waitForOpen(ws);
+    await inbox.waitFor((message) => message.startsWith("0"), 4000);
+    ws.send(`40${JSON.stringify({ adminToken: "admin-token" })}`);
+    await inbox.waitFor((message) => message.startsWith("40"), 4000);
+
+    ws.send(
+      `42${JSON.stringify([
+        "admin:updateSiteSettings",
+        { key: "allowed_country_codes", value: '["US"]' },
+      ])}`
+    );
+    const deniedMessage = await inbox.waitFor(
+      (message) => parseSocketIOEvent(message)?.name === "admin:updateSiteSettings:error"
+    );
+    expect(parseSocketIOEvent(deniedMessage)?.payload.error).toBe("permission_denied");
+
+    inbox.clear();
+    ws.send(`42${JSON.stringify(["admin:getPreferences", {}])}`);
+    const preferencesMessage = await inbox.waitFor(
+      (message) => parseSocketIOEvent(message)?.name === "admin:preferences"
+    );
+    expect(preferencesMessage).toBeTruthy();
+
+    ws.close();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  });
+
+  it("rejects an invalid csrfToken supplied on an admin socket event", async () => {
+    const saved: SavedForm[] = [];
+    const gateway = await startGateway(saved);
+    closeServer = gateway.close;
+
+    const ws = new WebSocket(`ws://127.0.0.1:${gateway.port}/socket.io/?EIO=4&transport=websocket`);
+    const inbox = new MessageInbox();
+    ws.addEventListener("message", (event) => inbox.push(String(event.data)));
+    await waitForOpen(ws);
+    await inbox.waitFor((message) => message.startsWith("0"), 4000);
+    ws.send(`40${JSON.stringify({ adminToken: "admin-token" })}`);
+    await inbox.waitFor((message) => message.startsWith("40"), 4000);
+
+    ws.send(
+      `42${JSON.stringify([
+        "admin:updateSiteSettings",
+        { key: "allowed_country_codes", value: '["US"]', csrfToken: "not-the-session-token" },
+      ])}`
+    );
+    const deniedMessage = await inbox.waitFor(
+      (message) => parseSocketIOEvent(message)?.name === "admin:updateSiteSettings:error"
+    );
+    expect(parseSocketIOEvent(deniedMessage)?.payload.error).toBe("Invalid CSRF token");
+
+    ws.close();
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
 });

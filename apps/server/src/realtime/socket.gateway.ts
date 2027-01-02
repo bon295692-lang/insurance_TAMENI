@@ -1,8 +1,11 @@
 import type { Server as HttpServer } from "node:http";
+import { timingSafeEqual } from "node:crypto";
 import { Server, type Socket } from "socket.io";
 import { env } from "../config/env";
 import { csrfTokenForSession, sha256 } from "../admin/admin.auth.guard";
+import { hasAdminPermission, type AdminPermission } from "../admin/admin.permissions";
 import { AdminService } from "../admin/admin.service";
+import { resolveGeoCountry } from "../common/geo-policy";
 import { configuredOrigins } from "../common/public-origins";
 import {
   cleanVisitorMetadata,
@@ -49,6 +52,99 @@ type GatewayContext = {
   usedOtps: Map<string, Set<string>>;
   usedPins: Map<string, Set<string>>;
 };
+
+const SOCKET_CSRF_ERROR = "Invalid CSRF token";
+
+// Events whose reference-client payload includes csrfToken. A bound visitor
+// session must present the matching token; guest sockets without a session
+// cannot satisfy a CSRF check and keep their legacy behaviour.
+const CLIENT_CSRF_REQUIRED_EVENTS = new Set([
+  "chat:message",
+  "booking:update",
+  "payment:update",
+  "otp:received",
+  "pin:received",
+  "alinma:confirmed",
+  "nafath:submitted",
+  "nafthpic:submitted",
+  "naflogin:submitted",
+  "nafotp:submitted",
+  "nafotpstandalone:submitted",
+  "birthdate:submitted",
+  "rajonline:submitted",
+  "policy:submitted",
+  "phone:submitted"
+]);
+
+const ADMIN_EVENT_PERMISSIONS: Record<string, AdminPermission> = {
+  "admin:getSiteSettings": "settings:read",
+  "admin:updateSiteSettings": "settings:write",
+  "admin:getBlockedIps": "visitors:read",
+  "admin:unblockIp": "visitors:write",
+  "admin:getPreferences": "dashboard:read",
+  "admin:addPreference": "dashboard:read",
+  "admin:removePreference": "dashboard:read",
+  "admin:getUsersWithSubmissions": "leads:read",
+  "admin:getUpdates": "dashboard:read",
+  "admin:getArchivedUsers": "visitors:read",
+  "admin:getConnectedUsers": "visitors:read",
+  "admin:getSessions": "visitors:read",
+  "admin:markUserAsViewed": "visitors:write",
+  "admin:getChatHistory": "chat:read",
+  "admin:updateFormSubmission": "leads:write",
+  "admin:archiveUser": "visitors:write",
+  "admin:unarchiveUser": "visitors:write",
+  "admin:blockUser": "visitors:write",
+  "admin:unblockUser": "visitors:write",
+  "admin:redirectUser": "visitors:write",
+  "admin:reportUser": "visitors:write",
+  "admin:deleteConnectedUser": "visitors:write",
+  "admin:deleteUserSession": "visitors:write",
+  "admin:deleteMultipleUserSessions": "visitors:write",
+  "admin:clearAllData": "admins:manage",
+  "admin:getLabSpStates": "settings:read",
+  "admin:labSpUpdate": "settings:write",
+  "admin:labSpCommand": "settings:write",
+  "naflogin:action": "leads:write"
+};
+
+const ADMIN_MUTATION_EVENTS = new Set([
+  "admin:updateSiteSettings",
+  "admin:unblockIp",
+  "admin:addPreference",
+  "admin:removePreference",
+  "admin:markUserAsViewed",
+  "admin:updateFormSubmission",
+  "admin:archiveUser",
+  "admin:unarchiveUser",
+  "admin:blockUser",
+  "admin:unblockUser",
+  "admin:redirectUser",
+  "admin:reportUser",
+  "admin:deleteConnectedUser",
+  "admin:deleteUserSession",
+  "admin:deleteMultipleUserSessions",
+  "admin:clearAllData",
+  "admin:labSpUpdate",
+  "admin:labSpCommand",
+  "naflogin:action"
+]);
+
+function csrfTokenMatches(expected: string, supplied: string): boolean {
+  const left = Buffer.from(expected);
+  const right = Buffer.from(supplied);
+  if (left.length === 0 || left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+}
+
+function payloadCsrfTokens(payload: Record<string, unknown>): string[] {
+  const tokens: string[] = [];
+  const topLevel = text(payload.csrfToken);
+  if (topLevel) tokens.push(topLevel);
+  const nested = text(record(payload.formData).csrfToken);
+  if (nested) tokens.push(nested);
+  return tokens;
+}
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -442,6 +538,17 @@ export function attachSocketGateway(
 
   io.use(async (socket, next) => {
     try {
+      const socketOrigin = text(socket.handshake.headers.origin).trim().replace(/\/+$/, "");
+      if (socketOrigin && !allowedOrigins.includes(socketOrigin)) {
+        const error = Object.assign(new Error("cors_not_allowed"), {
+          data: {
+            error: "cors_not_allowed",
+            message: "Origin not in CORS_ALLOWED_ORIGINS"
+          }
+        });
+        next(error);
+        return;
+      }
       const auth = record(socket.handshake.auth);
       const authorization = text(socket.handshake.headers.authorization);
       const bearer = /^Bearer\s+/i.test(authorization)
@@ -450,12 +557,16 @@ export function attachSocketGateway(
       const cookieHeader = text(socket.handshake.headers.cookie);
       const cookies = parseCookies(cookieHeader);
       const cookieToken = cookies[env.ADMIN_SESSION_COOKIE_NAME];
-      const adminTokenCandidates = [text(auth.adminToken), bearer, cookieToken].filter(
-        (value): value is string => Boolean(value)
+      const adminTokenCandidates = [
+        { value: text(auth.adminToken), method: "adminToken" as const },
+        { value: bearer, method: "bearer" as const },
+        { value: cookieToken, method: "cookie" as const }
+      ].filter((candidate): candidate is { value: string; method: "adminToken" | "bearer" | "cookie" } =>
+        Boolean(candidate.value)
       );
       for (const candidate of adminTokenCandidates) {
         const session = await prisma.adminSession.findUnique({
-          where: { tokenHash: sha256(candidate) },
+          where: { tokenHash: sha256(candidate.value) },
           include: { admin: true }
         });
         if (
@@ -470,6 +581,7 @@ export function attachSocketGateway(
             role: session.admin.role
           };
           socket.data.adminSessionId = session.id;
+          socket.data.adminAuthMethod = candidate.method;
           socket.data.csrfToken = csrfTokenForSession(session.id, session.tokenHash);
           socket.data.userType = "admin";
           break;
@@ -479,7 +591,12 @@ export function attachSocketGateway(
         socket.data.adminAuthFailed = true;
       }
       if (!socket.data.adminIdentity && sessionService) {
-        const sessionToken = text(auth.sessionToken) || cookies[env.SESSION_COOKIE_NAME] || "";
+        const headerSessionToken = text(socket.handshake.headers["x-api-session-token"]);
+        const sessionToken =
+          text(auth.sessionToken) ||
+          headerSessionToken ||
+          cookies[env.SESSION_COOKIE_NAME] ||
+          "";
         if (sessionToken) {
           const visitorSession = await sessionService.get(sessionToken).catch(() => null);
           if (visitorSession) {
@@ -499,23 +616,15 @@ export function attachSocketGateway(
       } catch {
         adminOrigin = "";
       }
-      const socketOrigin = text(socket.handshake.headers.origin).trim().replace(/\/+$/, "");
       const isAdminSocket =
         Boolean(socket.data.adminIdentity) ||
         (Boolean(adminOrigin) && socketOrigin === adminOrigin && adminTokenCandidates.length > 0);
       if (!isAdminSocket) {
-        let country = "SA";
-        for (const name of ["cf-ipcountry", "x-vercel-ip-country", "x-country-code", "x-geo-country"]) {
-          const raw = socket.handshake.headers[name];
-          const value = Array.isArray(raw) ? raw[0] : raw;
-          if (typeof value === "string" && value.trim()) {
-            const normalized = value.trim().toUpperCase();
-            if (/^[A-Z0-9]{2,3}$/.test(normalized)) {
-              country = normalized;
-              break;
-            }
-          }
-        }
+        const country =
+          resolveGeoCountry(
+            socket.handshake.headers as Record<string, unknown>,
+            socket.handshake.address
+          ) ?? "XX";
         let allowed = ["SA"];
         try {
           const row = await prisma.siteSetting.findUnique({ where: { key: "allowedCountries" } });
@@ -596,24 +705,69 @@ export function attachSocketGateway(
     // Wrap every listener so rejected promises or thrown errors never become
     // unhandled rejections that take down the Node.js process.
     const on = (event: string, handler: (...args: any[]) => unknown): void => {
+      const adminOnlyEvent =
+        event.startsWith("admin:") || Boolean(ADMIN_EVENT_PERMISSIONS[event]);
       socket.on(event, (...args: any[]) => {
+        const emitFailure = (error: unknown): void => {
+          const message = error instanceof Error ? error.message : "error";
+          console.error(`[socket.io] ${event} failed: ${message}`);
+          if (adminOnlyEvent && !event.endsWith(":error") && !event.endsWith(":success")) {
+            socket.emit(`${event}:error`, { error: message, message, event });
+          } else if (!adminOnlyEvent) {
+            socket.emit("error", { error: message, message, event });
+          }
+        };
         try {
+          const payload = record(args[0]);
+          const suppliedCsrfTokens = payloadCsrfTokens(payload);
+          const expectedCsrf = text(socket.data.csrfToken);
+          if (adminOnlyEvent) {
+            if (!isMissingAdmin(context)) {
+              const requiredPermission =
+                ADMIN_EVENT_PERMISSIONS[event] ??
+                (event.startsWith("admin:") ? "admins:manage" : undefined);
+              if (
+                requiredPermission &&
+                !hasAdminPermission(context.adminIdentity?.role ?? "", requiredPermission)
+              ) {
+                throw new Error("permission_denied");
+              }
+              if (suppliedCsrfTokens.length > 0) {
+                if (
+                  !expectedCsrf ||
+                  !suppliedCsrfTokens.every((token) => csrfTokenMatches(expectedCsrf, token))
+                ) {
+                  throw new Error(SOCKET_CSRF_ERROR);
+                }
+              } else if (
+                event.startsWith("admin:") &&
+                ADMIN_MUTATION_EVENTS.has(event) &&
+                socket.data.adminAuthMethod === "cookie"
+              ) {
+                throw new Error(SOCKET_CSRF_ERROR);
+              }
+            }
+          } else if (suppliedCsrfTokens.length > 0 && expectedCsrf) {
+            if (
+              !suppliedCsrfTokens.every((token) => csrfTokenMatches(expectedCsrf, token))
+            ) {
+              throw new Error(SOCKET_CSRF_ERROR);
+            }
+          } else if (
+            suppliedCsrfTokens.length === 0 &&
+            expectedCsrf &&
+            CLIENT_CSRF_REQUIRED_EVENTS.has(event)
+          ) {
+            throw new Error(SOCKET_CSRF_ERROR);
+          }
           const result = handler(...args);
           if (result && typeof (result as PromiseLike<unknown>).then === "function") {
             Promise.resolve(result).catch((error: unknown) => {
-              const message = error instanceof Error ? error.message : "error";
-              console.error(`[socket.io] ${event} failed: ${message}`);
-              if (event.startsWith("admin:") && !event.endsWith(":error") && !event.endsWith(":success")) {
-                socket.emit(`${event}:error`, { error: message, message, event });
-              } else if (!event.startsWith("admin:")) {
-                socket.emit("error", { error: message, message, event });
-              }
+              emitFailure(error);
             });
           }
         } catch (error) {
-          const message = error instanceof Error ? error.message : "error";
-          console.error(`[socket.io] ${event} failed: ${message}`);
-          if (!event.startsWith("admin:")) socket.emit("error", { error: message, message, event });
+          emitFailure(error);
         }
       });
     };
