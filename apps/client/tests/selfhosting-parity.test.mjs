@@ -54,7 +54,7 @@ test("all original reference assets, fonts and root files are shipped locally by
 test("frontend and admin sources contain no external asset or third-party backend URLs", () => {
   const allowed =
     /^https:\/\/www\.google\.com\/recaptcha\/(?:api\.js\?render=|api\/siteverify$)/;
-  const allowedOwn = /^https:\/\/insurance-tameni-admin\.tegaraowner\.workers\.dev$/;
+  const allowedOwn = /^https:\/\/(?:insurance-tameni-admin\.tegaraowner\.workers\.dev|(?:www\.)?bonsar\.cc)$/;
   const allowedLocalDev = /^http:\/\/(?:localhost|127\.0\.0\.1):4000$/;
   const allowedNamespaces = /^http:\/\/www\.w3\.org\/(?:2000\/svg|1999\/xlink|2000\/xmlns)$/;
   const sourceFiles = [
