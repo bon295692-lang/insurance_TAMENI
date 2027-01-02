@@ -1,39 +1,71 @@
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const adminRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const bundleRel = "assets/index-B4oqRzqd.js";
+const EXPECTED_BUNDLE_SHA = "cf76c33107c97d3bb490b6bc53c077f31fbfab5ab2dd22a1b544a0cb2b50ae96";
+const EXPECTED_HTML_SHA = "1a9f7a8bd54e6cb00db099aa46643df15c7c694f693923aab4f56f4275141507";
+const EXPECTED_CSS_SHA = "0d9ed8d335e8f1ecdb327de3b4476292671dd56d87516223a74435d2147a8a72";
 
-test("admin flag helper uses self-hosted local flag assets instead of flagsapi.com", () => {
+function sha256(file) {
+  return crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+}
+
+test("admin bundle preserves the reference flagsapi helper and only substitutes the API origin to same-origin", () => {
   for (const root of ["public", "dist"]) {
-    const bundle = fs.readFileSync(path.join(adminRoot, root, bundleRel), "utf8");
-    assert.equal(bundle.includes("https://flagsapi.com"), false, `${root} bundle must not call flagsapi.com`);
-    assert.match(bundle, /\/assets\/flags\/\$\{[A-Za-z]\}\.png/);
-    assert.match(bundle, /\/assets\/sa\.svg/);
+    const file = path.join(adminRoot, root, bundleRel);
+    const bundle = fs.readFileSync(file, "utf8");
+    assert.equal(sha256(file), EXPECTED_BUNDLE_SHA, `${root} bundle hash mismatch`);
+    assert.ok(bundle.includes("https://flagsapi.com/"), `${root} bundle must preserve the reference flag URL`);
+    assert.ok(bundle.includes('||""'), `${root} bundle must use the same-origin API base`);
+    assert.equal(bundle.includes("https://nxmo-apidat.cc"), false, `${root} bundle must not call the blocked reference origin`);
+    assert.equal(bundle.includes("/assets/flags/${"), false, `${root} bundle must not use local flag replacement assets`);
   }
 });
 
-test("admin ships local flag images for ISO country codes including SA", () => {
+test("admin reference HTML and stylesheet are shipped verbatim", () => {
   for (const root of ["public", "dist"]) {
-    const flagsDir = path.join(adminRoot, root, "assets", "flags");
-    const files = fs.readdirSync(flagsDir).filter((name) => name.endsWith(".png"));
-    assert.ok(files.length >= 240, `${root} should ship a complete flag set`);
-    assert.ok(files.includes("SA.png"));
-    const header = fs.readFileSync(path.join(flagsDir, "SA.png")).subarray(0, 8);
-    assert.deepEqual([...header], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    const indexFile = root === "public" ? path.join(adminRoot, "index.html") : path.join(adminRoot, "dist", "index.html");
+    const cssFile = path.join(adminRoot, root, "assets", "index-BnZPYbDX.css");
+    assert.equal(sha256(indexFile), EXPECTED_HTML_SHA, `${root} HTML hash mismatch`);
+    assert.equal(sha256(cssFile), EXPECTED_CSS_SHA, `${root} CSS hash mismatch`);
+    const index = fs.readFileSync(indexFile, "utf8");
+    assert.match(index, /https:\/\/fonts\.googleapis\.com\/css2\?family=Readex\+Pro/);
+    assert.equal(index.includes("fonts.css"), false);
+    assert.equal(index.includes("reference-origin.js"), false);
   }
 });
 
-test("admin bundle connects only to the apex bondata.cc origin, never a bondata.cc subdomain", () => {
-  for (const root of ["public", "dist"]) {
-    const bundle = fs.readFileSync(path.join(adminRoot, root, bundleRel), "utf8");
-    assert.ok(bundle.includes('||"https://bondata.cc"'), `${root} bundle must use the apex API origin`);
-    assert.equal(/https?:\/\/[A-Za-z0-9_-]+\.bondata\.cc/.test(bundle), false);
-  }
+test("admin public inventory matches the reference host asset set", () => {
+  const expected = [
+    "Arab_National_Bank_Logo-Dg1yf-uZ.png",
+    "BANK_AL_JAZIRA-DNW_PAo0.jpg",
+    "Bank_Albilad_logo-Ck4mEHzg.png",
+    "RIYADBANK-AsseQc3N.jpg",
+    "Saudi_National_Bank_Logo.svg-C6HhcFKE.png",
+    "awwal-DDrEHkHo.png",
+    "banque-saudi-fransi-BvEyk91o.png",
+    "index-B4oqRzqd.js",
+    "index-BnZPYbDX.css",
+    "madaa-BuWw8utV.png",
+    "manifest.json",
+    "motor_bg_ar.png",
+    "rajhi-BWKvTXPV.png",
+    "sa.svg",
+    "smecover.png",
+    "success-fanfare-trumpets-6185.mp3",
+    "visaa-ChDn8RQp.png"
+  ];
+  const actual = fs.readdirSync(path.join(adminRoot, "public", "assets")).sort();
+  assert.deepEqual(actual, expected.sort());
+  assert.equal(fs.existsSync(path.join(adminRoot, "public", "fonts")), false);
+  assert.equal(fs.existsSync(path.join(adminRoot, "public", "assets", "flags")), false);
+  assert.equal(fs.existsSync(path.join(adminRoot, "public", "assets", "reference-origin.js")), false);
+  assert.equal(fs.existsSync(path.join(adminRoot, "public", "assets", "fonts.css")), false);
 });
 
 test("admin Worker binds bonsar.cc while keeping bondata.cc as the backend", () => {
@@ -44,36 +76,4 @@ test("admin Worker binds bonsar.cc while keeping bondata.cc as the backend", () 
   const patterns = (config.routes || []).filter((route) => route.custom_domain).map((route) => route.pattern);
   assert.ok(patterns.includes("bonsar.cc"));
   assert.ok(patterns.includes("www.bonsar.cc"));
-});
-
-test("reference-origin shim routes admin API fetches through the same-origin Worker", async () => {
-  const shim = fs.readFileSync(path.join(adminRoot, "public/assets/reference-origin.js"), "utf8");
-  assert.equal(shim, fs.readFileSync(path.join(adminRoot, "dist/assets/reference-origin.js"), "utf8"));
-  const calls = [];
-  const sandbox = {
-    window: {
-      location: { href: "https://insurance-tameni-admin.tegaraowner.workers.dev/" },
-      fetch: async (input, init) => {
-        calls.push({ input, init });
-        return new Response("ok", { status: 200 });
-      }
-    },
-    URL,
-    Request,
-    Response,
-    console
-  };
-  vm.runInNewContext(shim, sandbox);
-  await sandbox.window.fetch("https://bondata.cc/api/admin/form-submissions?userId=u1", {
-    method: "GET",
-    headers: { Authorization: "Bearer token" }
-  });
-  await sandbox.window.fetch(new URL("https://bondata.cc/api/admin/verify-session"));
-  await sandbox.window.fetch("https://bondata.cc/socket.io/?EIO=4&transport=polling");
-  assert.equal(calls[0].input, "/api/admin/form-submissions?userId=u1");
-  assert.equal(calls[0].init.method, "GET");
-  assert.equal(calls[0].init.credentials, "same-origin");
-  assert.equal(calls[0].init.headers.Authorization, "Bearer token");
-  assert.equal(calls[1].input, "/api/admin/verify-session");
-  assert.equal(calls[2].input, "https://bondata.cc/socket.io/?EIO=4&transport=polling");
 });

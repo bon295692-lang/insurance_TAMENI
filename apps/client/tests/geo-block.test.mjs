@@ -56,23 +56,14 @@ test("AppChrome renders geo fallback after loading and AppProvider gates Socket.
   assert.match(provider, /if \(!hydrated \|\| !initReady \|\| geoBlocked \|\| isBlocked\) return;/);
 });
 
-test("client production config uses only the backend proxy Worker workers.dev host", () => {
+test("client production config serves the static reference SPA and targets the backend proxy Worker", () => {
   const wrangler = JSON.parse(readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
-  const vars = wrangler.vars ?? {};
-  for (const key of [
-    "NEXT_PUBLIC_API_URL",
-    "NEXT_PUBLIC_SOCKET_URL",
-    "NEXT_PUBLIC_BACKEND_URL",
-    "BACKEND_ORIGIN",
-    "BACKEND_URL"
-  ]) {
-    assert.equal(
-      vars[key],
-      "https://bondata-gateway.tegaraowner.workers.dev",
-      `${key} must target the backend proxy Worker`
-    );
-  }
-  const values = Object.values(vars).join(" ");
-  assert.equal(/https?:\/\/[A-Za-z0-9_-]+\.bondata\.cc/.test(values), false);
-  assert.equal(values.includes("bondata.cc"), false);
+  assert.equal(wrangler.main, undefined);
+  assert.equal(wrangler.assets.directory, "./dist");
+  assert.equal(wrangler.assets.not_found_handling, "single-page-application");
+  assert.equal(wrangler.vars, undefined);
+
+  const build = readFileSync(path.join(root, "scripts/build-reference-client.mjs"), "utf8");
+  assert.ok(build.includes("https://bondata-gateway.tegaraowner.workers.dev"));
+  assert.equal(/https?:\/\/[A-Za-z0-9_-]+\.bondata\.cc/.test(build), false);
 });

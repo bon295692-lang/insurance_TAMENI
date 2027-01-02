@@ -130,17 +130,13 @@ test("admin UI uses semantic controls, accessible dialogs and no hardcoded RTL",
   assert.ok(login.includes("autoComplete"));
 });
 
-test("admin fonts and assets are self-hosted and all referenced files exist", () => {
+test("admin reference shell loads reference fonts and all referenced assets exist", () => {
   const index = read("index.html");
-  assert.equal(/fonts\.googleapis|fonts\.gstatic/.test(index), false);
-  const fontsCss = read("src/fonts.css");
-  assert.equal(/fonts\.googleapis|fonts\.gstatic/.test(fontsCss), false);
-  const fontUrls = [...fontsCss.matchAll(/url\('([^']+)'\)/g)].map((match) => match[1]);
-  assert.ok(fontUrls.length > 0);
-  for (const url of fontUrls) {
-    const target = path.join(adminRoot, "public", url.replace(/^\//, ""));
-    assert.ok(fs.existsSync(target), `missing font ${url}`);
-  }
+  assert.match(index, /https:\/\/fonts\.googleapis\.com\/css2\?family=Readex\+Pro/);
+  assert.match(index, /<script type="module" crossorigin src="\/assets\/index-B4oqRzqd\.js"><\/script>/);
+  assert.match(index, /<link rel="stylesheet" crossorigin href="\/assets\/index-BnZPYbDX\.css">/);
+  assert.equal(index.includes("fonts.css"), false);
+  assert.equal(index.includes("reference-origin.js"), false);
   const assetRefs = new Set();
   for (const file of [...sourceFiles(), path.join(adminRoot, "index.html")]) {
     const text = fs.readFileSync(file, "utf8");
@@ -153,6 +149,7 @@ test("admin fonts and assets are self-hosted and all referenced files exist", ()
   for (const asset of ["motor_bg_ar.png", "smecover.png", "sa.svg", "madaa-BuWw8utV.png", "visaa-ChDn8RQp.png"]) {
     assert.ok(fs.statSync(path.join(adminRoot, "public", "assets", asset)).size > 100);
   }
+  assert.ok(fs.existsSync(path.join(adminRoot, "public", "assets", "manifest.json")));
 });
 
 test("admin raw data display does not redact, mask or truncate stored fields", () => {

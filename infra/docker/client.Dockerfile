@@ -18,15 +18,9 @@ COPY apps/client apps/client
 RUN pnpm --filter @insurance/contracts build \
   && pnpm --filter @insurance/client build
 
-FROM node:22-alpine AS runtime
+FROM nginx:1.27-alpine AS runtime
 
-ENV NODE_ENV=production
-WORKDIR /app
+COPY --from=base /app/apps/client/dist /usr/share/nginx/html
+COPY infra/nginx/client.conf /etc/nginx/conf.d/default.conf
 
-COPY --from=base /app/apps/client/.next/standalone ./
-COPY --from=base /app/apps/client/.next/static ./apps/client/.next/static
-COPY --from=base /app/apps/client/public ./apps/client/public
-
-EXPOSE 3000
-
-CMD ["node", "apps/client/server.js"]
+EXPOSE 80

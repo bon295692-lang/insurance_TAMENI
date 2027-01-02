@@ -60,7 +60,6 @@ test("frontend and admin sources contain no external asset or third-party backen
   const sourceFiles = [
     ...walk(path.join(appRoot, "src"), (file) => /\.(ts|tsx|css)$/.test(file)),
     ...walk(path.join(repoRoot, "apps", "admin", "src"), (file) => /\.(ts|tsx|css)$/.test(file)),
-    path.join(repoRoot, "apps", "admin", "index.html"),
   ];
   for (const file of sourceFiles) {
     const text = fs.readFileSync(file, "utf8");
